@@ -1,6 +1,9 @@
 //! Design tokens and fonts.
 //!
-//! Colours are our own, tuned to read like a modern desktop spreadsheet. Fonts come from egui's
+//! Colours come from the Sedge design kit: 12 palettes, each with a light and a dark mode
+//! (`assets/themes/*.json`, the same files Quill and Folio ship), Public Sans for interface text
+//! and Young Serif for display headings. The chosen palette is process-wide ([`set_palette`]);
+//! `SEDGE_THEME_FILE` points at a palette file to try one out without a rebuild. Fonts come from egui's
 //! bundled faces and the operating system at runtime: the UI uses the platform UI font, cells use
 //! the best available match for the workbook font (Calibri/Carlito/Aptos/Arial…), and egui's
 //! bundled Ubuntu/Hack/egui-icons and monochrome emoji faces are the last resort. A build with
@@ -14,7 +17,9 @@
 //! foreground/background pairs are listed in `contrast_tests`, which holds them to WCAG 2 (4.5:1
 //! for text, 3:1 for glyphs) in both themes: a new token goes there too.
 
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, LazyLock};
 
 #[cfg(not(target_arch = "wasm32"))]
 use egui::epaint::text::Blob;
@@ -37,10 +42,180 @@ pub use font_setup::{
     cell_family, cell_text_width, chinese_font_loaded, craft_font_scripts, craft_fonts_cover, craft_fonts_loaded, craft_fonts_required,
     font_definitions, font_definitions_for_language, font_definitions_with, pinned_font_definitions, symbol_fallback, ui_bold, ui_font,
 };
+pub use font_setup::{DISPLAY, display};
 #[cfg(test)]
 use font_setup::{candidates, craft_font_faces, font_definitions_impl, try_load};
 #[cfg(test)]
 pub(crate) use font_setup::{drop_unparseable_fonts, font_parses};
+
+/// The 12 Sedge family palettes: `(id, label, embedded JSON)`. Ids are saved in `ui.json`.
+pub const SEDGE_THEMES: &[(&str, &str, &[u8])] = &[
+    ("sedge", "Sedge", include_bytes!("../../../assets/themes/sedge.json")),
+    ("birch", "Birch", include_bytes!("../../../assets/themes/birch.json")),
+    ("blossom", "Blossom", include_bytes!("../../../assets/themes/blossom.json")),
+    ("driftwood", "Driftwood", include_bytes!("../../../assets/themes/driftwood.json")),
+    ("dusk", "Dusk", include_bytes!("../../../assets/themes/dusk.json")),
+    ("ember", "Ember", include_bytes!("../../../assets/themes/ember.json")),
+    ("lantern", "Lantern", include_bytes!("../../../assets/themes/lantern.json")),
+    ("meadow", "Meadow", include_bytes!("../../../assets/themes/meadow.json")),
+    ("midnight", "Midnight", include_bytes!("../../../assets/themes/midnight.json")),
+    ("moss", "Moss", include_bytes!("../../../assets/themes/moss.json")),
+    ("sky", "Sky", include_bytes!("../../../assets/themes/sky.json")),
+    ("slate", "Slate", include_bytes!("../../../assets/themes/slate.json")),
+];
+
+/// One mode (light or dark) of a Sedge palette file.
+#[derive(Clone, Copy, Debug)]
+struct SedgeMode {
+    chrome: Color32,
+    panel: Color32,
+    background: Color32,
+    canvas: Color32,
+    sunken: Color32,
+    border: Color32,
+    divider: Color32,
+    text: Color32,
+    muted: Color32,
+    accent: Color32,
+    accent_text: Color32,
+    on_accent: Color32,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct SedgePalette {
+    light: SedgeMode,
+    dark: SedgeMode,
+}
+
+fn parse_hex(s: &str) -> Option<Color32> {
+    let s = s.trim().trim_start_matches('#');
+    let byte = |i: usize| u8::from_str_radix(s.get(i..i + 2)?, 16).ok();
+    Some(Color32::from_rgb(byte(0)?, byte(2)?, byte(4)?))
+}
+
+fn parse_mode(v: &serde_json::Value, fallback: &SedgeMode) -> SedgeMode {
+    let c = |key: &str, or: Color32| v.get(key).and_then(serde_json::Value::as_str).and_then(parse_hex).unwrap_or(or);
+    let panel = c("surface.panel", fallback.panel);
+    SedgeMode {
+        chrome: c("surface.chrome", fallback.chrome),
+        panel,
+        background: c("surface.background", panel),
+        canvas: c("surface.canvas", fallback.canvas),
+        sunken: c("surface.sunken", fallback.sunken),
+        border: c("line.border", fallback.border),
+        divider: c("line.divider", fallback.divider),
+        text: c("text.normal", fallback.text),
+        muted: c("text.muted", fallback.muted),
+        accent: c("accent.solid", fallback.accent),
+        accent_text: c("accent.text", fallback.accent_text),
+        on_accent: c("text.on_accent", fallback.on_accent),
+    }
+}
+
+/// Sedge itself, used for anything a palette file leaves out.
+const SEDGE_LIGHT: SedgeMode = SedgeMode {
+    chrome: rgb(0xE5EAE2),
+    panel: rgb(0xF8F9F5),
+    background: rgb(0xF8F9F5),
+    canvas: rgb(0xD6DAD4),
+    sunken: rgb(0xFBFCF9),
+    border: rgb(0xC9D4CC),
+    divider: rgb(0xC9D4CC),
+    text: rgb(0x1E2B26),
+    muted: rgb(0x52615A),
+    accent: rgb(0x247268),
+    accent_text: rgb(0x1D665D),
+    on_accent: Color32::WHITE,
+};
+const SEDGE_DARK: SedgeMode = SedgeMode {
+    chrome: rgb(0x212B26),
+    panel: rgb(0x1D2621),
+    background: rgb(0x1D2621),
+    canvas: rgb(0x101512),
+    sunken: rgb(0x26312B),
+    border: rgb(0x33413A),
+    divider: rgb(0x33413A),
+    text: rgb(0xE4EBE6),
+    muted: rgb(0x9AABA2),
+    accent: rgb(0x287F74),
+    accent_text: rgb(0x74C7BA),
+    on_accent: Color32::WHITE,
+};
+
+fn parse_palette(bytes: &[u8]) -> Option<SedgePalette> {
+    let v: serde_json::Value = serde_json::from_slice(bytes).ok()?;
+    let mode = |key: &str, fallback: &SedgeMode| v.get(key).map_or(*fallback, |m| parse_mode(m, fallback));
+    Some(SedgePalette { light: mode("light", &SEDGE_LIGHT), dark: mode("dark", &SEDGE_DARK) })
+}
+
+static PALETTES: LazyLock<HashMap<&'static str, SedgePalette>> =
+    LazyLock::new(|| SEDGE_THEMES.iter().filter_map(|(id, _, bytes)| Some((*id, parse_palette(bytes)?))).collect());
+
+#[cfg(not(target_arch = "wasm32"))]
+static ENV_PALETTE: LazyLock<Option<SedgePalette>> =
+    LazyLock::new(|| std::env::var_os("SEDGE_THEME_FILE").and_then(|p| std::fs::read(p).ok()).and_then(|b| parse_palette(&b)));
+
+fn palette_named(id: &str) -> SedgePalette {
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(p) = *ENV_PALETTE {
+        return p;
+    }
+    PALETTES.get(id).or_else(|| PALETTES.get("sedge")).copied().unwrap_or(SedgePalette { light: SEDGE_LIGHT, dark: SEDGE_DARK })
+}
+
+/// The index into [`SEDGE_THEMES`] of the palette the interface draws with.
+static CURRENT_PALETTE: AtomicUsize = AtomicUsize::new(0);
+
+/// Chooses the palette every [`Tokens`] call returns. Unknown ids choose Sedge; returns whether
+/// the palette changed (the caller then reinstalls the egui visuals with [`apply`]).
+pub fn set_palette(id: &str) -> bool {
+    let index = SEDGE_THEMES.iter().position(|(i, ..)| *i == id).unwrap_or(0);
+    CURRENT_PALETTE.swap(index, Ordering::Relaxed) != index
+}
+
+/// The id of the current palette (`sedge` until [`set_palette`] picks another).
+pub fn palette_id() -> &'static str {
+    SEDGE_THEMES.get(CURRENT_PALETTE.load(Ordering::Relaxed)).map_or("sedge", |(id, ..)| *id)
+}
+
+/// Whether `id` names one of the 12 palettes.
+pub fn is_palette(id: &str) -> bool {
+    SEDGE_THEMES.iter().any(|(i, ..)| *i == id)
+}
+
+/// The palette's display name (`Sedge` for an unknown id).
+pub fn palette_label(id: &str) -> &'static str {
+    SEDGE_THEMES.iter().find(|(i, ..)| *i == id).map_or("Sedge", |(_, label, _)| *label)
+}
+
+/// The palette's accent, for swatches in theme menus.
+pub fn palette_swatch(id: &str, dark: bool) -> Color32 {
+    let p = palette_named(id);
+    if dark { p.dark.accent } else { p.light.accent }
+}
+
+/// Steps `fg` towards `target` until it reaches `min` contrast on every surface in `bgs`.
+fn ensure_contrast(fg: Color32, target: Color32, bgs: &[Color32], min: f32) -> Color32 {
+    if bgs.iter().all(|bg| contrast(fg, *bg) >= min) {
+        return fg;
+    }
+    for step in 1..=40 {
+        let c = fg.lerp_to_gamma(target, step as f32 / 40.0);
+        if bgs.iter().all(|bg| contrast(c, *bg) >= min) {
+            return c;
+        }
+    }
+    target
+}
+
+/// The darker or lighter of black and white: whichever reads better on `bg`.
+fn extreme_for(bg: Color32) -> Color32 {
+    if contrast(Color32::BLACK, bg) >= contrast(Color32::WHITE, bg) { Color32::BLACK } else { Color32::WHITE }
+}
+
+fn with_alpha(c: Color32, a: u8) -> Color32 {
+    Color32::from_rgba_unmultiplied(c.r(), c.g(), c.b(), a)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Tokens {
@@ -212,8 +387,19 @@ impl Tokens {
         Tokens::palette(true)
     }
 
-    /// One palette for both modes: each colour is written once, with its light and dark values.
+    /// The tokens of Sedge palette `id` in light or dark mode.
+    pub fn for_palette(id: &str, dark: bool) -> Tokens {
+        sedge_tokens(Tokens::base(dark), &palette_named(id), dark)
+    }
+
+    /// The current palette ([`set_palette`]) in light or dark mode.
     fn palette(dark: bool) -> Tokens {
+        Tokens::for_palette(palette_id(), dark)
+    }
+
+    /// The colours the Sedge palettes do not set (category, code, sheet and status colours), and
+    /// the starting values the palette mapping overrides. Each is written once, light and dark.
+    fn base(dark: bool) -> Tokens {
         Tokens {
             dark,
             window: pick(dark, Color32::from_rgb(0xF3, 0xF3, 0xF3), Color32::from_rgb(0x29, 0x29, 0x29)),
@@ -312,6 +498,101 @@ impl Tokens {
     }
 }
 
+/// Maps a Sedge palette onto Plot's chrome tokens. The sheet stays white in both modes, so the
+/// colours drawn on it (the selection, form controls) take the palette's light accent. Category,
+/// code and status colours keep their own hues and are only nudged until they meet WCAG contrast
+/// on this palette's surfaces.
+fn sedge_tokens(base: Tokens, p: &SedgePalette, dark: bool) -> Tokens {
+    let m = if dark { p.dark } else { p.light };
+    let sheet_accent = ensure_contrast(p.light.accent, Color32::BLACK, &[Color32::WHITE], 3.0);
+    let panel = m.panel;
+    let window = m.chrome;
+    let ribbon = m.panel;
+    let menu_bg = if dark { m.sunken } else { m.background.lerp_to_gamma(Color32::WHITE, 0.5) };
+    let input_bg = if dark { m.canvas.lerp_to_gamma(panel, 0.55) } else { m.sunken.lerp_to_gamma(Color32::WHITE, 0.5) };
+    let tab_active = if dark { m.sunken } else { m.sunken.lerp_to_gamma(Color32::WHITE, 0.5) };
+    let hover = panel.lerp_to_gamma(m.text, if dark { 0.09 } else { 0.06 });
+    let pressed = panel.lerp_to_gamma(m.text, if dark { 0.15 } else { 0.11 });
+    let surfaces = [window, ribbon, menu_bg, input_bg, window, tab_active, hover, pressed];
+    let text = ensure_contrast(m.text, extreme_for(panel), &surfaces, 4.5);
+    let text_dim = ensure_contrast(m.muted, text, &surfaces, 4.5);
+    // In dark mode the solid accent is too deep for text on the chrome: the light accent text
+    // takes its place, and text on it turns dark (as GridCraft's dark green did).
+    let accent = ensure_contrast(if dark { m.accent_text } else { m.accent }, text, &surfaces, 4.5);
+    let on_accent = ensure_contrast(if dark { m.panel.lerp_to_gamma(Color32::BLACK, 0.5) } else { m.on_accent }, extreme_for(accent), &[accent], 4.5);
+    let accent_soft = panel.lerp_to_gamma(accent, if dark { 0.24 } else { 0.14 });
+    let header_bg = if dark { panel } else { m.chrome.lerp_to_gamma(m.sunken, 0.6) };
+    let header_sel_bg = header_bg.lerp_to_gamma(accent, if dark { 0.22 } else { 0.16 });
+    let fix = |c: Color32, bgs: &[Color32], min: f32| ensure_contrast(c, extreme_for(bgs[0]), bgs, min);
+    let icon_bgs = [ribbon, menu_bg, hover, pressed];
+    let mut cat = base.cat;
+    for c in &mut cat {
+        *c = fix(*c, &icon_bgs, 3.0);
+    }
+    let mut ref_colors = base.ref_colors;
+    for c in &mut ref_colors {
+        *c = fix(*c, &[input_bg], 4.5);
+    }
+    let s = base.syntax;
+    let syntax = Syntax {
+        keyword: fix(s.keyword, &[input_bg], 4.5),
+        string: fix(s.string, &[input_bg], 4.5),
+        number: fix(s.number, &[input_bg], 4.5),
+        comment: fix(s.comment, &[input_bg], 4.5),
+        builtin: fix(s.builtin, &[input_bg], 4.5),
+    };
+    let notice_warn_bg = panel.lerp_to_gamma(base.warning, if dark { 0.18 } else { 0.22 });
+    let notice_info_bg = panel.lerp_to_gamma(accent, if dark { 0.16 } else { 0.10 });
+    Tokens {
+        dark,
+        window,
+        ribbon,
+        ribbon_border: m.border,
+        text,
+        text_dim,
+        text_disabled: m.muted.lerp_to_gamma(panel, 0.45),
+        accent,
+        accent_dark: accent.lerp_to_gamma(text, 0.25),
+        accent_soft,
+        hover,
+        pressed,
+        separator: m.divider,
+        desk: m.canvas,
+        header_bg,
+        header_text: ensure_contrast(m.muted, text, &[header_bg], 4.5),
+        header_line: m.border,
+        header_sel_bg,
+        header_sel_text: ensure_contrast(m.accent_text, text, &[header_sel_bg], 4.5),
+        header_all_bg: header_bg.lerp_to_gamma(accent, if dark { 0.38 } else { 0.28 }),
+        sel_fill: with_alpha(sheet_accent, if dark { 0x24 } else { 0x1C }),
+        active_row: with_alpha(if dark { accent } else { sheet_accent }, if dark { 0x30 } else { 0x2C }),
+        sel_border: sheet_accent,
+        input_bg,
+        input_border: m.border.lerp_to_gamma(m.muted, 0.35),
+        tab_bar: window,
+        tab_active,
+        status_bar: window,
+        menu_bg,
+        danger: fix(base.danger, &surfaces, 4.5),
+        error_check_green: fix(base.error_check_green, &[window, ribbon], 3.0),
+        notice_warn_bg,
+        notice_warn_border: notice_warn_bg.lerp_to_gamma(base.warning, 0.6),
+        notice_info_bg,
+        notice_info_border: notice_info_bg.lerp_to_gamma(accent, 0.45),
+        on_accent,
+        cat,
+        paper: if dark { m.sunken.lerp_to_gamma(Color32::WHITE, 0.12) } else { Color32::WHITE },
+        ref_colors,
+        syntax,
+        sheet_fill: sheet_accent,
+        sheet_focus: sheet_accent,
+        recording: fix(base.recording, &[ribbon, window], 3.0),
+        breakpoint: fix(base.breakpoint, &[window, accent_soft], 3.0),
+        badge_py: fix(base.badge_py, &[window, input_bg], 3.0),
+        ..base
+    }
+}
+
 /// WCAG 2 relative luminance of an opaque colour.
 pub fn luminance(c: Color32) -> f32 {
     let lin = |v: u8| {
@@ -346,14 +627,18 @@ pub fn apply(ctx: &egui::Context, dark: bool) {
         v.widgets.hovered.weak_bg_fill = t.hover;
         v.widgets.active.weak_bg_fill = t.pressed;
         v.widgets.inactive.bg_stroke = Stroke::new(1.0, t.input_border);
-        // 0.37 raises the default widget corner radii; GridCraft keeps its 0.36 shape (#8617).
-        v.widgets.noninteractive.corner_radius = egui::CornerRadius::same(2);
-        v.widgets.inactive.corner_radius = egui::CornerRadius::same(2);
-        v.widgets.hovered.corner_radius = egui::CornerRadius::same(3);
-        v.widgets.active.corner_radius = egui::CornerRadius::same(2);
-        v.widgets.open.corner_radius = egui::CornerRadius::same(2);
-        v.window_corner_radius = egui::CornerRadius::same(10);
-        v.menu_corner_radius = egui::CornerRadius::same(8);
+        // Sedge shapes: 6 pt controls (compact enough for the ribbon), 10 pt menus, 12 pt windows.
+        for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
+            w.corner_radius = egui::CornerRadius::same(6);
+        }
+        v.widgets.hovered.bg_stroke = Stroke::new(1.0, t.input_border);
+        v.widgets.active.bg_stroke = Stroke::new(1.0, t.accent);
+        v.widgets.open.weak_bg_fill = t.pressed;
+        v.faint_bg_color = t.hover;
+        v.window_stroke = Stroke::new(1.0, t.ribbon_border);
+        v.window_corner_radius = egui::CornerRadius::same(12);
+        v.menu_corner_radius = egui::CornerRadius::same(10);
+        v.window_shadow = egui::epaint::Shadow { offset: [0, 8], blur: 28, spread: 0, color: t.shadow };
         v.popup_shadow = egui::epaint::Shadow { offset: [0, 4], blur: 16, spread: 0, color: t.shadow };
         ctx.set_visuals_of(theme, v);
     }
@@ -469,11 +754,13 @@ mod contrast_tests {
     #[test]
     fn token_pairs_meet_wcag_contrast_in_both_themes() {
         let mut failures = Vec::new();
-        for t in [Tokens::light(), Tokens::dark()] {
-            for (name, fg, bg, min) in pairs(&t) {
-                let ratio = contrast(fg, bg);
-                if ratio < min {
-                    failures.push(format!("{} theme: {name} is {ratio:.2}:1, needs {min}:1", if t.dark { "dark" } else { "light" }));
+        for (id, ..) in SEDGE_THEMES {
+            for t in [Tokens::for_palette(id, false), Tokens::for_palette(id, true)] {
+                for (name, fg, bg, min) in pairs(&t) {
+                    let ratio = contrast(fg, bg);
+                    if ratio < min {
+                        failures.push(format!("{id} {} theme: {name} is {ratio:.2}:1, needs {min}:1", if t.dark { "dark" } else { "light" }));
+                    }
                 }
             }
         }

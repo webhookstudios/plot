@@ -107,18 +107,28 @@ pub(super) fn view(app: &mut SheetApp, ui: &mut Ui) {
             "dark" => "Dark",
             _ => "Light",
         };
-        craft_ui::ComboBox::from_id_salt("display_theme")
-            .selected_text(lang.tr(label))
-            .width(88.0)
-            .show_ui(ui, |ui| {
-                for (value, label) in [("system", "System"), ("light", "Light"), ("dark", "Dark")] {
-                    if ui.selectable_label(mode == value, lang.tr(label)).clicked() {
-                        act(app, "view.theme", json!({"mode": value}));
+        // The Sedge palette beside the light/dark choice, on one row.
+        ui.horizontal(|ui| {
+            craft_ui::ComboBox::from_id_salt("display_theme")
+                .selected_text(lang.tr(label))
+                .width(88.0)
+                .show_ui(ui, |ui| {
+                    for (value, label) in [("system", "System"), ("light", "Light"), ("dark", "Dark")] {
+                        if ui.selectable_label(mode == value, lang.tr(label)).clicked() {
+                            act(app, "view.theme", json!({"mode": value}));
+                        }
                     }
-                }
-            })
-            .response
-            .labelled_by(label_response.id);
+                })
+                .response
+                .labelled_by(label_response.id);
+            let palette = crate::theme::palette_id();
+            craft_ui::ComboBox::from_id_salt("display_palette")
+                .selected_text(lang.tr(crate::theme::palette_label(palette)))
+                .width(96.0)
+                .show_ui(ui, |ui| crate::sedge::theme_menu::palette_rows(app, ui))
+                .response
+                .on_hover_text(lang.tr("Theme"));
+        });
         let mut animations = app.ui.animations;
         let hint = lang.tr("Glide the selection outline to the cell you move to instead of jumping there");
         if ui.checkbox(&mut animations, lang.tr("Animations")).on_hover_text(hint).changed() {

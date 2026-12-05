@@ -216,8 +216,11 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             egui::Frame::NONE.inner_margin(egui::Margin { left: 44, right: 32, top: 26, bottom: 32 }).show(ui, |ui| {
                 ui.set_max_width(CONTENT_W);
-                ui.label(RichText::new(lang.tr(bs.page.label())).font(theme::ui_font(28.0)).color(t.text));
-                ui.add_space(18.0);
+                // Home opens with the start screen's own heading instead of the page name.
+                if bs.page != Page::Home {
+                    ui.label(RichText::new(lang.tr(bs.page.label())).font(theme::ui_font(28.0)).color(t.text));
+                    ui.add_space(18.0);
+                }
                 match bs.page {
                     Page::Home => home(app, ui, &mut bs, &mut out),
                     Page::New => new_page(app, ui, &mut out),
@@ -554,6 +557,8 @@ fn square_button(ui: &mut Ui, icon: Icon, label: &str) -> egui::Response {
 
 fn home(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) {
     let lang = app.ui.language;
+    start_hero(app, ui, out);
+    ui.add_space(26.0);
     section(ui, lang, "New");
     new_tiles(app, ui, out);
     ui.add_space(22.0);
@@ -565,6 +570,35 @@ fn home(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) 
             out.page = Some(Page::Open);
         }
     }
+}
+
+/// The Sedge start screen heading: "Plot" in the display face, a line of what it is for, and the
+/// main actions as buttons (the primary one filled with the accent).
+fn start_hero(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
+    let t = Tokens::get(ui.ctx());
+    let lang = app.ui.language;
+    ui.add_space(4.0);
+    ui.label(RichText::new("Plot").font(theme::display(40.0)).color(t.text));
+    ui.label(RichText::new(lang.tr("Spreadsheets, charts and tables.")).font(theme::ui_font(14.0)).color(t.text_dim));
+    ui.add_space(14.0);
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 10.0;
+        let primary = egui::Button::new(RichText::new(lang.tr("New workbook")).font(theme::ui_bold(13.5)).color(t.on_accent))
+            .fill(t.accent)
+            .corner_radius(8.0)
+            .min_size(vec2(132.0, 34.0));
+        if ui.add(primary).clicked() {
+            app.run_or_alert("file.new", json!({}));
+            out.close = true;
+        }
+        let plain = |label: &str| egui::Button::new(RichText::new(label).font(theme::ui_font(13.5))).corner_radius(8.0).min_size(vec2(110.0, 34.0));
+        if ui.add(plain(lang.tr("Open…"))).clicked() {
+            out.page = Some(Page::Open);
+        }
+        if ui.add(plain(lang.tr("Preferences"))).clicked() {
+            out.page = Some(Page::Options);
+        }
+    });
 }
 
 fn new_page(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {

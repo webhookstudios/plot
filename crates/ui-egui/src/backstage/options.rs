@@ -76,6 +76,14 @@ fn general_options(app: &mut SheetApp, ui: &mut Ui, lang: Language) {
             .response
             .labelled_by(label.id);
         ui.end_row();
+        let label = ui.label(lang.tr("Theme"));
+        craft_ui::ComboBox::from_id_salt("backstage_palette")
+            .width(160.0)
+            .selected_text(lang.tr(crate::theme::palette_label(crate::theme::palette_id())))
+            .show_ui(ui, |ui| crate::sedge::theme_menu::palette_rows(app, ui))
+            .response
+            .labelled_by(label.id);
+        ui.end_row();
         let label = ui.label(lang.tr("Interface language"));
         craft_ui::ComboBox::from_id_salt("backstage_language")
             .width(160.0)

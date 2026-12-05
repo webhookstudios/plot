@@ -1,5 +1,5 @@
 use super::controls::{act, control_keytip};
-use super::{Color32, Icon, Sense, SheetApp, Stroke, StrokeKind, Tokens, Ui, icon_button, json, pos2, small_button, theme, theme_choices, vec2};
+use super::{Color32, Icon, Sense, SheetApp, Stroke, StrokeKind, Tokens, Ui, icon_button, json, pos2, small_button, theme, vec2};
 
 /// macOS draws the window into the title bar (`with_fullsize_content_view`) and AppKit paints the
 /// traffic lights itself, centred in its standard 28 pt title-bar band. Moving them would take
@@ -156,7 +156,12 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
                 if theme.clicked() {
                     act(app, "view.darkMode", json!({}));
                 }
-                theme.context_menu(|ui| theme_choices(app, ui));
+                theme.context_menu(|ui| crate::sedge::theme_menu::menu(app, ui));
+                // The Sedge theme picker: 12 palettes and System / Light / Dark.
+                let palette = icon_button(ui, Icon::Theme, t.text_dim, "Theme", vec2(28.0, 26.0));
+                egui::Popup::menu(&palette)
+                    .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+                    .show(|ui| crate::sedge::theme_menu::menu(app, ui));
                 ui.min_rect().left()
             });
             // Centred title, cut with "…" so it never runs under the controls on either side.

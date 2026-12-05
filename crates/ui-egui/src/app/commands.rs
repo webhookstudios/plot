@@ -232,6 +232,18 @@ impl SheetApp {
                 }
                 Ok(json!({"mode": self.ui.theme_mode()}))
             }
+            "view.palette" => {
+                let Some(id) = p.get("id").and_then(Json::as_str) else {
+                    return Some(Ok(
+                        json!({"id": self.ui.palette, "themes": crate::theme::SEDGE_THEMES.iter().map(|(id, ..)| *id).collect::<Vec<_>>()}),
+                    ));
+                };
+                if !crate::theme::is_palette(id) {
+                    return Some(Err(format!("unknown theme {id:?}")));
+                }
+                self.ui.palette = id.to_string();
+                Ok(json!({"id": id}))
+            }
             "view.animations" => {
                 self.ui.animations = p.get("on").and_then(Json::as_bool).unwrap_or(!self.ui.animations);
                 Ok(json!({"on": self.ui.animations}))

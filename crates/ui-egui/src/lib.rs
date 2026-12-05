@@ -76,6 +76,7 @@ pub use control::{ControlRequest, ControlResponse};
 
 mod app;
 mod clock;
+mod sedge;
 mod services;
 mod state;
 
@@ -105,6 +106,8 @@ pub struct UiState {
     /// The manual preference, retained when following the system appearance.
     pub dark: bool,
     pub system_theme: bool,
+    /// The Sedge palette (`theme::SEDGE_THEMES` id); an unknown saved id draws as Sedge.
+    pub palette: String,
     pub ribbon_tab: String,
     pub ribbon_collapsed: bool,
     pub formula_bar_expanded: bool,
@@ -164,6 +167,7 @@ impl Default for UiState {
         UiState {
             dark: false,
             system_theme: false,
+            palette: "sedge".into(),
             ribbon_tab: "Home".into(),
             ribbon_collapsed: false,
             formula_bar_expanded: false,

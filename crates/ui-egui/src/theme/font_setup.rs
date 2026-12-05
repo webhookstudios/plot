@@ -70,6 +70,37 @@ pub fn ui_bold(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name(UI_BOLD.into()))
 }
 
+/// Display headings (the start screen's title): Young Serif, then the interface face.
+pub const DISPLAY: &str = "display";
+
+pub fn display(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name(DISPLAY.into()))
+}
+
+/// The Sedge interface faces bundled with Plot (OFL 1.1, `assets/fonts`): `(key, bytes)`.
+const SEDGE_FACES: [(&str, &[u8]); 4] = [
+    ("sedge-public-sans", include_bytes!("../../../../assets/fonts/PublicSans-Regular.ttf")),
+    ("sedge-public-sans-medium", include_bytes!("../../../../assets/fonts/PublicSans-Medium.ttf")),
+    ("sedge-public-sans-semibold", include_bytes!("../../../../assets/fonts/PublicSans-SemiBold.ttf")),
+    ("sedge-young-serif", include_bytes!("../../../../assets/fonts/YoungSerif-Regular.ttf")),
+];
+
+/// Puts Public Sans in front of the interface families (SemiBold for bold) and builds the display
+/// family from Young Serif. Latin-only faces: every other script still falls through the chain.
+fn install_sedge_faces(fonts: &mut FontDefinitions) {
+    for (key, bytes) in SEDGE_FACES {
+        fonts.font_data.insert(key.to_owned(), Arc::new(FontData::from_static(bytes)));
+    }
+    for (role, face) in [(UI, "sedge-public-sans"), (UI_BOLD, "sedge-public-sans-semibold")] {
+        if let Some(chain) = fonts.families.get_mut(&FontFamily::Name(role.into())) {
+            chain.insert(0, face.to_owned());
+        }
+    }
+    let mut display = vec!["sedge-young-serif".to_owned()];
+    display.extend(fonts.families.get(&FontFamily::Name(UI_BOLD.into())).cloned().unwrap_or_default());
+    fonts.families.insert(FontFamily::Name(DISPLAY.into()), display);
+}
+
 /// The font family to use for a cell font name and weight.
 ///
 /// When the name is an installed font whose faces were bound by [`font_definitions`], that family
@@ -522,6 +553,8 @@ pub(super) fn font_definitions_impl(
     // script faces: whatever a cell can draw, the formula bar can draw too, even where no script
     // fallback face was found (#349: macOS UI font without Hebrew, cells in Arial with it).
     bind_cell_fallback(&mut fonts, &fallback);
+    install_sedge_faces(&mut fonts);
+    bound.push(DISPLAY.to_string());
     // Default proportional text in widgets uses the UI font.
     if let Some(ui) = fonts.families.get(&FontFamily::Name(UI.into())).cloned() {
         fonts.families.insert(FontFamily::Proportional, ui);
