@@ -230,8 +230,15 @@ impl SheetApp {
             // File tab: the Backstage view replaces everything below the title bar.
             backstage::show(self, ui);
         } else {
-            ribbon::show(self, ui);
+            if !self.chrome.ribbon {
+                crate::sedge::shell::format_bar(self, ui);
+            } else {
+                ribbon::show(self, ui);
+            }
             widgets::notice_bar(self, ui);
+            if !self.chrome.ribbon {
+                crate::sedge::shell::side(self, ui);
+            }
             // Python mode edits only in the formula bar: it shows while a Python edit is open,
             // also when the preference hides it.
             if self.session.prefs.formula_bar || self.editor.as_ref().is_some_and(|e| e.python) {

@@ -2,8 +2,35 @@ use super::{Rect, Sense, SheetApp, Stroke, StrokeKind, Style, Tokens, Ui, keytip
 
 pub(super) fn sep(ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
-    let (r, _) = ui.allocate_exact_size(vec2(13.0, 72.0), Sense::hover());
-    ui.painter().line_segment([pos2(r.center().x, r.top() + 6.0), pos2(r.center().x, r.bottom() - 6.0)], Stroke::new(1.0, t.separator));
+    // In a Sedge side panel (a wrapping layout) groups flow on together with a gap between them.
+    if ui.layout().main_wrap() {
+        ui.add_space(12.0);
+        return;
+    }
+    let tall = if crate::sedge::bar_mode(ui) { 26.0 } else { 72.0 };
+    let (r, _) = ui.allocate_exact_size(vec2(13.0, tall), Sense::hover());
+    ui.painter().line_segment([pos2(r.center().x, r.top() + 4.0), pos2(r.center().x, r.bottom() - 4.0)], Stroke::new(1.0, t.separator));
+}
+
+/// A ribbon column of controls: stacked in the ribbon and side panels, in a row in the format bar.
+pub(super) fn col<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> egui::InnerResponse<R> {
+    if crate::sedge::bar_mode(ui) {
+        return ui.horizontal(add);
+    }
+    if !ui.layout().main_wrap() {
+        return ui.vertical(add);
+    }
+    // In a side panel the row wraps, but a column's width is known only once it is drawn: start
+    // a new row when last frame's width no longer fits beside what is already on this one.
+    let id = ui.next_auto_id().with("sedge_col_width");
+    let last = ui.ctx().data(|d| d.get_temp::<f32>(id)).unwrap_or(0.0);
+    if last > ui.available_size_before_wrap().x && ui.cursor().min.x > ui.max_rect().min.x + 1.0 {
+        ui.end_row();
+    }
+    let r = ui.vertical(add);
+    let w = r.response.rect.width();
+    ui.ctx().data_mut(|d| d.insert_temp(id, w));
+    r
 }
 
 pub(super) fn active_style(app: &SheetApp) -> Style {

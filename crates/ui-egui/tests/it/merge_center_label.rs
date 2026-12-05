@@ -26,6 +26,8 @@ fn click_label(language: Language) {
         },
         {
             let mut app = crate::common::app(s);
+            // The classic ribbon (Chrome::ribbon), whose own layout this file checks.
+            app.chrome.ribbon = true;
             app.ui.language = language;
             app
         },

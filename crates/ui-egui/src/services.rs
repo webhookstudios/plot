@@ -61,10 +61,13 @@ pub struct Chrome {
     /// The ribbon's File tab and the Backstage view it opens (also reached by keyboard and
     /// commands such as `ui.backstage`).
     pub file_tab: bool,
+    /// GridCraft's ribbon instead of the Sedge format bar, icon rail and side panels. Off by
+    /// default; `PLOT_CLASSIC_UI=1` turns it on.
+    pub ribbon: bool,
 }
 
 impl Default for Chrome {
     fn default() -> Self {
-        Chrome { title_bar: true, file_tab: true }
+        Chrome { title_bar: true, file_tab: true, ribbon: crate::sedge::classic_requested() }
     }
 }

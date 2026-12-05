@@ -6,13 +6,15 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
-/// GridCraft as craft-update knows it, with its 128 px icon and accent colour: the update
-/// prompt shows both, and an AppImage's menu entry gets the icon.
+/// Plot as craft-update knows it: releases come from github.com/webhookstudios/plot (never the
+/// ArtCraft/storytold suite), with its 128 px icon and Sedge accent for the update prompt.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.gridcraft.png")),
-    accent: Some([0x1f, 0x9d, 0x55]),
-    ..craft_update::suite::GRIDCRAFT
+    accent: Some([0x24, 0x72, 0x68]),
+    developer: "Webhook Studios",
+    bundle_id_override: Some("io.github.webhookstudios.Plot"),
+    ..craft_update::app::App::new("plot", "Plot", "Spreadsheets and data", "webhookstudios/plot")
 };
 
 pub mod backstage;
@@ -110,6 +112,10 @@ pub struct UiState {
     pub palette: String,
     pub ribbon_tab: String,
     pub ribbon_collapsed: bool,
+    /// Sedge shell: the Home side panel was opened from the rail. Home's formatting lives in the
+    /// format bar, so Plot starts with the sheet at full width and no panel open.
+    #[serde(skip)]
+    pub home_panel: bool,
     pub formula_bar_expanded: bool,
     /// Lines the expanded formula bar shows: the height its bottom edge was last dragged to.
     /// Expanding it again (the chevron, Ctrl+Shift+U) returns to that height.
@@ -170,6 +176,7 @@ impl Default for UiState {
             palette: "sedge".into(),
             ribbon_tab: "Home".into(),
             ribbon_collapsed: false,
+            home_panel: false,
             formula_bar_expanded: false,
             formula_bar_lines: formula_bar::MAX_LINES,
             status_bar: true,

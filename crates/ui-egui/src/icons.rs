@@ -187,6 +187,10 @@ pub enum Icon {
     RunTo,
     /// Stop: a square.
     StopSquare,
+    /// The main menu: three lines.
+    Menu,
+    /// Help: a question mark in a circle.
+    Help,
 }
 
 struct G<'a> {
@@ -305,6 +309,19 @@ pub fn paint_on_sheet(p: &Painter, rect: Rect, icon: Icon, c: Color32) {
 }
 
 /// Draws `icon` into `rect` (square-ish), in colour `c`, with palette `pal`.
+/// The Sedge shell's own glyphs: the main menu's three lines and Help's question mark.
+fn paint_sedge(g: &G<'_>, icon: Icon, c: Color32) {
+    if icon == Icon::Menu {
+        for y in [4.5, 8.0, 11.5] {
+            g.line(&[(2.5, y), (13.5, y)], c, 1.4);
+        }
+    } else {
+        g.p.circle_stroke(g.pt(8.0, 8.0), 6.0 * g.s, egui::Stroke::new(1.2 * g.s, c));
+        g.line(&[(6.2, 6.4), (6.6, 5.2), (8.0, 4.6), (9.5, 5.2), (9.8, 6.5), (8.0, 7.9), (8.0, 9.4)], c, 1.2);
+        g.p.circle_filled(g.pt(8.0, 11.5), 0.8 * g.s, c);
+    }
+}
+
 fn paint_with(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
     let side = rect.width().min(rect.height());
     let r = Rect::from_center_size(rect.center(), vec2(side, side));
@@ -564,6 +581,7 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
             g.line(&[(3.0, 8.0), (13.0, 8.0)], c, 1.3);
         }
         Icon::Minus => g.line(&[(3.0, 8.0), (13.0, 8.0)], c, 1.3),
+        Icon::Menu | Icon::Help => paint_sedge(&g, icon, c),
         Icon::Normal | Icon::Gridlines | Icon::Sheet => {
             g.rect(2.0, 2.5, 12.0, 11.0, None, Some(c));
             g.stroke(&[(6.0, 2.5), (6.0, 13.5)], c);
@@ -925,6 +943,8 @@ pub const LIBRARY: &[(&str, Icon)] = &[
     ("close", Icon::Close),
     ("plus", Icon::Plus),
     ("minus", Icon::Minus),
+    ("menu", Icon::Menu),
+    ("help", Icon::Help),
     ("chart", Icon::Chart),
     ("line chart", Icon::ChartLine),
     ("pie chart", Icon::ChartPie),

@@ -16,6 +16,8 @@ fn formulas_tab(width: f32) -> Harness {
     let mut session = Session::new();
     session.new_workbook();
     let mut app = crate::common::app(session);
+    // The classic ribbon (Chrome::ribbon), whose own layout this file checks.
+    app.chrome.ribbon = true;
     app.ui.ribbon_tab = "Formulas".into();
     crate::common::harness_with(crate::common::builder().with_os(OperatingSystem::Nix).with_size(vec2(width, 760.0)), app, 4)
 }

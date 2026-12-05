@@ -285,7 +285,9 @@ fn wrapped_text_clipping_survives_partial_vertical_scroll() {
         and the viewport during vertical scrolling. "
         .repeat(40);
 
-    let mut h = harness_with_size(egui::vec2(1200.0, 520.0), |s| {
+    // 86 pt shorter than the 520 pt it had under the ribbon (126 pt) now the format bar is 40 pt,
+    // so the 350 pt row still runs past the bottom of the same-sized sheet area.
+    let mut h = harness_with_size(egui::vec2(1200.0, 434.0), |s| {
         s.execute("home.columnWidth", json!({"cols": "B:B", "chars": 12})).unwrap();
         s.execute("cell.set", json!({"cell": "B3", "input": text})).unwrap();
         s.execute("home.wrapText", json!({"range": "B3", "on": true})).unwrap();

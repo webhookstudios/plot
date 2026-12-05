@@ -14,6 +14,8 @@ fn app_at(width: f32, tab: &str) -> Harness {
     let mut session = Session::new();
     session.new_workbook();
     let mut app = crate::common::app(session);
+    // The classic ribbon (Chrome::ribbon), whose own layout this file checks.
+    app.chrome.ribbon = true;
     app.ui.ribbon_tab = tab.into();
     let mut h = crate::common::builder().with_size(vec2(width, 700.0)).build_ui_state(
         |ui, app: &mut SheetApp| {

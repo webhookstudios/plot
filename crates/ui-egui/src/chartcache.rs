@@ -379,7 +379,7 @@ mod tests {
         let scroll_before = h.state().view().scroll;
         let n = rendered_after(&mut h, |h| {
             for i in 0..10 {
-                h.input_mut().events.push(Event::PointerMoved(egui::pos2(300.0 + i as f32 * 7.0, 400.0)));
+                h.input_mut().events.push(Event::PointerMoved(egui::pos2(600.0 + i as f32 * 7.0, 400.0)));
                 h.input_mut().events.push(Event::MouseWheel {
                     unit: egui::MouseWheelUnit::Point,
                     source: egui::MouseWheelSource::Unknown,

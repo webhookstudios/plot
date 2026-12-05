@@ -97,6 +97,8 @@ fn buttons_with_tip(h: &mut Harness, tip: &str) -> usize {
 #[test]
 fn review_has_a_single_show_comments_button() {
     let mut h = harness();
+    // The classic ribbon (Chrome::ribbon): the scan runs along the ribbon card's row.
+    h.state_mut().chrome.ribbon = true;
     h.state_mut().ui.ribbon_tab = "Review".into();
     h.run_steps(2);
     // The scan has to find a known single button, or a count of one below would prove nothing.

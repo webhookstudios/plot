@@ -143,27 +143,59 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
                 let scroll = area.show(ui, |ui| {
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing = vec2(2.0, 2.0);
-                        match app.ui.ribbon_tab.as_str() {
-                            "Home" => home(app, ui),
-                            "Insert" => insert(app, ui),
-                            "Draw" => draw(app, ui),
-                            "Page Layout" => page_layout(app, ui),
-                            "Formulas" => formulas(app, ui),
-                            "Data" => data(app, ui),
-                            "Review" => review(app, ui),
-                            "View" => view(app, ui),
-                            "Automate" => automate(app, ui),
-                            "Table Design" => table_design(app, ui),
-                            "Chart Design" => chart_design(app, ui),
-                            crate::paper_view::TAB => crate::paper_view::ribbon_tab(app, ui),
-                            _ => home(app, ui),
-                        }
+                        tab_body(app, ui, &tab);
                     });
                 });
                 scroll_arrows(ui, &t, tab.as_str(), scroll);
             });
         });
 }
+
+/// The groups of ribbon tab `tab` (unknown names draw Home). The Sedge side panels call it with
+/// the Home tab split off: `sedge_home` draws only the groups the format bar does not hold.
+pub(crate) fn tab_body(app: &mut SheetApp, ui: &mut Ui, tab: &str) {
+    match tab {
+        "Home" => home(app, ui),
+        "Insert" => insert(app, ui),
+        "Draw" => draw(app, ui),
+        "Page Layout" => page_layout(app, ui),
+        "Formulas" => formulas(app, ui),
+        "Data" => data(app, ui),
+        "Review" => review(app, ui),
+        "View" => view(app, ui),
+        "Automate" => automate(app, ui),
+        "Table Design" => table_design(app, ui),
+        "Chart Design" => chart_design(app, ui),
+        crate::paper_view::TAB => crate::paper_view::ribbon_tab(app, ui),
+        _ => home(app, ui),
+    }
+}
+
+/// The Home tab's clipboard, font, alignment and number groups (the Sedge format bar).
+pub(crate) fn home_format(app: &mut SheetApp, ui: &mut Ui) {
+    home::home_format(app, ui);
+}
+
+/// The Home tab's style, cell and editing groups (the Sedge Home panel).
+pub(crate) fn home_more(app: &mut SheetApp, ui: &mut Ui) {
+    home::home_more(app, ui);
+}
+
+/// Paints the keytip for a tab (or File) at `at` while keytips show their first letters.
+pub(crate) fn tab_keytip(app: &mut SheetApp, ui: &mut Ui, tab: &str, at: egui::Pos2) {
+    if app.keytips.prefix() == Some("")
+        && let Some(sequence) = keytip_table::tab_sequence(tab)
+    {
+        keytip(app, ui, sequence, at);
+    }
+}
+
+/// The contextual tabs available now (Table Design, Chart Design, Header & Footer).
+pub(crate) fn available_contextual_tabs(app: &SheetApp) -> Vec<&'static str> {
+    contextual_tabs(app)
+}
+
+pub(crate) const CONTEXTUAL: [&str; 3] = CONTEXTUAL_TABS;
 
 /// How much of the active tab's groups the ribbon card shows, recorded each frame for the scroll
 /// arrows and for tests.

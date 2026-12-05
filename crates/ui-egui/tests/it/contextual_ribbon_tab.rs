@@ -24,6 +24,8 @@ fn session_with_table() -> Session {
 /// Sets a saved ribbon tab on a fresh app and builds the stepped harness, for unavailable-tab cases.
 fn app_restored_on(tab: &str, session: Session) -> Harness {
     let mut app = crate::common::app(session);
+    // The classic ribbon (Chrome::ribbon), whose own layout this file checks.
+    app.chrome.ribbon = true;
     app.ui.ribbon_tab = tab.into();
     crate::support::app_harness(app, 4)
 }
@@ -80,6 +82,9 @@ fn a_second_window_does_not_reset_the_first_windows_table_design_tab() {
     use egui::{Event, PointerButton, Shape};
 
     let mut h = harness(session_with_table());
+    // The classic ribbon (Chrome::ribbon): this test clicks the painted tab name.
+    h.state_mut().chrome.ribbon = true;
+    h.run_steps(2);
     let first = h.state().session.active_window().unwrap();
     // A second window on the same workbook, with its active cell outside the table.
     h.state_mut().run("view.newWindow", json!({})).unwrap();
