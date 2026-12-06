@@ -1,5 +1,5 @@
-use gridcraft_core::{CellRef, Value};
-use gridcraft_engine::Session;
+use plot_core::{CellRef, Value};
+use plot_engine::Session;
 use serde_json::{Value as Json, json};
 
 fn workbook() -> Session {

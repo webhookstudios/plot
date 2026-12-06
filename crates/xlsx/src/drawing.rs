@@ -9,8 +9,8 @@
 use std::fmt::Write as _;
 
 use craft_xlsx::{Anchor as CraftAnchor, Drawing as CraftDrawing, Item as CraftItem, Marker as CraftMarker, Placement as CraftPlacement};
-use gridcraft_core::{CellRef, MAX_COLS, MAX_ROWS};
-use gridcraft_model::{Anchor, AnchorMode, Color, Image, Shape, ShapeFormat, ShapeKind, ShapeTextAlign, ShapeTextAnchor, Sheet, Theme};
+use plot_core::{CellRef, MAX_COLS, MAX_ROWS};
+use plot_model::{Anchor, AnchorMode, Color, Image, Shape, ShapeFormat, ShapeKind, ShapeTextAlign, ShapeTextAnchor, Sheet, Theme};
 
 use crate::IoError;
 use crate::read::Ctx;
@@ -274,7 +274,7 @@ fn read_shape(obj: &El, anchor: Anchor) -> Option<Shape> {
         "rightArrow" => ShapeKind::Arrow,
         _ => ShapeKind::Rectangle,
     };
-    // An equation: GridCraft's own source while the marker in the description still matches the
+    // An equation: Plot's own source while the marker in the description still matches the
     // body (another application that edits the Office Math, or the text of a box without Office
     // Math, leaves the description alone, as Excel does), else the Office Math converted back to
     // LaTeX. A box without Office Math whose text was edited is a text box with the edited text,
@@ -425,7 +425,7 @@ fn write_equation(s: &mut String, sh: &Shape, id: usize, theme: &Theme) {
     // default for a text box), smaller only when the frame itself is.
     let plain_sz = (size_pt.min(PLAIN_TEXT_PT) * 100.0).round() as u32;
     let plain = plain_paragraphs(&sh.text, &format!("<a:rPr lang=\"en-US\" sz=\"{plain_sz}\">{fill}</a:rPr>"));
-    match gridcraft_math::to_omml(&sh.text, size_pt, sh.line.resolve(theme)) {
+    match plot_math::to_omml(&sh.text, size_pt, sh.line.resolve(theme)) {
         Ok(omml) => {
             let math = format!(
                 "<a:p><a:pPr algn=\"ctr\"/><a14:m><m:oMathPara xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\"><m:oMathParaPr><m:jc m:val=\"centerGroup\"/></m:oMathParaPr>{omml}</m:oMathPara></a14:m><a:endParaRPr lang=\"en-US\" sz=\"{sz}\"/></a:p>"
@@ -561,7 +561,7 @@ pub fn srgb(c: &Color, theme: &Theme) -> Option<String> {
 /// One drawing object to write.
 pub enum Obj<'a> {
     Image(&'a Image, String),
-    Chart(&'a gridcraft_model::Chart, String),
+    Chart(&'a plot_model::Chart, String),
     Shape(&'a Shape),
 }
 

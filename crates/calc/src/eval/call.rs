@@ -89,7 +89,7 @@ impl<'h> Evaluator<'h> {
                         Ok(c) => c,
                         Err(e) => return Value::Error(e),
                     };
-                    match gridcraft_numfmt::text_function(v, &code, sys) {
+                    match plot_numfmt::text_function(v, &code, sys) {
                         Ok(s) => Value::text(s),
                         Err(e) => Value::Error(e),
                     }
@@ -112,7 +112,7 @@ impl<'h> Evaluator<'h> {
                 Ev::L(Arc::new(Lambda { params, body: body.clone(), env: self.env.clone() }))
             }
             "ISOMITTED" => {
-                let r = matches!(args.first(), Some(Expr::Name(n)) if self.env.iter().rev().find(|(k, _)| gridcraft_formula::same_name(k, n)).is_some_and(|(_, v)| matches!(v, Ev::V(Value::Empty))));
+                let r = matches!(args.first(), Some(Expr::Name(n)) if self.env.iter().rev().find(|(k, _)| plot_formula::same_name(k, n)).is_some_and(|(_, v)| matches!(v, Ev::V(Value::Empty))));
                 Ev::V(Value::Bool(r))
             }
             "MAP" | "REDUCE" | "SCAN" | "BYROW" | "BYCOL" | "MAKEARRAY" => self.higher_order(name, args),
@@ -206,13 +206,13 @@ impl<'h> Evaluator<'h> {
         }
         let index = self.value(&args[0]);
         if let Value::Array(_) = index {
-            let Some(spec) = gridcraft_functions::lookup("CHOOSE") else { return err(CellError::Name) };
+            let Some(spec) = plot_functions::lookup("CHOOSE") else { return err(CellError::Name) };
             let mut evaluated = vec![Arg::val(index)];
             for argument in &args[1..] {
                 evaluated.push(Arg::val(self.value(argument)));
             }
             let mut context = FnCtx { ev: self, criteria: None, lambda: None };
-            return gridcraft_functions::call(spec, &evaluated, &mut context).pipe(Ev::V);
+            return plot_functions::call(spec, &evaluated, &mut context).pipe(Ev::V);
         }
         let index = match index.to_number() {
             Ok(number) => number.trunc() as i64,
@@ -289,7 +289,7 @@ impl<'h> Evaluator<'h> {
     }
 
     pub(super) fn builtin(&mut self, name: &str, args: &[Expr]) -> Ev {
-        let Some(spec) = gridcraft_functions::lookup(name) else {
+        let Some(spec) = plot_functions::lookup(name) else {
             // A defined name holding a LAMBDA, or a LET-bound lambda.
             return match self.name(name) {
                 Ev::L(l) => self.apply_lambda(&l, args),
@@ -323,7 +323,7 @@ impl<'h> Evaluator<'h> {
                 lambda = Some(l.clone());
                 ev = Ev::V(Value::Empty);
             }
-            if spec.category == gridcraft_functions::Category::Database
+            if spec.category == plot_functions::Category::Database
                 && i == 2
                 && let Ev::R(areas) = &ev
                 && let [area] = areas.as_slice()
@@ -367,7 +367,7 @@ impl<'h> Evaluator<'h> {
         }
         let database = criteria.is_some();
         let mut ctx = FnCtx { ev: self, criteria, lambda };
-        let v = gridcraft_functions::call(spec, &evaluated, &mut ctx);
+        let v = plot_functions::call(spec, &evaluated, &mut ctx);
         // A computed criterion that ran out of work counted as not met: the result leaves
         // records out.
         if database && self.exhausted {
@@ -439,18 +439,18 @@ impl<'h> Evaluator<'h> {
         if !from_ref && !self.spend_on(&value) {
             return Err(err(CellError::Calc));
         }
-        let (Some(sum), Some(count)) = (gridcraft_functions::lookup("SUM"), gridcraft_functions::lookup("COUNT")) else {
+        let (Some(sum), Some(count)) = (plot_functions::lookup("SUM"), plot_functions::lookup("COUNT")) else {
             return Err(err(CellError::Name));
         };
         let args = [Arg { value, from_ref, blank_value: false }];
         if kind != Agg::Count {
-            match gridcraft_functions::call(sum, &args, &mut FnCtx { ev: self, criteria: None, lambda: None }) {
+            match plot_functions::call(sum, &args, &mut FnCtx { ev: self, criteria: None, lambda: None }) {
                 Value::Number(n) => acc.sum += n,
                 other => return Err(Ev::V(other)),
             }
         }
         if kind != Agg::Sum {
-            match gridcraft_functions::call(count, &args, &mut FnCtx { ev: self, criteria: None, lambda: None }) {
+            match plot_functions::call(count, &args, &mut FnCtx { ev: self, criteria: None, lambda: None }) {
                 Value::Number(n) => acc.count = acc.count.saturating_add(n as u64),
                 other => return Err(Ev::V(other)),
             }
@@ -463,10 +463,10 @@ impl<'h> Evaluator<'h> {
     /// that name.
     pub(super) fn function_by_name(&self, e: &Expr) -> Option<String> {
         let Expr::Name(n) = e else { return None };
-        if self.env.iter().any(|(k, _)| gridcraft_formula::same_name(k, n)) || self.host.workbook().name(n, self.sheet).is_some() {
+        if self.env.iter().any(|(k, _)| plot_formula::same_name(k, n)) || self.host.workbook().name(n, self.sheet).is_some() {
             return None;
         }
         let u = n.to_ascii_uppercase();
-        gridcraft_functions::lookup(&u).map(|_| u)
+        plot_functions::lookup(&u).map(|_| u)
     }
 }

@@ -1184,7 +1184,7 @@ mod tests {
     use super::*;
 
     fn app() -> SheetApp {
-        let mut s = gridcraft_engine::Session::new();
+        let mut s = plot_engine::Session::new();
         s.new_workbook();
         SheetApp::new(s, Default::default())
     }
@@ -1201,8 +1201,8 @@ mod tests {
         st.pending = Some(rx);
     }
 
-    fn a1(app: &SheetApp) -> gridcraft_engine::core::Value {
-        app.session.active().unwrap().wb.active().unwrap().value(gridcraft_engine::core::CellRef::parse("A1").unwrap())
+    fn a1(app: &SheetApp) -> plot_engine::core::Value {
+        app.session.active().unwrap().wb.active().unwrap().value(plot_engine::core::CellRef::parse("A1").unwrap())
     }
 
     #[test]
@@ -1222,13 +1222,13 @@ mod tests {
                 None,
             );
             tick(&mut app, &ctx);
-            assert_eq!(a1(&app), gridcraft_engine::core::Value::Empty, "nothing changes before Apply");
+            assert_eq!(a1(&app), plot_engine::core::Value::Empty, "nothing changes before Apply");
             let shared = shared(&ctx);
             let mut st = shared.lock().unwrap();
             assert!(st.approval.is_some());
             st.pending = None;
             decide(&mut app, &mut st, apply_them);
-            let shown = !matches!(a1(&app), gridcraft_engine::core::Value::Empty);
+            let shown = !matches!(a1(&app), plot_engine::core::Value::Empty);
             assert_eq!(shown, apply_them);
             assert_eq!(st.messages.last().unwrap()["content"][0]["tool_use_id"], "t1", "the answer goes back to the model");
         }

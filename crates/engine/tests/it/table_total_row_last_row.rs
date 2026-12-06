@@ -1,5 +1,5 @@
-use gridcraft_core::{CellRef, MAX_ROWS};
-use gridcraft_engine::Session;
+use plot_core::{CellRef, MAX_ROWS};
+use plot_engine::Session;
 use serde_json::json;
 
 fn refused(range: &str) {

@@ -1,8 +1,8 @@
 //! Header AutoFit and resize gestures, driven through real egui pointer events.
 
 use egui::{Event, Modifiers, PointerButton, Pos2, pos2, vec2};
-use gridcraft_engine::Session;
-use gridcraft_ui_egui::{SheetApp, grid::Geo};
+use plot_engine::Session;
+use plot_ui_egui::{SheetApp, grid::Geo};
 use serde_json::json;
 
 fn harness(selection: &str) -> egui_kittest::Harness<'static, SheetApp> {
@@ -283,9 +283,9 @@ fn table_filter_autofit_works_through_command_and_header_double_click() {
             let app = h.state();
             let sheet = app.session.active().unwrap().wb.active().unwrap();
             let geo = Geo::new(sheet, app.grid.rect.unwrap(), app.view().scroll);
-            let cell = gridcraft_engine::core::CellRef::new(0, 0);
+            let cell = plot_engine::core::CellRef::new(0, 0);
             let rect = geo.cell_rect(sheet, cell);
-            let button = gridcraft_ui_egui::grid::filter_button_rect(&geo, sheet, cell);
+            let button = plot_ui_egui::grid::filter_button_rect(&geo, sheet, cell);
             let style = app.session.active().unwrap().wb.styles.get(sheet.style_id(cell));
             // Measured as AutoFit measured it, with the app's fonts (they differ from machine to
             // machine). The app installs them before AutoFit runs; AutoFit without them, on the

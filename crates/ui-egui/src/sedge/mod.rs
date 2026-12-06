@@ -1,4 +1,4 @@
-//! The Sedge shell that replaces GridCraft's ribbon: a header bar, a one-row format bar, an icon
+//! The Sedge shell that replaces Plot's ribbon: a header bar, a one-row format bar, an icon
 //! rail and side panels. The panels reuse the ribbon tabs' own controls (same commands, names and
 //! keytips), laid out to wrap in a column; `PLOT_CLASSIC_UI=1` brings the ribbon back.
 
@@ -12,7 +12,7 @@ pub mod setup;
 pub mod shell;
 pub mod theme_menu;
 
-/// Whether `PLOT_CLASSIC_UI=1` asks for GridCraft's ribbon (the default for [`crate::Chrome::ribbon`]).
+/// Whether `PLOT_CLASSIC_UI=1` asks for Plot's ribbon (the default for [`crate::Chrome::ribbon`]).
 pub fn classic_requested() -> bool {
     #[cfg(not(target_arch = "wasm32"))]
     {

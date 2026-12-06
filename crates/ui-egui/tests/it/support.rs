@@ -5,8 +5,8 @@
 //! `keytips` test binary's copy of `common` free of helpers only this binary uses.
 
 use crate::common::{Harness, app, builder, harness_with, prepare};
-use gridcraft_engine::Session;
-use gridcraft_ui_egui::{Services, SheetApp};
+use plot_engine::Session;
+use plot_ui_egui::{Services, SheetApp};
 
 /// A blank workbook session, as most integration tests start.
 pub fn blank_session() -> Session {
@@ -40,7 +40,7 @@ pub fn app_harness(app: SheetApp, steps: usize) -> Harness {
     harness_with(builder().with_size(egui::vec2(1200.0, 800.0)), app, steps)
 }
 
-/// `app` with GridCraft's ribbon (`Chrome::ribbon`) in place of the Sedge shell: for tests that
+/// `app` with Plot's ribbon (`Chrome::ribbon`) in place of the Sedge shell: for tests that
 /// drive the ribbon's own controls by their ribbon names and layout.
 pub fn classic(mut app: SheetApp) -> SheetApp {
     app.chrome.ribbon = true;

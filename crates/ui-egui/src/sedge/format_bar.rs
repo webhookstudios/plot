@@ -4,7 +4,7 @@
 //! ribbon's Home tab and open the same menus.
 
 use egui::{Align2, Color32, FontId, Rect, Response, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
-use gridcraft_engine::model::{HAlign, VAlign};
+use plot_engine::model::{HAlign, VAlign};
 use serde_json::json;
 
 use crate::SheetApp;
@@ -139,7 +139,7 @@ fn color_menu(app: &mut SheetApp, anchor: &Response, forced: bool, cmd: &'static
 
 /// A model colour (`#RRGGBB`) for a split button's bar.
 fn bar_color(hex: &str) -> Option<Color32> {
-    gridcraft_engine::model::Color::from_hex(hex).and_then(|c| c.resolve(&Default::default())).map(theme::color32)
+    plot_engine::model::Color::from_hex(hex).and_then(|c| c.resolve(&Default::default())).map(theme::color32)
 }
 
 /// Draws the format bar's controls (inside the bar's scrolling row).
@@ -221,7 +221,7 @@ fn clipboard(app: &mut SheetApp, ui: &mut Ui) {
     }
 }
 
-fn font(app: &mut SheetApp, ui: &mut Ui, st: &gridcraft_engine::model::Style) {
+fn font(app: &mut SheetApp, ui: &mut Ui, st: &plot_engine::model::Style) {
     let name = st.font.name.clone();
     // The font's name in its own face, when the face is installed.
     let face = FontId::new(13.5, theme::cell_family(&name, false, false));
@@ -247,7 +247,7 @@ fn font(app: &mut SheetApp, ui: &mut Ui, st: &gridcraft_engine::model::Style) {
     }
 }
 
-fn style(app: &mut SheetApp, ui: &mut Ui, st: &gridcraft_engine::model::Style) {
+fn style(app: &mut SheetApp, ui: &mut Ui, st: &plot_engine::model::Style) {
     for (icon, name, id, on) in [(Icon::Bold, "Bold", "home.bold", st.font.bold), (Icon::Italic, "Italic", "home.italic", st.font.italic)] {
         let r = btn(ui, icon, name, Some(on));
         control_keytip(app, ui, &r, id);
@@ -327,7 +327,7 @@ fn color(app: &mut SheetApp, ui: &mut Ui) {
     });
 }
 
-fn alignment(app: &mut SheetApp, ui: &mut Ui, st: &gridcraft_engine::model::Style) {
+fn alignment(app: &mut SheetApp, ui: &mut Ui, st: &plot_engine::model::Style) {
     for (icon, h, id, name) in [
         (Icon::AlignLeft, HAlign::Left, "home.alignLeft", "Align Left"),
         (Icon::AlignCenter, HAlign::Center, "home.alignCenter", "Center"),
@@ -404,10 +404,10 @@ fn alignment(app: &mut SheetApp, ui: &mut Ui, st: &gridcraft_engine::model::Styl
     });
 }
 
-fn number(app: &mut SheetApp, ui: &mut Ui, st: &gridcraft_engine::model::Style) {
+fn number(app: &mut SheetApp, ui: &mut Ui, st: &plot_engine::model::Style) {
     let lang = app.ui.language;
     let code = st.num_fmt.as_str().to_string();
-    let current = format!("{:?}", gridcraft_engine::display::number_format(&code).kind());
+    let current = format!("{:?}", plot_engine::display::number_format(&code).kind());
     let f = field(ui, lang.tr(&current), None, 118.0, "Number Format");
     control_keytip(app, ui, &f, "home.numberFormat");
     let forced = invoke(app, "home.numberFormat");
@@ -416,8 +416,8 @@ fn number(app: &mut SheetApp, ui: &mut Ui, st: &gridcraft_engine::model::Style) 
     let items: Vec<(&str, String)> = names
         .iter()
         .map(|n| {
-            let code = gridcraft_engine::cmd::format::format_code_for(n);
-            let preview = app.session.active().map(|d| gridcraft_engine::display::format(&sample, code, &d.wb).text).unwrap_or_default();
+            let code = plot_engine::cmd::format::format_code_for(n);
+            let preview = app.session.active().map(|d| plot_engine::display::format(&sample, code, &d.wb).text).unwrap_or_default();
             (*n, format!("{:<12}   {preview}", lang.tr(n)))
         })
         .chain(std::iter::once(("__more", format!("{:>12}", lang.tr("More Number Formats…")))))

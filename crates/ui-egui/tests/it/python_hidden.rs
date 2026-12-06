@@ -5,8 +5,8 @@
 
 use egui::{Event, Key, Modifiers, vec2};
 use egui_kittest::kittest::Queryable as _;
-use gridcraft_engine::Session;
-use gridcraft_engine::core::CellRef;
+use plot_engine::Session;
+use plot_engine::core::CellRef;
 use serde_json::json;
 
 use crate::common::Harness;

@@ -3,11 +3,11 @@
 //! chart plots, through real pointer input.
 
 use egui::{Event, Key, Modifiers, PointerButton, Pos2, Shape, vec2};
-use gridcraft_engine::core::RangeRef;
-use gridcraft_ui_egui::theme::Tokens;
+use plot_engine::core::RangeRef;
+use plot_ui_egui::theme::Tokens;
 use serde_json::json;
 
-type Harness = egui_kittest::Harness<'static, gridcraft_ui_egui::SheetApp>;
+type Harness = egui_kittest::Harness<'static, plot_ui_egui::SheetApp>;
 
 /// 10..50 down A1:A5 and 5s below them, charted from A1:A5, which stays the cell selection as
 /// after Insert › Chart, so the fill handle sits on the outline's bottom-right corner.
@@ -79,8 +79,8 @@ fn dragging_the_values_corner_extends_the_chart_data() {
     button(&mut h, target, false);
     assert_eq!(values(&h), "Sheet1!$A$1:$A$8", "the chart plots the dragged block");
     assert_eq!(h.state().selected_chart(), Some(id), "the chart stays selected");
-    let a6 = h.state().session.doc().unwrap().wb.active().unwrap().value(gridcraft_engine::core::CellRef::parse("A6").unwrap());
-    assert_eq!(a6, gridcraft_engine::core::Value::number(5.0), "the press did not drag the fill handle");
+    let a6 = h.state().session.doc().unwrap().wb.active().unwrap().value(plot_engine::core::CellRef::parse("A6").unwrap());
+    assert_eq!(a6, plot_engine::core::Value::number(5.0), "the press did not drag the fill handle");
     h.state_mut().run("edit.undo", json!({})).unwrap();
     assert_eq!(values(&h), "Sheet1!$A$1:$A$5", "one undo step puts the block back");
 }
@@ -238,8 +238,8 @@ fn a_corner_hidden_under_frozen_rows_cannot_be_grabbed() {
     let hidden = block.left_top();
     let frozen_bottom = geo.y(sh, 2) + sh.row_height(2) as f32 * geo.z;
     assert!(geo.cells.contains(hidden) && hidden.y + 4.0 < frozen_bottom, "the top corner lies over the frozen rows: {hidden:?} {frozen_bottom}");
-    assert!(gridcraft_ui_egui::chartview::chart_data_handle(app, geo, sh, hidden).is_none(), "a hidden corner is not a handle");
-    assert!(gridcraft_ui_egui::chartview::chart_data_handle(app, geo, sh, block.right_bottom()).is_some(), "a visible corner still is");
+    assert!(plot_ui_egui::chartview::chart_data_handle(app, geo, sh, hidden).is_none(), "a hidden corner is not a handle");
+    assert!(plot_ui_egui::chartview::chart_data_handle(app, geo, sh, block.right_bottom()).is_some(), "a visible corner still is");
 }
 
 #[test]

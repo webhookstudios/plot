@@ -1,10 +1,10 @@
 //! Space on a checkbox cell toggles it and nothing else (#1951).
 
 use egui::{Event, Key, Modifiers, PointerButton};
-use gridcraft_engine::Session;
-use gridcraft_engine::core::CellRef;
-use gridcraft_engine::core::Value;
-use gridcraft_ui_egui::{SheetApp, grid::Geo};
+use plot_engine::Session;
+use plot_engine::core::CellRef;
+use plot_engine::core::Value;
+use plot_ui_egui::{SheetApp, grid::Geo};
 use serde_json::json;
 
 type Harness = egui_kittest::Harness<'static, SheetApp>;

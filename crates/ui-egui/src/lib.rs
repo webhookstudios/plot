@@ -1,5 +1,5 @@
-//! GridCraft's egui frontend: an Excel-style window (title bar with Quick Access Toolbar,
-//! ribbon, formula bar, grid, sheet tabs, status bar) over `gridcraft-engine`.
+//! Plot's egui frontend: an Excel-style window (title bar with Quick Access Toolbar,
+//! ribbon, formula bar, grid, sheet tabs, status bar) over `plot-engine`.
 //!
 //! The UI is thin: it reads engine state and acts through [`SheetApp::run`] (engine commands by
 //! id). Everything it can do is also reachable over the control channel ([`control`]).
@@ -7,10 +7,10 @@
 #![forbid(unsafe_code)]
 
 /// Plot as craft-update knows it: releases come from github.com/webhookstudios/plot (never the
-/// ArtCraft/storytold suite), with its 128 px icon and Sedge accent for the update prompt.
+/// storytold suite), with its 128 px icon and Sedge accent for the update prompt.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.gridcraft.png")),
+    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/io.github.webhookstudios.Plot.png")),
     accent: Some([0x24, 0x72, 0x68]),
     developer: "Webhook Studios",
     bundle_id_override: Some("io.github.webhookstudios.Plot"),
@@ -69,8 +69,8 @@ pub use window_ui::WindowUi;
 
 use std::collections::HashMap;
 
-use gridcraft_engine::core::{CellRef, RangeRef};
-use gridcraft_engine::{Session, UiRequest};
+use plot_engine::core::{CellRef, RangeRef};
+use plot_engine::{Session, UiRequest};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value as Json, json};
 
@@ -250,7 +250,7 @@ impl UiState {
 }
 
 /// A dismissible bar under the ribbon, in the spirit of Excel's message bar. Used to tell the
-/// user what an opened file carried that GridCraft handled differently (e.g. preserved macros).
+/// user what an opened file carried that Plot handled differently (e.g. preserved macros).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Notice {
     pub text: String,
@@ -338,14 +338,14 @@ pub struct SheetApp {
     /// current input instead of reusing a stale recorded value.
     pub(crate) capture_geometry_from_raw: bool,
     /// The floating object selected on the sheet (chart, picture, shape, equation or slicer).
-    pub selected_object: Option<gridcraft_engine::model::ObjRef>,
+    pub selected_object: Option<plot_engine::model::ObjRef>,
     /// Rendered charts kept between frames ([`chartcache`]).
     pub(crate) chart_cache: std::sync::Mutex<chartcache::ChartCache>,
-    /// The system clipboard's text when GridCraft last copied without publishing to it (a
+    /// The system clipboard's text when Plot last copied without publishing to it (a
     /// control-channel or MCP `edit.copy`/`edit.cut`). While the system clipboard still holds this
-    /// text, GridCraft's copy is the newer one and Paste uses it.
+    /// text, Plot's copy is the newer one and Paste uses it.
     clipboard_text_at_copy: Option<String>,
-    /// The system clipboard's text right after GridCraft's last cut (the published text, or the
+    /// The system clipboard's text right after Plot's last cut (the published text, or the
     /// text noted for an unpublished cut); `None` after a copy, or once the clipboard is seen
     /// holding other text. Once the cut has been pasted, Paste leaves this text alone.
     cut_text: Option<String>,
@@ -411,7 +411,7 @@ mod viewport_command_tests {
     #[test]
     fn window_commands_queue_viewport_commands_without_a_workbook() {
         use egui::ViewportCommand;
-        let mut a = crate::SheetApp::new(gridcraft_engine::Session::new(), crate::Services::default());
+        let mut a = crate::SheetApp::new(plot_engine::Session::new(), crate::Services::default());
         for (id, params, expected) in [
             ("ui.window.minimize", serde_json::json!({}), ViewportCommand::Minimized(true)),
             ("ui.window.maximize", serde_json::json!({"on": true}), ViewportCommand::Maximized(true)),

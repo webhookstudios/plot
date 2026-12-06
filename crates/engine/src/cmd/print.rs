@@ -4,19 +4,19 @@
 //! split into bands of rows and columns that fit the printable area at the page scale, honouring
 //! manual breaks, repeated title rows/columns, headings, Fit To and centring, and the pages follow
 //! the sheet's page order ("down, then over" by default, or "over, then down"). Each page is
-//! drawn into a PDF with `gridcraft-pdf`: fills, gridlines, borders, formatted text (fonts mapped
+//! drawn into a PDF with `plot-pdf`: fills, gridlines, borders, formatted text (fonts mapped
 //! to the standard 14 PDF fonts), merged cells, wrapping, overflow into empty neighbours,
 //! conditional formats, table styles, charts, images, shapes and sparklines. Headers and footers
 //! support `&L`/`&C`/`&R` sections and the `&P &N &D &T &A &F &Z` codes.
 
-use gridcraft_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value};
+use plot_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value};
 #[cfg(test)]
-use gridcraft_model::{Alignment, Image, SheetViewMode};
-use gridcraft_model::{
+use plot_model::{Alignment, Image, SheetViewMode};
+use plot_model::{
     Anchor, BorderLine, BorderStyle, Borders, Color, HAlign, Orientation, PageOrder, PatternType, PrintSettings, ReadingOrder, ShapeKind, Sheet,
     Style, StyleId, StyleTable, Underline, VAlign, Visibility, Workbook,
 };
-use gridcraft_pdf::{Baseline, Font, Page, PdfDoc, Point, Rect, Rgb, TextDirection};
+use plot_pdf::{Baseline, Font, Page, PdfDoc, Point, Rect, Rgb, TextDirection};
 use serde_json::{Value as Json, json};
 
 use super::{
@@ -43,7 +43,7 @@ struct PicCache {
     decoded: std::collections::HashMap<(usize, usize), Option<DecodedPicture>>,
     /// Laid-out charts (with their [`chart_cost`]) keyed by (sheet, chart), rendered once however
     /// many pages they touch. Only charts that can still be drawn are kept.
-    charts: std::collections::HashMap<(usize, usize), (Vec<gridcraft_chart::Prim>, usize)>,
+    charts: std::collections::HashMap<(usize, usize), (Vec<plot_chart::Prim>, usize)>,
     /// Charts too big for what was left of the budget: never drawn, so not rendered again.
     rejected_charts: std::collections::HashSet<(usize, usize)>,
     /// Bytes of picture pixels embedded so far, and chart cost units emitted so far. Each page an
@@ -57,7 +57,7 @@ impl PicCache {
     /// The chart's primitives for one more page, or `None` once they no longer fit
     /// [`MAX_CHART_PRIMS`]. `render` runs at most once per chart; a chart that doesn't fit is
     /// dropped at once and remembered, so its vectors are never retained.
-    fn chart(&mut self, key: (usize, usize), render: impl FnOnce() -> Vec<gridcraft_chart::Prim>) -> Option<&[gridcraft_chart::Prim]> {
+    fn chart(&mut self, key: (usize, usize), render: impl FnOnce() -> Vec<plot_chart::Prim>) -> Option<&[plot_chart::Prim]> {
         if self.rejected_charts.contains(&key) {
             return None;
         }
@@ -80,8 +80,8 @@ impl PicCache {
 
 /// What a chart's drawing costs in the PDF: one unit per primitive plus one per path point (a
 /// smoothed line holds thousands of points, each written out) and per point of a wedge's outline.
-fn chart_cost(prims: &[gridcraft_chart::Prim]) -> usize {
-    use gridcraft_chart::Prim;
+fn chart_cost(prims: &[plot_chart::Prim]) -> usize {
+    use plot_chart::Prim;
     prims
         .iter()
         .map(|p| match p {
@@ -306,7 +306,7 @@ fn print_preview(s: &mut Session, p: &Json) -> Result<Json> {
                 "sheet": name,
                 "range": r.a1(),
                 "rows": format!("{}:{}", rb.0 + 1, rb.1 + 1),
-                "columns": format!("{}:{}", gridcraft_core::col_to_letters(cb.0), gridcraft_core::col_to_letters(cb.1)),
+                "columns": format!("{}:{}", plot_core::col_to_letters(cb.0), plot_core::col_to_letters(cb.1)),
                 "scale": (lay.scale * 1000.0).round() / 10.0,
                 "paper": lay.settings.paper,
                 "orientation": if lay.settings.orientation == Orientation::Landscape { "landscape" } else { "portrait" },
@@ -409,7 +409,7 @@ fn page_setup(s: &mut Session, p: &Json) -> Result<Json> {
         let mut v: Vec<u32> = a
             .iter()
             .filter_map(|x| match x {
-                Json::String(t) => gridcraft_core::letters_to_col(t.trim().trim_start_matches('$')),
+                Json::String(t) => plot_core::letters_to_col(t.trim().trim_start_matches('$')),
                 Json::Number(n) => n.as_u64().filter(|c| *c >= 2 && *c <= MAX_COLS as u64).map(|c| c as u32 - 1),
                 _ => None,
             })

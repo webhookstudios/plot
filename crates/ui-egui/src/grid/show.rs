@@ -63,7 +63,7 @@ pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
     let place = (d.uid, si);
     let mut view = app.view();
     // Page Layout view: pages on a desk, rulers above and left of the headings.
-    let paper = sh.view == gridcraft_engine::model::SheetViewMode::PageLayout;
+    let paper = sh.view == plot_engine::model::SheetViewMode::PageLayout;
     let ruler = if paper && !app.session.hide_ruler { crate::paper_view::RULER } else { 0.0 };
     // Right-to-left sheets carry the vertical ruler on the right, beside the row headings.
     let grid_rect = if rtl {
@@ -216,7 +216,7 @@ pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
         sheet: sh,
         selection: &sel,
     });
-    if sh.view == gridcraft_engine::model::SheetViewMode::PageBreakPreview {
+    if sh.view == plot_engine::model::SheetViewMode::PageBreakPreview {
         paint_pages(app, &painter.with_clip_rect(geo.cells), &geo, sh);
     }
     if geo.paper.is_some() {
@@ -268,20 +268,12 @@ struct ActiveCellVisibility<'a, F> {
     wb: &'a Workbook,
     si: usize,
     sh: &'a Sheet,
-    selection: &'a gridcraft_engine::Selection,
+    selection: &'a plot_engine::Selection,
     paper: bool,
     make_geo: &'a F,
 }
 
-fn selection_outline(
-    app: &mut SheetApp,
-    ui: &egui::Ui,
-    geo: &Geo,
-    sh: &Sheet,
-    sel: &gridcraft_engine::Selection,
-    place: (u64, usize),
-    now: f64,
-) -> Rect {
+fn selection_outline(app: &mut SheetApp, ui: &egui::Ui, geo: &Geo, sh: &Sheet, sel: &plot_engine::Selection, place: (u64, usize), now: f64) -> Rect {
     let pointer_selecting = ui.input(|i| i.pointer.any_down());
     let outline = app.grid.glide.frame(crate::selection_glide::Frame {
         place,
@@ -414,7 +406,7 @@ struct PanesInput<'a> {
     workbook: &'a Workbook,
     sheet_index: usize,
     sheet: &'a Sheet,
-    selection: &'a gridcraft_engine::Selection,
+    selection: &'a plot_engine::Selection,
     outline: Rect,
     tokens: &'a Tokens,
 }
@@ -581,7 +573,7 @@ pub(crate) fn paint_headers(
     p: &Painter,
     geo: &Geo,
     sh: &Sheet,
-    sel: &gridcraft_engine::Selection,
+    sel: &plot_engine::Selection,
     t: &Tokens,
     quads: &[PaneQuad],
     headings: &[TableHeading],
@@ -701,7 +693,7 @@ pub(crate) struct OverlayInput<'a> {
     workbook: &'a Workbook,
     sheet_index: usize,
     sheet: &'a Sheet,
-    selection: &'a gridcraft_engine::Selection,
+    selection: &'a plot_engine::Selection,
 }
 
 pub(crate) fn paint_overlays(input: OverlayInput<'_>) {
@@ -881,7 +873,7 @@ mod trace_arrow_tests {
     use super::*;
 
     fn app() -> SheetApp {
-        let mut s = gridcraft_engine::Session::new();
+        let mut s = plot_engine::Session::new();
         s.new_workbook();
         SheetApp::new(s, Default::default())
     }

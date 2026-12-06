@@ -22,7 +22,7 @@ pub(crate) fn active_style(app: &SheetApp) -> Style {
 }
 
 pub(crate) fn theme_colors(app: &SheetApp) -> [u32; 12] {
-    app.session.active().map(|d| d.wb.theme.colors).unwrap_or(gridcraft_engine::model::Theme::default().colors)
+    app.session.active().map(|d| d.wb.theme.colors).unwrap_or(plot_engine::model::Theme::default().colors)
 }
 
 /// Runs a command from a ribbon click (menu-style: no params may open a dialog).

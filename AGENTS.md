@@ -63,22 +63,24 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119
 ## This repository
 <!-- craft-agents:end -->
 
-GridCraft is a Rust-native spreadsheet (egui/eframe), run natively and on the web through WASM. It is clean-room work targeting Microsoft Excel parity. Siblings with the same layout and conventions: `../designcraft` (the closest reference), `../photocraft`, `../vectorcraft`, `../pdfcraft`, `../filmcraft`, `../lightcraft`, `../effectcraft`.
+Plot is the spreadsheet of Webhook Studios' Sedge office suite (with Quill, Dais and Folio): a Rust-native spreadsheet (egui/eframe), run natively and on the web through WASM. It is based on GridCraft (storytold/gridcraft, MIT OR Apache-2.0) and keeps its engine; the interface is the Sedge shell: a header bar, a one-row format bar, an icon rail and side panels (`crates/ui-egui/src/sedge/`). GridCraft's ribbon is still built and comes back with `Chrome::ribbon` (`PLOT_CLASSIC_UI=1`); tests of the ribbon's own controls run with it on.
 
 Layout:
 
 - Layers (`cargo xtask layers` checks them): `core`/`numfmt`/`pdf`/`sandbox` L0, `formula`/`functions`/`math` L1, `model`/`calc`/`xlsx` L2, `chart` L3, `engine` L5, `ui-egui`/`mcp` L6, `apps/*` L7. Nothing below L6 depends on egui, eframe, winit or rfd.
-- Commands live in `crates/engine/src/cmd/*`; ids follow Excel's ribbon (`home.bold`, `data.sortAscending`) plus primitives (`cell.set`, `range.setValues`). UI-only commands live in `crates/ui-egui`. Panels act through `app.run(id, params)`; colours come from `theme::Tokens`. A command called with empty params runs with defaults or returns an error; only menu-style invocation opens a dialog (`UiRequest::Dialog`).
-- `apps/gridcraft` (desktop), `apps/gridcraft-cli` (headless, MCP), `xtask/`.
+- Commands live in `crates/engine/src/cmd/*`; ids follow the ribbon tabs (`home.bold`, `data.sortAscending`) plus primitives (`cell.set`, `range.setValues`). UI-only commands live in `crates/ui-egui`. Panels act through `app.run(id, params)`; colours come from `theme::Tokens` (the 12 Sedge palettes in `assets/themes/`). A command called with empty params runs with defaults or returns an error; only menu-style invocation opens a dialog (`UiRequest::Dialog`).
+- Sedge pieces: `sedge/shell.rs` (rail, panels), `sedge/format_bar.rs`, `sedge/panels.rs` + `sedge/kit.rs` (panel controls), `sedge/theme_menu.rs`, `sedge/setup.rs`, `sedge/help.rs`, `sedge/assistant.rs` + `assistant_tools.rs`.
+- `apps/plot` (desktop), `apps/plot-cli` (headless, MCP), `apps/plot-web`, `xtask/`.
 
 Checks for the crates you changed: `cargo test -p <crate>`, `cargo clippy -p <crate> --all-targets -- -D warnings`, `cargo xtask layers`, `cargo xtask assets`, `cargo xtask wasm`, `cargo xtask parity` (regenerates `docs/parity-checklist.md`), `cargo xtask i18n-report`.
 
 Paths and conventions:
 
 - No crate allows `unsafe` (`unsafe_code = "forbid"` in the workspace).
-- Attribution file: `ATTRIBUTION.md` (`cargo xtask assets`). Icons, table styles, themes and sample workbooks are drawn or defined in code (`crates/ui-egui/src/icons.rs`). `docs/brand/` holds ArtCraft brand files under `docs/brand/LICENSE-brand.txt`.
-- Fonts: storytold/craft-fonts through the optional `CRAFT_FONTS_DIR` build input.
-- Test corpora live in a separate corpus repository, pinned and sha256-verified. Test workbooks are built in code.
+- Attribution file: `ATTRIBUTION.md` (`cargo xtask assets`). Icons, table styles, themes and sample workbooks are drawn or defined in code (`crates/ui-egui/src/icons.rs`). The app icon is `assets/app-icon/plot.svg` (`packaging/icons.sh`).
+- Fonts: Public Sans and Young Serif are bundled (`assets/fonts`, OFL); other faces come from craft-fonts through the optional `CRAFT_FONTS_DIR` build input.
+- Never reuse the ArtCraft name or logos. Keep `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE` and `ATTRIBUTION.md` crediting GridCraft.
+- Settings live in `~/.config/plot` (Linux), `~/Library/Application Support/Plot`, `%APPDATA%\Plot`; the first run copies an old GridCraft settings folder over.
 - Progress log: `ROADMAP.md`. `plan/` is an optional gitignored notebook.
-- Run with a control channel: `cargo run --release -p gridcraft -- --sample sales --control 7979`. Drive it with `gridcraft-cli send 7979 <method> '<json>'`; methods are in `crates/ui-egui/src/control.rs`, the protocol in `docs/control-protocol.md`. Offscreen render: `cargo run -p gridcraft-ui-egui --example snapshot -- --sample sales out.png`. Headless: `gridcraft-cli eval '=SUM(1,2,3)'`, `gridcraft-cli mcp`.
-- Docs: `ROADMAP.md`, `docs/gaps.md` (ranked work), `docs/architecture.md`, `docs/target-app-parity.md`, `docs/roadmap.md`, `docs/contributors.md`.
+- Run with a control channel: `cargo run --release -p plot -- --sample sales --control 7979`. Drive it with `plot-cli send 7979 <method> '<json>'`; methods are in `crates/ui-egui/src/control.rs`, the protocol in `docs/control-protocol.md`. Offscreen render: `cargo run -p plot-ui-egui --example snapshot -- --sample sales out.png` (`--palette`, `--dark`, `--tab`, `--dialog backstage|setup`). Headless: `plot-cli eval '=SUM(1,2,3)'`, `plot-cli mcp`.
+- Docs: `ROADMAP.md`, `docs/gaps.md` (ranked work), `docs/architecture.md`, `docs/roadmap.md`, `docs/contributors.md`.

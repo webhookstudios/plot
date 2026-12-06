@@ -3,10 +3,10 @@
 
 use egui::vec2;
 use egui_kittest::kittest::Queryable as _;
-use gridcraft_engine::Session;
-use gridcraft_ui_egui::icons::Icon;
-use gridcraft_ui_egui::ribbon::{RibbonOverflow, TABS};
-use gridcraft_ui_egui::{SheetApp, widgets};
+use plot_engine::Session;
+use plot_ui_egui::icons::Icon;
+use plot_ui_egui::ribbon::{RibbonOverflow, TABS};
+use plot_ui_egui::{SheetApp, widgets};
 
 type Harness = egui_kittest::Harness<'static, SheetApp>;
 

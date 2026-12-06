@@ -80,9 +80,9 @@ fn cell_look(wb: &Workbook, si: usize, sh: &Sheet, c: CellRef, cf: &mut crate::c
 /// PDF measurement for chart layout.
 pub(super) struct PdfMeasure;
 
-impl gridcraft_chart::Measure for PdfMeasure {
+impl plot_chart::Measure for PdfMeasure {
     fn text_width(&self, text: &str, size: f32, bold: bool) -> f32 {
-        gridcraft_pdf::text_width(if bold { Font::HelveticaBold } else { Font::Helvetica }, size, text)
+        plot_pdf::text_width(if bold { Font::HelveticaBold } else { Font::Helvetica }, size, text)
     }
 }
 
@@ -104,8 +104,8 @@ impl Xf {
 }
 
 /// Draws chart primitives onto a page.
-pub(super) fn draw_prims(pg: &mut Page, prims: &[gridcraft_chart::Prim], xf: Xf) {
-    use gridcraft_chart::{HAlign as H, Prim, VAlign as V};
+pub(super) fn draw_prims(pg: &mut Page, prims: &[plot_chart::Prim], xf: Xf) {
+    use plot_chart::{HAlign as H, Prim, VAlign as V};
     let k = xf.k;
     for p in prims {
         match p {
@@ -144,7 +144,7 @@ pub(super) fn draw_prims(pg: &mut Page, prims: &[gridcraft_chart::Prim], xf: Xf)
             Prim::Text { x, y, text, size, color, bold, align, valign, rotation } => {
                 let font = if *bold { Font::HelveticaBold } else { Font::Helvetica };
                 let size = size * k;
-                let w = gridcraft_pdf::text_width(font, size, text);
+                let w = plot_pdf::text_width(font, size, text);
                 let dx = match align {
                     H::Left => 0.0,
                     H::Center => -w / 2.0,
@@ -552,8 +552,8 @@ pub(super) fn draw_headings(pg: &mut Page, b: &Block, col_heads: bool, row_heads
             }
             pg.fill_rect(b.text_x(x0, x1 - x0), y, x1 - x0, size.1, fill);
             pg.rect_stroke(b.text_x(x0, x1 - x0), y, x1 - x0, size.1, lw, line);
-            let t = gridcraft_core::col_to_letters(col);
-            let tw = gridcraft_pdf::text_width(Font::Helvetica, fsize, &t);
+            let t = plot_core::col_to_letters(col);
+            let tw = plot_pdf::text_width(Font::Helvetica, fsize, &t);
             pg.text(b.text_x(x0 + (x1 - x0 - tw) / 2.0, tw), y + size.1 / 2.0 + fsize * 0.35, fsize, Font::Helvetica, [0x40, 0x40, 0x40], &t);
         }
     }
@@ -567,7 +567,7 @@ pub(super) fn draw_headings(pg: &mut Page, b: &Block, col_heads: bool, row_heads
             pg.fill_rect(b.text_x(x, size.0), y0, size.0, y1 - y0, fill);
             pg.rect_stroke(b.text_x(x, size.0), y0, size.0, y1 - y0, lw, line);
             let t = (row + 1).to_string();
-            let tw = gridcraft_pdf::text_width(Font::Helvetica, fsize, &t);
+            let tw = plot_pdf::text_width(Font::Helvetica, fsize, &t);
             pg.text(b.text_x(x + (size.0 - tw) / 2.0, tw), y0 + (y1 - y0) / 2.0 + fsize * 0.35, fsize, Font::Helvetica, [0x40, 0x40, 0x40], &t);
         }
     }

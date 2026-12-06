@@ -3,7 +3,7 @@
 //! commands. An approved proposal runs inside one undo group, so it is one undo step, and if any
 //! step fails every step is taken back.
 
-use gridcraft_engine::core::{CellRef, RangeRef};
+use plot_engine::core::{CellRef, RangeRef};
 use serde_json::{Value, json};
 
 use crate::SheetApp;
@@ -157,7 +157,7 @@ fn read_range(app: &SheetApp, input: &Value) -> Result<Value, String> {
                 break 'rows;
             }
             let value = sh.value(c);
-            let shown = gridcraft_engine::display::format(&value, d.wb.styles.get(sh.style_id(c)).num_fmt.as_str(), &d.wb).text;
+            let shown = plot_engine::display::format(&value, d.wb.styles.get(sh.style_id(c)).num_fmt.as_str(), &d.wb).text;
             let mut entry = json!({"cell": c.a1(), "value": shown});
             if let Some(f) = &cell.formula {
                 entry["formula"] = json!(format!("={}", f.text));
@@ -178,7 +178,7 @@ fn find_cells(app: &SheetApp, input: &Value) -> Result<Value, String> {
     let mut matches = Vec::new();
     for (_, sh) in d.wb.sheets.iter().enumerate().filter(|(i, _)| only.is_none_or(|o| o == *i)) {
         for (c, cell) in sh.cells.iter() {
-            let shown = gridcraft_engine::display::format(&sh.value(c), d.wb.styles.get(sh.style_id(c)).num_fmt.as_str(), &d.wb).text;
+            let shown = plot_engine::display::format(&sh.value(c), d.wb.styles.get(sh.style_id(c)).num_fmt.as_str(), &d.wb).text;
             let formula = cell.formula.as_ref().map(|f| f.text.clone());
             if shown.to_lowercase().contains(&needle) || formula.as_ref().is_some_and(|f| f.to_lowercase().contains(&needle)) {
                 matches.push(json!({"sheet": sh.name, "cell": c.a1(), "value": shown, "formula": formula.map(|f| format!("={f}"))}));
@@ -226,7 +226,7 @@ fn names_a_file(params: &Value) -> bool {
 
 /// Checks a proposal's steps before anything runs: every command exists and is allowed.
 pub fn check_proposal(input: &Value) -> Result<(), String> {
-    let ids: Vec<&str> = gridcraft_engine::cmd::command_specs().iter().map(|c| c.id).collect();
+    let ids: Vec<&str> = plot_engine::cmd::command_specs().iter().map(|c| c.id).collect();
     for change in input["changes"].as_array().into_iter().flatten() {
         for step in change["steps"].as_array().into_iter().flatten() {
             let id = step["command"].as_str().ok_or("every step needs a `command`")?;
@@ -281,7 +281,7 @@ mod tests {
     use super::*;
 
     fn app() -> SheetApp {
-        let mut s = gridcraft_engine::Session::new();
+        let mut s = plot_engine::Session::new();
         s.new_workbook();
         s.execute("range.setValues", json!({"range": "A1", "values": [["Item", "Cost"], ["Rent", 1200], ["Food", 300]]})).unwrap();
         s.execute("cell.set", json!({"cell": "B4", "input": "=SUM(B2:B3)"})).unwrap();

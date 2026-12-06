@@ -517,7 +517,7 @@ fn sedge_tokens(base: Tokens, p: &SedgePalette, dark: bool) -> Tokens {
     let text = ensure_contrast(m.text, extreme_for(panel), &surfaces, 4.5);
     let text_dim = ensure_contrast(m.muted, text, &surfaces, 4.5);
     // In dark mode the solid accent is too deep for text on the chrome: the light accent text
-    // takes its place, and text on it turns dark (as GridCraft's dark green did).
+    // takes its place, and text on it turns dark (as Plot's dark green did).
     let accent = ensure_contrast(if dark { m.accent_text } else { m.accent }, text, &surfaces, 4.5);
     let on_accent = ensure_contrast(if dark { m.panel.lerp_to_gamma(Color32::BLACK, 0.5) } else { m.on_accent }, extreme_for(accent), &[accent], 4.5);
     let accent_soft = panel.lerp_to_gamma(accent, if dark { 0.24 } else { 0.14 });

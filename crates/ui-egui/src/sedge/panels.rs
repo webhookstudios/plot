@@ -1,6 +1,6 @@
 //! The Sedge side panels: each ribbon tab's commands laid out for a narrow column, in named
 //! sections of tiles, rows, switches and segmented choices (see [`super::kit`]). The panels run
-//! the same registered commands and open the same dialogs and menus as GridCraft's ribbon, which
+//! the same registered commands and open the same dialogs and menus as Plot's ribbon, which
 //! stays available as `Chrome::ribbon`.
 
 use egui::Ui;
@@ -288,7 +288,7 @@ fn insert_panel(app: &mut SheetApp, ui: &mut Ui) {
         }
     });
     section(ui, "Controls on the sheet");
-    use gridcraft_engine::model::ControlKind;
+    use plot_engine::model::ControlKind;
     let placing = app.grid.placing;
     for (icon, kind, label, tip) in [
         (Icon::Checkbox, None, "Checkboxes in cells", "Insert checkboxes in the selected cells"),
@@ -344,14 +344,14 @@ fn page_panel(app: &mut SheetApp, ui: &mut Ui) {
             s.print.gridlines,
             s.print.headings,
             s.right_to_left,
-            s.print.orientation == gridcraft_engine::model::Orientation::Landscape,
+            s.print.orientation == plot_engine::model::Orientation::Landscape,
         )
     });
     let (grid, heads, print_grid, print_heads, rtl, landscape) = sheet.unwrap_or((true, true, false, false, false, false));
     section(ui, "Document theme");
     let th = row(ui, Some(Icon::Theme), "Colors and fonts", "The workbook's theme colors and fonts", Trail::Menu);
     kit::menu(&th, false, |ui| {
-        for (name, colors) in gridcraft_engine::cmd::view::themes() {
+        for (name, colors) in plot_engine::cmd::view::themes() {
             ui.horizontal(|ui| {
                 for c in colors.iter().skip(4).take(6) {
                     let (r, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
@@ -499,7 +499,7 @@ fn formulas_panel(app: &mut SheetApp, ui: &mut Ui) {
         app.grid.pane = Some("watch".into());
     }
     section(ui, "Calculation");
-    use gridcraft_engine::model::CalcMode;
+    use plot_engine::model::CalcMode;
     let mode = app.session.active().map(|d| d.wb.calc.mode);
     let selected = mode.map(|m| match m {
         CalcMode::Automatic => 0,
@@ -649,7 +649,7 @@ fn review_panel(app: &mut SheetApp, ui: &mut Ui) {
 }
 
 fn view_panel(app: &mut SheetApp, ui: &mut Ui) {
-    use gridcraft_engine::model::SheetViewMode;
+    use plot_engine::model::SheetViewMode;
     let sheet = app.session.active().and_then(|d| d.wb.active()).map(|s| (s.view, s.show_gridlines, s.show_headings));
     let (mode, grid, heads) = sheet.unwrap_or((SheetViewMode::Normal, true, true));
     section(ui, "Workbook view");

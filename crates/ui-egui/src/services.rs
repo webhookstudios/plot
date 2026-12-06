@@ -30,7 +30,7 @@ pub struct Services {
     pub paste_html: Option<Box<dyn FnMut() -> Option<String>>>,
     /// Read the system clipboard's plain text for the ribbon and menu Paste commands (Cmd/Ctrl+V
     /// gets it from egui's `Event::Paste`). `None` from the host, or no service (web), pastes
-    /// GridCraft's own clipboard.
+    /// Plot's own clipboard.
     pub paste_text: Option<Box<dyn FnMut() -> Option<String>>>,
     /// Read the picture on the system clipboard for the ribbon and menu Paste commands when it
     /// holds no text (Cmd/Ctrl+V gets it from egui's `Event::PasteImage`).
@@ -61,7 +61,7 @@ pub struct Chrome {
     /// The ribbon's File tab and the Backstage view it opens (also reached by keyboard and
     /// commands such as `ui.backstage`).
     pub file_tab: bool,
-    /// GridCraft's ribbon instead of the Sedge format bar, icon rail and side panels. Off by
+    /// Plot's ribbon instead of the Sedge format bar, icon rail and side panels. Off by
     /// default; `PLOT_CLASSIC_UI=1` turns it on.
     pub ribbon: bool,
 }

@@ -6,10 +6,10 @@
 
 use std::sync::Arc;
 
-use gridcraft_core::{Array, CellError, CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value, compare};
-use gridcraft_formula::{BinOp, Expr, Reference, SheetSel, StructItem, StructRef, UnOp};
-use gridcraft_functions::{Arg, Ctx};
-use gridcraft_model::Workbook;
+use plot_core::{Array, CellError, CellRef, MAX_COLS, MAX_ROWS, RangeRef, Value, compare};
+use plot_formula::{BinOp, Expr, Reference, SheetSel, StructItem, StructRef, UnOp};
+use plot_functions::{Arg, Ctx};
+use plot_model::Workbook;
 
 mod array;
 mod call;
@@ -175,7 +175,7 @@ struct FnCtx<'a, 'h> {
 }
 
 impl Ctx for FnCtx<'_, '_> {
-    fn date_system(&self) -> gridcraft_core::DateSystem {
+    fn date_system(&self) -> plot_core::DateSystem {
         self.ev.host.workbook().date_system
     }
     fn now_serial(&self) -> f64 {
@@ -197,7 +197,7 @@ impl Ctx for FnCtx<'_, '_> {
             return Some(false);
         }
         let expr = self.ev.host.workbook().sheet(area.sheet)?.cell(at)?.formula.as_ref()?.expr_arc()?;
-        let shifted = gridcraft_formula::adjust::shift_relative((*expr).clone(), record as i64 - 1, 0);
+        let shifted = plot_formula::adjust::shift_relative((*expr).clone(), record as i64 - 1, 0);
         let env = (0..db.cols)
             .filter_map(|c| match db.get(0, c) {
                 Some(Value::Text(t)) if !t.trim().is_empty() => {
@@ -447,7 +447,7 @@ impl<'h> Evaluator<'h> {
     }
 
     fn name(&mut self, n: &str) -> Ev {
-        if let Some((_, v)) = self.env.iter().rev().find(|(k, _)| gridcraft_formula::same_name(k, n)) {
+        if let Some((_, v)) = self.env.iter().rev().find(|(k, _)| plot_formula::same_name(k, n)) {
             return v.clone();
         }
         let wb = self.host.workbook();
@@ -468,12 +468,12 @@ impl<'h> Evaluator<'h> {
             if !self.spend(text.len() as u64) {
                 return err(CellError::Calc);
             }
-            return match gridcraft_formula::parse_name(&text) {
+            return match plot_formula::parse_name(&text) {
                 Ok(expr) => {
                     // Relative references in a name are relative to A1: used here, they move by
                     // this cell's offset from it.
-                    let expr = if gridcraft_formula::adjust::has_relative_refs(&expr) {
-                        gridcraft_formula::adjust::shift_relative_wrapping(expr, self.at.row as i64, self.at.col as i64)
+                    let expr = if plot_formula::adjust::has_relative_refs(&expr) {
+                        plot_formula::adjust::shift_relative_wrapping(expr, self.at.row as i64, self.at.col as i64)
                     } else {
                         expr
                     };
@@ -751,7 +751,7 @@ impl<T> Pipe for T {}
 #[cfg(test)]
 mod fuel_tests {
     use super::*;
-    use gridcraft_model::Workbook;
+    use plot_model::Workbook;
 
     struct Empty {
         wb: Workbook,
@@ -775,7 +775,7 @@ mod fuel_tests {
         let mut host = Empty { wb: Workbook::default() };
         let mut ev = Evaluator::new(&mut host, 0, CellRef::new(0, 0));
         ev.fuel = fuel;
-        ev.value(&gridcraft_formula::parser::parse(src).unwrap_or_else(|e| panic!("{e}")))
+        ev.value(&plot_formula::parser::parse(src).unwrap_or_else(|e| panic!("{e}")))
     }
 
     /// Evaluates `src` in `wb` with `work` units of work, and the work left.
@@ -783,7 +783,7 @@ mod fuel_tests {
         let mut host = Empty { wb };
         let mut ev = Evaluator::new(&mut host, 0, CellRef::new(0, 0));
         ev.work = work;
-        let v = ev.value(&gridcraft_formula::parser::parse(src).unwrap_or_else(|e| panic!("{e}")));
+        let v = ev.value(&plot_formula::parser::parse(src).unwrap_or_else(|e| panic!("{e}")));
         (v, ev.work)
     }
 
@@ -814,9 +814,9 @@ mod fuel_tests {
     /// database function can't see: it must answer #CALC!, not a count that leaves records out.
     #[test]
     fn a_computed_criterion_out_of_work_makes_the_database_function_calc() {
-        use gridcraft_model::{Cell, Formula};
+        use plot_model::{Cell, Formula};
         let mut wb = Workbook::new();
-        let name = |name: String, formula: String| gridcraft_model::DefinedName { name, scope: None, formula, comment: String::new(), hidden: false };
+        let name = |name: String, formula: String| plot_model::DefinedName { name, scope: None, formula, comment: String::new(), hidden: false };
         wb.names.push(name("Step0".into(), "1".into()));
         for i in 1..=60 {
             wb.names.push(name(format!("Step{i}"), format!("Step{}+Step{}", i - 1, i - 1)));
@@ -841,7 +841,7 @@ mod fuel_tests {
             let mut host = Stored { wb: host_wb(criterion) };
             let mut ev = Evaluator::new(&mut host, 0, CellRef::new(9, 9));
             ev.work = 100_000;
-            ev.value(&gridcraft_formula::parser::parse("=DCOUNT(A1:B3,\"age\",D1:D2)").unwrap())
+            ev.value(&plot_formula::parser::parse("=DCOUNT(A1:B3,\"age\",D1:D2)").unwrap())
         };
         assert_eq!(run("=B2>0"), Value::number(2.0), "a cheap criterion counts every record");
         assert!(is_calc(&run("=Step60>0")), "{:?}", run("=Step60>0"));
@@ -851,7 +851,7 @@ mod fuel_tests {
     fn names_that_double_at_each_step_run_out_of_work() {
         // Step1 = Step0+Step0, Step2 = Step1+Step1, ...: Step60 would evaluate Step0 2^60 times.
         let mut wb = Workbook::default();
-        let name = |name: String, formula: String| gridcraft_model::DefinedName { name, scope: None, formula, comment: String::new(), hidden: false };
+        let name = |name: String, formula: String| plot_model::DefinedName { name, scope: None, formula, comment: String::new(), hidden: false };
         wb.names.push(name("Step0".into(), "1".into()));
         for i in 1..=60 {
             wb.names.push(name(format!("Step{i}"), format!("Step{}+Step{}", i - 1, i - 1)));

@@ -1,4 +1,4 @@
-use gridcraft_core::{CellError, CellRef, Value};
+use plot_core::{CellError, CellRef, Value};
 use serde_json::{Value as Json, json};
 
 use crate::Session;
@@ -34,7 +34,7 @@ fn val(s: &Session, a: &str) -> Value {
 fn text(s: &Session, a: &str) -> String {
     val(s, a).display()
 }
-fn pt(s: &Session) -> gridcraft_model::PivotTable {
+fn pt(s: &Session) -> plot_model::PivotTable {
     s.doc().unwrap().wb.active().unwrap().pivots.last().unwrap().clone()
 }
 /// Finds the row (0-based) whose first report column holds `label`.
@@ -501,12 +501,12 @@ fn refresh_after_source_edits() {
     s.execute("pivot.refresh", json!({"pivot": "PivotTable1"})).unwrap();
 }
 
-fn pivot_chart(s: &Session) -> gridcraft_model::Chart {
+fn pivot_chart(s: &Session) -> plot_model::Chart {
     s.doc().unwrap().wb.active().unwrap().charts.last().unwrap().clone()
 }
 fn plotted(s: &Session) -> Vec<Vec<Option<f64>>> {
     let d = s.doc().unwrap();
-    let data = gridcraft_chart::resolve(&d.wb, d.wb.active_sheet(), &pivot_chart(s));
+    let data = plot_chart::resolve(&d.wb, d.wb.active_sheet(), &pivot_chart(s));
     data.series.into_iter().map(|x| x.values).collect()
 }
 
@@ -538,7 +538,7 @@ fn pivot_chart_follows_the_report() {
     assert_eq!(pts[0].iter().flatten().sum::<f64>(), TOTAL);
     // Survives an XLSX round trip as a PivotChart.
     let wb = (*s.doc().unwrap().wb).clone();
-    let (back, _) = gridcraft_xlsx::read_xlsx(&gridcraft_xlsx::write_xlsx(&wb).unwrap()).unwrap();
+    let (back, _) = plot_xlsx::read_xlsx(&plot_xlsx::write_xlsx(&wb).unwrap()).unwrap();
     let si = back.sheet_index("Sheet2").unwrap();
     assert_eq!(back.sheet(si).unwrap().charts.first().and_then(|c| c.pivot.clone()).as_deref(), Some("Sheet2!PivotTable1"));
     // Renaming the sheet keeps the link; a refresh still rebinds.
@@ -564,7 +564,7 @@ fn pivot_chart_errors() {
     let r = s.execute("insert.pivotChart", json!({"pivot": "PivotTable1", "type": "line", "title": null})).unwrap();
     assert_eq!(r["series"], 1);
     let ch = pivot_chart(&s);
-    assert_eq!(ch.kind, gridcraft_model::ChartKind::Line);
+    assert_eq!(ch.kind, plot_model::ChartKind::Line);
     assert_eq!(ch.title, None);
     // One undo step.
     s.execute("edit.undo", json!({})).unwrap();
@@ -663,7 +663,7 @@ fn getpivotdata_reads_the_report() {
     // Opening a saved workbook starts without an index (files don't carry it); the first
     // GETPIVOTDATA builds it.
     let wb = (*s.doc().unwrap().wb).clone();
-    let (back, _) = gridcraft_xlsx::read_xlsx(&gridcraft_xlsx::write_xlsx(&wb).unwrap()).unwrap();
+    let (back, _) = plot_xlsx::read_xlsx(&plot_xlsx::write_xlsx(&wb).unwrap()).unwrap();
     s.add_document(crate::DocState::new(back, None, "Reopened".into(), crate::Trust::FromFile));
     let d = s.doc().unwrap();
     let sh = d.wb.sheet(d.wb.sheet_index("Sheet2").unwrap()).unwrap();
@@ -681,7 +681,7 @@ fn getpivotdata_reads_the_displayed_report() {
     s.execute("sheet.activate", json!({"sheet": "Sheet1"})).unwrap();
     s.execute("cell.set", json!({"cell": "E2", "input": "1100"})).unwrap();
     let wb = (*s.doc().unwrap().wb).clone();
-    let (back, _) = gridcraft_xlsx::read_xlsx(&gridcraft_xlsx::write_xlsx(&wb).unwrap()).unwrap();
+    let (back, _) = plot_xlsx::read_xlsx(&plot_xlsx::write_xlsx(&wb).unwrap()).unwrap();
     s.add_document(crate::DocState::new(back, None, "Reopened".into(), crate::Trust::FromFile));
     s.execute("sheet.activate", json!({"sheet": "Sheet2"})).unwrap();
     let r = pt(&s).last_range.unwrap();
@@ -704,7 +704,7 @@ fn region_sales(s: &mut Session, region: &str) -> Value {
 
 fn reopen(s: &mut Session) {
     let wb = (*s.doc().unwrap().wb).clone();
-    let (back, _) = gridcraft_xlsx::read_xlsx(&gridcraft_xlsx::write_xlsx(&wb).unwrap()).unwrap();
+    let (back, _) = plot_xlsx::read_xlsx(&plot_xlsx::write_xlsx(&wb).unwrap()).unwrap();
     s.add_document(crate::DocState::new(back, None, "Reopened".into(), crate::Trust::FromFile));
     s.execute("sheet.activate", json!({"sheet": "Sheet2"})).unwrap();
 }
@@ -745,7 +745,7 @@ fn getpivotdata_saves_no_index_when_the_lazy_build_fails() {
     // Saving the pivot must save no index at all, not an empty one: restoring an empty index
     // would count as an index and lock the reopened pivot against the lazy rebuild.
     let json = serde_json::to_string(&pt(&s)).unwrap();
-    let back: gridcraft_model::PivotTable = serde_json::from_str(&json).unwrap();
+    let back: plot_model::PivotTable = serde_json::from_str(&json).unwrap();
     assert!(json.contains(r#""data_index":null"#), "a failed build saves no index, not an empty one: {json}");
     assert!(back.data_index.cells().is_none());
     // Reopened with the source restored, the lookup builds the index.
@@ -814,7 +814,7 @@ fn getpivotdata_index_is_saved_with_an_unrefreshed_pivot() {
     s.execute("sheet.activate", json!({"sheet": "Sheet2"})).unwrap();
     // The pivot as saved by the native format: the index of the stored report comes back with
     // it even though the source has since changed.
-    let back: gridcraft_model::PivotTable = serde_json::from_str(&serde_json::to_string(&pt(&s)).unwrap()).unwrap();
+    let back: plot_model::PivotTable = serde_json::from_str(&serde_json::to_string(&pt(&s)).unwrap()).unwrap();
     let cells = back.data_index.cells().expect("index saved");
     assert_eq!(cells, pt(&s).data_index.cells().unwrap());
     let west = back.data_index.find("Sales", &[("Region", "West", false)]).unwrap();
@@ -1391,14 +1391,14 @@ fn bench_edit_on_sheet_with_large_report() {
     }
     if env("PIVOT_BENCH_REOPEN", 0) == 1 {
         let wb = (*s.doc().unwrap().wb).clone();
-        let (back, _) = gridcraft_xlsx::read_xlsx(&gridcraft_xlsx::write_xlsx(&wb).unwrap()).unwrap();
+        let (back, _) = plot_xlsx::read_xlsx(&plot_xlsx::write_xlsx(&wb).unwrap()).unwrap();
         s.add_document(crate::DocState::new(back, None, "Reopened".into(), crate::Trust::FromFile));
     }
 }
 
 #[test]
 fn rank_ties_are_dense_and_count_numbers_is_captioned_count_of() {
-    // #1448 items 10 and 12: Excel ranks 5, 4, 3, 3, 4 as 1, 2, 3, 3, 2 (GridCraft gave 1, 2, 4,
+    // #1448 items 10 and 12: Excel ranks 5, 4, 3, 3, 4 as 1, 2, 3, 3, 2 (Plot gave 1, 2, 4,
     // 4, 2), and captions a Count Numbers field "Count of Val".
     let mut s = Session::new();
     s.new_workbook();

@@ -1,6 +1,6 @@
-use gridcraft_core::{CellRef, Value};
-use gridcraft_engine::Session;
-use gridcraft_engine::calc::Calc;
+use plot_core::{CellRef, Value};
+use plot_engine::Session;
+use plot_engine::calc::Calc;
 use serde_json::{Value as Json, json};
 
 fn run(s: &mut Session, command: &str, params: Json) {

@@ -1,0 +1,24 @@
+[package]
+name = "plot-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Plot command line: inspect, convert, evaluate, script and serve MCP without a window"
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "plot-cli"
+path = "src/main.rs"
+
+[dependencies]
+plot-sandbox = { workspace = true }
+plot-engine = { workspace = true }
+plot-mcp = { workspace = true }
+serde_json = { workspace = true }
+log = { workspace = true }
+# `check`: validating the packages Plot writes (content types, relationships).
+zip = { workspace = true }
+quick-xml = { workspace = true }

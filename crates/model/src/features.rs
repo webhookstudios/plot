@@ -1,7 +1,7 @@
 //! Sheet features beyond cells: tables, conditional formatting, data validation, comments,
 //! hyperlinks, charts, images, autofilter, print settings.
 
-use gridcraft_core::{CellRef, RangeRef};
+use plot_core::{CellRef, RangeRef};
 use serde::{Deserialize, Serialize};
 
 use crate::style::{Color, Style};
@@ -666,7 +666,7 @@ pub enum ShapeKind {
     Line,
     Arrow,
     TextBox,
-    /// An icon from GridCraft's own icon set; `Shape::text` holds the icon name.
+    /// An icon from Plot's own icon set; `Shape::text` holds the icon name.
     Icon,
     /// A freehand ink stroke; `Shape::text` holds the points as `x,y;x,y;…` relative to the
     /// anchor (sheet points), `Shape::line` the ink colour and `fill` unused.
@@ -705,8 +705,8 @@ pub struct Shape {
 ///
 /// An entry answers only for the source it was built from, compared in full: a hash match alone
 /// is not enough, so two sources whose hashes collide never share a layout. A source over
-/// [`gridcraft_math::MAX_SOURCE_BYTES`] never lays out, so [`EquationCache::get`] answers for it
-/// by its length alone, with [`gridcraft_math::SOURCE_TOO_LONG`], and an entry built from one holds
+/// [`plot_math::MAX_SOURCE_BYTES`] never lays out, so [`EquationCache::get`] answers for it
+/// by its length alone, with [`plot_math::SOURCE_TOO_LONG`], and an entry built from one holds
 /// neither the source nor its hash: a painter asking every frame about a source of megabytes read
 /// from a file does no work on it.
 #[derive(Clone, Debug, Default)]
@@ -717,7 +717,7 @@ pub struct EquationCache {
     len: usize,
     /// The source itself, when it is within the length cap.
     source: Option<std::sync::Arc<str>>,
-    layout: Option<Result<std::sync::Arc<gridcraft_math::MathList>, gridcraft_math::MathError>>,
+    layout: Option<Result<std::sync::Arc<plot_math::MathList>, plot_math::MathError>>,
 }
 
 impl PartialEq for EquationCache {
@@ -742,7 +742,7 @@ impl EquationCache {
         if self.layout.is_none() || self.len != src.len() {
             return false;
         }
-        if src.len() > gridcraft_math::MAX_SOURCE_BYTES {
+        if src.len() > plot_math::MAX_SOURCE_BYTES {
             return self.source.is_none();
         }
         self.key == source_key(src) && self.source.as_deref() == Some(src)
@@ -750,8 +750,8 @@ impl EquationCache {
 
     /// Makes this the entry for `src`, with `layout`. A source over the cap is neither copied nor
     /// hashed.
-    fn store(&mut self, src: &str, layout: Result<std::sync::Arc<gridcraft_math::MathList>, gridcraft_math::MathError>) {
-        let within = src.len() <= gridcraft_math::MAX_SOURCE_BYTES;
+    fn store(&mut self, src: &str, layout: Result<std::sync::Arc<plot_math::MathList>, plot_math::MathError>) {
+        let within = src.len() <= plot_math::MAX_SOURCE_BYTES;
         self.key = if within { source_key(src) } else { 0 };
         self.len = src.len();
         self.source = within.then(|| std::sync::Arc::from(src));
@@ -759,11 +759,11 @@ impl EquationCache {
     }
 
     /// The layout of `src`, or why it has none; `None` until [`EquationCache::refresh`] has run
-    /// for this source. A source over [`gridcraft_math::MAX_SOURCE_BYTES`] is answered at once,
+    /// for this source. A source over [`plot_math::MAX_SOURCE_BYTES`] is answered at once,
     /// whatever the entry holds, by its length alone.
-    pub fn get(&self, src: &str) -> Option<Result<&gridcraft_math::MathList, &gridcraft_math::MathError>> {
-        if src.len() > gridcraft_math::MAX_SOURCE_BYTES {
-            return Some(Err(&*gridcraft_math::SOURCE_TOO_LONG));
+    pub fn get(&self, src: &str) -> Option<Result<&plot_math::MathList, &plot_math::MathError>> {
+        if src.len() > plot_math::MAX_SOURCE_BYTES {
+            return Some(Err(&*plot_math::SOURCE_TOO_LONG));
         }
         if !self.holds(src) {
             return None;
@@ -776,13 +776,13 @@ impl EquationCache {
         if self.holds(src) {
             return false;
         }
-        self.store(src, gridcraft_math::layout(src).map(std::sync::Arc::new));
+        self.store(src, plot_math::layout(src).map(std::sync::Arc::new));
         true
     }
 
     /// Records that `src` was not laid out, and why, without running the layout engine.
     pub fn refuse(&mut self, src: &str, message: &str) {
-        self.store(src, Err(gridcraft_math::MathError { span: None, message: message.to_string() }));
+        self.store(src, Err(plot_math::MathError { span: None, message: message.to_string() }));
     }
 }
 
@@ -823,7 +823,7 @@ pub enum ControlAction {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         output: Option<String>,
     },
-    /// Runs one GridCraft command with fixed parameters.
+    /// Runs one Plot command with fixed parameters.
     Command {
         id: String,
         #[serde(default)]
@@ -1180,7 +1180,7 @@ mod equation_cache_tests {
 
     fn glyphs(c: &EquationCache, src: &str) -> Option<String> {
         let list = c.get(src)?.ok()?;
-        Some(list.items.iter().filter_map(|i| if let gridcraft_math::Item::Glyph(g) = i { Some(g.ch) } else { None }).collect())
+        Some(list.items.iter().filter_map(|i| if let plot_math::Item::Glyph(g) = i { Some(g.ch) } else { None }).collect())
     }
 
     #[test]
@@ -1204,7 +1204,7 @@ mod equation_cache_tests {
 
     #[test]
     fn sources_over_the_cap_are_not_copied_hashed_or_laid_out() {
-        let long = "x".repeat(gridcraft_math::MAX_SOURCE_BYTES + 1);
+        let long = "x".repeat(plot_math::MAX_SOURCE_BYTES + 1);
         let mut c = EquationCache::default();
         HASHES.with(|h| h.set(0));
         assert!(matches!(c.get(&long), Some(Err(e)) if e.message.contains("4096")), "answered before any refresh");
@@ -1213,7 +1213,7 @@ mod equation_cache_tests {
         assert_eq!(c.key, 0, "nor hashed");
         assert!(matches!(c.get(&long), Some(Err(_))));
         assert!(!c.refresh(&long), "still cached");
-        let other = "y".repeat(gridcraft_math::MAX_SOURCE_BYTES + 1);
+        let other = "y".repeat(plot_math::MAX_SOURCE_BYTES + 1);
         assert!(matches!(c.get(&other), Some(Err(_))), "another over-cap source gets the same answer");
         assert_eq!(HASHES.with(|h| h.get()), 0, "nothing over the cap is hashed");
         // Within the cap the lookup is unchanged: a hash, then the source compared in full.

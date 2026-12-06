@@ -1,18 +1,20 @@
-GridCraft
+Plot
+Copyright (c) 2026 Webhook Studios.
+Based on GridCraft (https://github.com/storytold/gridcraft):
 Copyright (c) 2026 ArtCraft Team and the GridCraft contributors.
 Licensed under the MIT License or the Apache License, Version 2.0, at your option
 (LICENSE-MIT, LICENSE-APACHE).
-
-The ArtCraft name, wordmark and logos in docs/brand/ are trademarks of the ArtCraft Team. They are
-not open source and are not covered by the license above; their terms are in
-docs/brand/LICENSE-brand.txt.
 
 Third-party material
 
 This product bundles third-party material under its own licenses, listed below. The per-file
 list (author, source, license) is in ATTRIBUTION.md.
 
-GridCraft's original assets and the UI's bundled egui font inputs are listed in ATTRIBUTION.md.
+- Public Sans (assets/fonts/PublicSans-*.ttf) — SIL Open Font License 1.1. See assets/fonts/OFL-PublicSans.txt.
+- Young Serif (assets/fonts/YoungSerif-Regular.ttf) — SIL Open Font License 1.1. See assets/fonts/OFL-YoungSerif.txt.
+
+The original assets (from GridCraft and from Plot) and the UI's bundled egui font inputs are listed
+in ATTRIBUTION.md.
 Builds made with craft-fonts (CRAFT_FONTS_DIR) also embed the fonts listed there under the SIL Open
 Font License 1.1.
 

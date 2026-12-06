@@ -2,8 +2,8 @@
 
 use std::collections::HashMap;
 
-use gridcraft_core::parse::parse_number_text_in;
-use gridcraft_core::{CellError, Value, number_to_text};
+use plot_core::parse::parse_number_text_in;
+use plot_core::{CellError, Value, number_to_text};
 
 use crate::criteria::wildcard_find;
 use crate::util::{
@@ -1137,7 +1137,7 @@ pub(crate) fn specs() -> Vec<FnSpec> {
 
 #[cfg(test)]
 mod tests {
-    use gridcraft_core::{CellError, Value};
+    use plot_core::{CellError, Value};
 
     /// The pieces expand exactly as `regex::Captures::expand` does.
     #[test]
@@ -1216,7 +1216,7 @@ mod tests {
     /// 3 GB of copies). Errors among the inputs still win, in argument order.
     #[test]
     fn textjoin_stops_at_the_text_cap() {
-        use gridcraft_core::Array;
+        use plot_core::Array;
         let long = tv(&"x".repeat(32_767));
         let many = || av(Array::filled(100_000, 1, long.clone()).into());
         is_err(ev("TEXTJOIN", vec![t(","), b(true), many()]), CellError::Value);

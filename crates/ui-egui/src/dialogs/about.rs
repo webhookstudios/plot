@@ -19,7 +19,7 @@ pub(super) fn about(ui: &mut egui::Ui, d: &mut Dialog) {
             ui.label(format!("Version {}", env!("CARGO_PKG_VERSION")));
             ui.add_space(4.0);
             ui.label("A fast, native spreadsheet in Rust, from Webhook Studios.");
-            ui.label("Built on GridCraft (MIT OR Apache-2.0); see NOTICE and ATTRIBUTION.md.");
+            ui.label("Built on Plot (MIT OR Apache-2.0); see NOTICE and ATTRIBUTION.md.");
             ui.hyperlink_to("github.com/webhookstudios/plot", "https://github.com/webhookstudios/plot");
         }
     }

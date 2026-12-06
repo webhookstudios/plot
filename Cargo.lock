@@ -2266,259 +2266,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "gridcraft"
-version = "0.19.1"
-dependencies = [
- "arboard",
- "chrono",
- "craft-print",
- "craft-update",
- "eframe",
- "egui",
- "fmv-macos-events",
- "getrandom 0.4.3",
- "gridcraft-engine",
- "gridcraft-mcp",
- "gridcraft-sandbox",
- "gridcraft-ui-egui",
- "image",
- "log",
- "muda",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "pollster 1.0.1",
- "rfd",
- "serde_json",
- "winit",
- "winresource",
-]
-
-[[package]]
-name = "gridcraft-calc"
-version = "0.19.1"
-dependencies = [
- "gridcraft-core",
- "gridcraft-formula",
- "gridcraft-functions",
- "gridcraft-model",
- "gridcraft-numfmt",
- "log",
-]
-
-[[package]]
-name = "gridcraft-chart"
-version = "0.19.1"
-dependencies = [
- "gridcraft-calc",
- "gridcraft-core",
- "gridcraft-model",
- "gridcraft-numfmt",
- "serde",
-]
-
-[[package]]
-name = "gridcraft-cli"
-version = "0.19.1"
-dependencies = [
- "gridcraft-engine",
- "gridcraft-mcp",
- "gridcraft-sandbox",
- "log",
- "quick-xml 0.41.0",
- "serde_json",
- "zip 3.0.0",
-]
-
-[[package]]
-name = "gridcraft-core"
-version = "0.19.1"
-dependencies = [
- "chrono",
- "js-sys",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "gridcraft-engine"
-version = "0.19.1"
-dependencies = [
- "craft-csv",
- "craft-gridcraft-format",
- "gridcraft-calc",
- "gridcraft-chart",
- "gridcraft-core",
- "gridcraft-formula",
- "gridcraft-functions",
- "gridcraft-math",
- "gridcraft-model",
- "gridcraft-numfmt",
- "gridcraft-pdf",
- "gridcraft-xlsx",
- "image",
- "log",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "unicode-segmentation",
- "web-time",
- "zip 3.0.0",
-]
-
-[[package]]
-name = "gridcraft-formula"
-version = "0.19.1"
-dependencies = [
- "gridcraft-core",
- "serde",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "gridcraft-functions"
-version = "0.19.1"
-dependencies = [
- "gridcraft-core",
- "regex",
-]
-
-[[package]]
-name = "gridcraft-math"
-version = "0.19.1"
-dependencies = [
- "ratex-font",
- "ratex-layout",
- "ratex-parser",
- "ratex-types",
-]
-
-[[package]]
-name = "gridcraft-mcp"
-version = "0.19.1"
-dependencies = [
- "craft-mcp-server",
- "gridcraft-engine",
- "log",
- "serde_json",
-]
-
-[[package]]
-name = "gridcraft-model"
-version = "0.19.1"
-dependencies = [
- "gridcraft-core",
- "gridcraft-formula",
- "gridcraft-math",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "gridcraft-numfmt"
-version = "0.19.1"
-dependencies = [
- "gridcraft-core",
-]
-
-[[package]]
-name = "gridcraft-pdf"
-version = "0.19.1"
-dependencies = [
- "craft-pdf",
- "craft-stream-codecs",
- "harfrust",
- "sha2 0.11.1",
- "skrifa",
- "unicode-bidi",
-]
-
-[[package]]
-name = "gridcraft-sandbox"
-version = "0.19.1"
-dependencies = [
- "landlock",
- "libc",
- "nix",
- "seccompiler",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "gridcraft-ui-egui"
-version = "0.19.1"
-dependencies = [
- "craft-ui",
- "craft-update",
- "craft-window",
- "egui",
- "egui_extras",
- "egui_kittest",
- "epaint_default_fonts",
- "gridcraft-chart",
- "gridcraft-engine",
- "gridcraft-xlsx",
- "image",
- "log",
- "serde",
- "serde_json",
- "skrifa",
- "sys-locale",
- "toml",
- "unicode-bidi",
- "ureq",
- "web-sys",
- "web-time",
- "zbus",
-]
-
-[[package]]
-name = "gridcraft-web"
-version = "0.19.1"
-dependencies = [
- "craft-web-api",
- "craft-web-host",
- "eframe",
- "egui",
- "gridcraft-engine",
- "gridcraft-ui-egui",
- "js-sys",
- "log",
- "rfd",
- "serde_json",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
-
-[[package]]
-name = "gridcraft-xlsx"
-version = "0.19.1"
-dependencies = [
- "craft-cfb 0.1.0 (git+https://github.com/storytold/craft-libs?rev=e98299546f5c5c3c22388d16507f8b5e61a5f280)",
- "craft-csv",
- "craft-drawingml",
- "craft-math",
- "craft-ods",
- "craft-offcrypto",
- "craft-opc",
- "craft-xls",
- "craft-xlsx",
- "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=a20dfd1623709b0bd9830106d3a92a1a443902e3)",
- "gridcraft-core",
- "gridcraft-formula",
- "gridcraft-functions",
- "gridcraft-math",
- "gridcraft-model",
- "quick-xml 0.41.0",
- "sha2 0.11.1",
- "thiserror 2.0.21",
- "zip 3.0.0",
-]
-
-[[package]]
 name = "guillotiere"
 version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4113,6 +3860,259 @@ dependencies = [
  "quick-xml 0.42.0",
  "serde",
  "time",
+]
+
+[[package]]
+name = "plot"
+version = "0.19.1"
+dependencies = [
+ "arboard",
+ "chrono",
+ "craft-print",
+ "craft-update",
+ "eframe",
+ "egui",
+ "fmv-macos-events",
+ "getrandom 0.4.3",
+ "image",
+ "log",
+ "muda",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "plot-engine",
+ "plot-mcp",
+ "plot-sandbox",
+ "plot-ui-egui",
+ "pollster 1.0.1",
+ "rfd",
+ "serde_json",
+ "winit",
+ "winresource",
+]
+
+[[package]]
+name = "plot-calc"
+version = "0.19.1"
+dependencies = [
+ "log",
+ "plot-core",
+ "plot-formula",
+ "plot-functions",
+ "plot-model",
+ "plot-numfmt",
+]
+
+[[package]]
+name = "plot-chart"
+version = "0.19.1"
+dependencies = [
+ "plot-calc",
+ "plot-core",
+ "plot-model",
+ "plot-numfmt",
+ "serde",
+]
+
+[[package]]
+name = "plot-cli"
+version = "0.19.1"
+dependencies = [
+ "log",
+ "plot-engine",
+ "plot-mcp",
+ "plot-sandbox",
+ "quick-xml 0.41.0",
+ "serde_json",
+ "zip 3.0.0",
+]
+
+[[package]]
+name = "plot-core"
+version = "0.19.1"
+dependencies = [
+ "chrono",
+ "js-sys",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "plot-engine"
+version = "0.19.1"
+dependencies = [
+ "craft-csv",
+ "craft-gridcraft-format",
+ "image",
+ "log",
+ "plot-calc",
+ "plot-chart",
+ "plot-core",
+ "plot-formula",
+ "plot-functions",
+ "plot-math",
+ "plot-model",
+ "plot-numfmt",
+ "plot-pdf",
+ "plot-xlsx",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "unicode-segmentation",
+ "web-time",
+ "zip 3.0.0",
+]
+
+[[package]]
+name = "plot-formula"
+version = "0.19.1"
+dependencies = [
+ "plot-core",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "plot-functions"
+version = "0.19.1"
+dependencies = [
+ "plot-core",
+ "regex",
+]
+
+[[package]]
+name = "plot-math"
+version = "0.19.1"
+dependencies = [
+ "ratex-font",
+ "ratex-layout",
+ "ratex-parser",
+ "ratex-types",
+]
+
+[[package]]
+name = "plot-mcp"
+version = "0.19.1"
+dependencies = [
+ "craft-mcp-server",
+ "log",
+ "plot-engine",
+ "serde_json",
+]
+
+[[package]]
+name = "plot-model"
+version = "0.19.1"
+dependencies = [
+ "plot-core",
+ "plot-formula",
+ "plot-math",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "plot-numfmt"
+version = "0.19.1"
+dependencies = [
+ "plot-core",
+]
+
+[[package]]
+name = "plot-pdf"
+version = "0.19.1"
+dependencies = [
+ "craft-pdf",
+ "craft-stream-codecs",
+ "harfrust",
+ "sha2 0.11.1",
+ "skrifa",
+ "unicode-bidi",
+]
+
+[[package]]
+name = "plot-sandbox"
+version = "0.19.1"
+dependencies = [
+ "landlock",
+ "libc",
+ "nix",
+ "seccompiler",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "plot-ui-egui"
+version = "0.19.1"
+dependencies = [
+ "craft-ui",
+ "craft-update",
+ "craft-window",
+ "egui",
+ "egui_extras",
+ "egui_kittest",
+ "epaint_default_fonts",
+ "image",
+ "log",
+ "plot-chart",
+ "plot-engine",
+ "plot-xlsx",
+ "serde",
+ "serde_json",
+ "skrifa",
+ "sys-locale",
+ "toml",
+ "unicode-bidi",
+ "ureq",
+ "web-sys",
+ "web-time",
+ "zbus",
+]
+
+[[package]]
+name = "plot-web"
+version = "0.19.1"
+dependencies = [
+ "craft-web-api",
+ "craft-web-host",
+ "eframe",
+ "egui",
+ "js-sys",
+ "log",
+ "plot-engine",
+ "plot-ui-egui",
+ "rfd",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
+name = "plot-xlsx"
+version = "0.19.1"
+dependencies = [
+ "craft-cfb 0.1.0 (git+https://github.com/storytold/craft-libs?rev=e98299546f5c5c3c22388d16507f8b5e61a5f280)",
+ "craft-csv",
+ "craft-drawingml",
+ "craft-math",
+ "craft-ods",
+ "craft-offcrypto",
+ "craft-opc",
+ "craft-xls",
+ "craft-xlsx",
+ "craft-xml 0.1.0 (git+https://github.com/storytold/craft-libs?rev=a20dfd1623709b0bd9830106d3a92a1a443902e3)",
+ "plot-core",
+ "plot-formula",
+ "plot-functions",
+ "plot-math",
+ "plot-model",
+ "quick-xml 0.41.0",
+ "sha2 0.11.1",
+ "thiserror 2.0.21",
+ "zip 3.0.0",
 ]
 
 [[package]]
@@ -7010,7 +7010,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 name = "xtask"
 version = "0.19.1"
 dependencies = [
- "gridcraft-engine",
+ "plot-engine",
  "serde_json",
 ]
 

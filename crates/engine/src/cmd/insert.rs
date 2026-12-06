@@ -1,9 +1,9 @@
 //! Insert tab: tables, charts, sparklines, pictures, shapes, hyperlinks, comments and notes,
 //! conditional formatting (Home › Styles) and symbols.
 
-use gridcraft_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef};
-use gridcraft_formula::adjust::{Axis, Edit};
-use gridcraft_model::{
+use plot_core::{CellRef, MAX_COLS, MAX_ROWS, RangeRef};
+use plot_formula::adjust::{Axis, Edit};
+use plot_model::{
     Anchor, BorderLine, BorderStyle, Borders, Cell, CellPicture, CfOperator, CfRule, CfValueKind, Chart, ChartKind, Color, Comment, CondFormat, Fill,
     Formula, Hyperlink, Image, LegendPos, ObjKind, ObjRef, Series, Shape, ShapeKind, Sheet, Sparkline, SparklineKind, Style, Table, TableColumn,
     TotalsFn, Underline, Workbook,
@@ -328,7 +328,7 @@ mod tests {
         assert!(!get(&s).data_table.as_ref().unwrap().horizontal_border);
         s.execute("cell.set", json!({"cell": "B2", "input": "=12*3"})).unwrap();
         let d = s.active().unwrap();
-        assert_eq!(gridcraft_chart::resolve(&d.wb, 0, &get(&s)).series[0].values[0], Some(36.0));
+        assert_eq!(plot_chart::resolve(&d.wb, 0, &get(&s)).series[0].values[0], Some(36.0));
         s.execute("chart.addElement", json!({"element": "dataTable", "on": false})).unwrap();
         assert_eq!(get(&s).data_table, None);
         // Old JSON documents have no table field.

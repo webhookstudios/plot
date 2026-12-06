@@ -1,15 +1,15 @@
 [package]
-name = "gridcraft-mcp"
+name = "plot-mcp"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "GridCraft MCP server: JSON-RPC 2.0 over stdio, driving a running app or a headless session"
+description = "Plot MCP server: JSON-RPC 2.0 over stdio, driving a running app or a headless session"
 
 [lints]
 workspace = true
 
 [dependencies]
 craft-mcp-server = { workspace = true }
-gridcraft-engine = { workspace = true }
+plot-engine = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }

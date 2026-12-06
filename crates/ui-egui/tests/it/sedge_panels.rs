@@ -3,7 +3,7 @@
 
 use egui::accesskit::Role;
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
-use gridcraft_engine::Session;
+use plot_engine::Session;
 use serde_json::json;
 
 use crate::common::Harness;
@@ -78,7 +78,7 @@ fn a_segmented_choice_runs_its_command() {
     h.get_by_label("Landscape").click();
     h.run_steps(3);
     let orientation = h.state().session.active().unwrap().wb.active().unwrap().print.orientation;
-    assert_eq!(orientation, gridcraft_engine::model::Orientation::Landscape);
+    assert_eq!(orientation, plot_engine::model::Orientation::Landscape);
 }
 
 #[test]
@@ -96,10 +96,10 @@ fn the_table_panel_toggles_the_total_row() {
     assert!(totals(&h), "the Total row switch added the table's total row");
 }
 
-fn style_at(h: &Harness, cell: &str) -> gridcraft_engine::model::Style {
+fn style_at(h: &Harness, cell: &str) -> plot_engine::model::Style {
     let d = h.state().session.active().unwrap();
     let sh = d.wb.active().unwrap();
-    d.wb.styles.get(sh.style_id(gridcraft_engine::core::CellRef::parse(cell).unwrap())).clone()
+    d.wb.styles.get(sh.style_id(plot_engine::core::CellRef::parse(cell).unwrap())).clone()
 }
 
 #[test]
@@ -118,7 +118,7 @@ fn the_format_bar_sets_vertical_alignment_from_its_menu() {
     h.run_steps(3);
     h.get_by_label("Top Align").click();
     h.run_steps(3);
-    assert_eq!(style_at(&h, "A1").align.v, gridcraft_engine::model::VAlign::Top);
+    assert_eq!(style_at(&h, "A1").align.v, plot_engine::model::VAlign::Top);
 }
 
 #[test]

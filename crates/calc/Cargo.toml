@@ -1,17 +1,17 @@
 [package]
-name = "gridcraft-calc"
+name = "plot-calc"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "GridCraft calculation engine: dependency graph, recalculation, evaluator, dynamic arrays"
+description = "Plot calculation engine: dependency graph, recalculation, evaluator, dynamic arrays"
 
 [lints]
 workspace = true
 
 [dependencies]
-gridcraft-core = { workspace = true }
-gridcraft-formula = { workspace = true }
-gridcraft-functions = { workspace = true }
-gridcraft-numfmt = { workspace = true }
-gridcraft-model = { workspace = true }
+plot-core = { workspace = true }
+plot-formula = { workspace = true }
+plot-functions = { workspace = true }
+plot-numfmt = { workspace = true }
+plot-model = { workspace = true }
 log = { workspace = true }

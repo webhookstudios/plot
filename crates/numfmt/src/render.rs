@@ -2,8 +2,8 @@
 
 use std::fmt::Write as _;
 
-use gridcraft_core::DateSystem;
-use gridcraft_core::date::{datetime_from_serial, max_serial};
+use plot_core::DateSystem;
+use plot_core::date::{datetime_from_serial, max_serial};
 
 use crate::calendar::Calendar;
 use crate::decimal::{decimal_digits, fixed, fixed_from_digits};

@@ -19,7 +19,7 @@ pub const MAX_DRAG_LINES: usize = 100;
 const HANDLE: f32 = 4.0;
 /// What an expanded bar leaves below it: the status bar (26) and sheet tabs (32), and the
 /// worksheet's column headings and two rows, so the grid never disappears in a short window.
-const KEEP_BELOW: f32 = 26.0 + 32.0 + crate::grid::COL_HEADER_H + 2.0 * gridcraft_engine::model::DEFAULT_ROW_HEIGHT;
+const KEEP_BELOW: f32 = 26.0 + 32.0 + crate::grid::COL_HEADER_H + 2.0 * plot_engine::model::DEFAULT_ROW_HEIGHT;
 /// The bar's height at one line.
 const ONE_LINE: f32 = 30.0;
 /// What the bar adds around the field's rows: the panel's margins (3 + 3), the field's (3 + 3)
@@ -134,7 +134,7 @@ pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
                 ui.painter().rect_stroke(field, 4.0, Stroke::new(1.0, t.input_border), StrokeKind::Inside);
                 let inner = field.shrink2(vec2(6.0, 3.0));
                 let mut child = ui.new_child(egui::UiBuilder::new().max_rect(inner));
-                let id = egui::Id::unique("gridcraft.formula_bar");
+                let id = egui::Id::unique("plot.formula_bar");
                 // A spill child shows its anchor's formula muted and read-only.
                 let read_only = active_spill_anchor(app).is_some();
                 let info = if app.editor.is_some() {
@@ -239,14 +239,14 @@ fn resize_handle(app: &mut SheetApp, ui: &mut egui::Ui, bar: Rect, row_h: f32, m
 }
 
 /// Resolve ownership on every frame; never cache a spill range in presentation state.
-pub(crate) fn active_spill_anchor(app: &SheetApp) -> Option<gridcraft_engine::core::CellRef> {
+pub(crate) fn active_spill_anchor(app: &SheetApp) -> Option<plot_engine::core::CellRef> {
     let d = app.session.active()?;
     let sh = d.wb.active()?;
     let at = sh.merge_at(d.selection.active).map(|m| m.start).unwrap_or(d.selection.active);
     sh.spill_anchor(at)
 }
 
-fn cell_reading_order(app: &SheetApp, sheet_index: usize, cell: gridcraft_engine::core::CellRef) -> Option<gridcraft_engine::model::ReadingOrder> {
+fn cell_reading_order(app: &SheetApp, sheet_index: usize, cell: plot_engine::core::CellRef) -> Option<plot_engine::model::ReadingOrder> {
     let doc = app.session.active()?;
     let sheet = doc.wb.sheet(sheet_index)?;
     let cell = sheet.merge_at(cell).map_or(cell, |range| range.start);
@@ -258,7 +258,7 @@ fn cell_reading_order(app: &SheetApp, sheet_index: usize, cell: gridcraft_engine
     if !a_rule_sets_reading_order {
         return base;
     }
-    gridcraft_engine::cf::CfCache::default()
+    plot_engine::cf::CfCache::default()
         .look(&doc.wb, sheet_index, cell)
         .and_then(|look| look.style)
         .and_then(|style| style.align.reading_order)
@@ -267,7 +267,7 @@ fn cell_reading_order(app: &SheetApp, sheet_index: usize, cell: gridcraft_engine
 
 /// The active cell's Python cell (itself, or the anchor whose result spills over it): its sheet,
 /// cell and code.
-pub(crate) fn active_python(app: &SheetApp) -> Option<(usize, gridcraft_engine::core::CellRef, std::sync::Arc<gridcraft_engine::model::PyCode>)> {
+pub(crate) fn active_python(app: &SheetApp) -> Option<(usize, plot_engine::core::CellRef, std::sync::Arc<plot_engine::model::PyCode>)> {
     let d = app.session.active()?;
     let sh = d.wb.active()?;
     let a = sh.merge_at(d.selection.active).map(|m| m.start).unwrap_or(d.selection.active);
@@ -286,13 +286,13 @@ fn active_input(app: &SheetApp) -> String {
     // Python code is shown as it is: it isn't a formula to translate or a value to format. Like
     // a formula, it stays out of view in a Hidden cell on a protected sheet.
     if let Some((_, at, py)) = active_python(app) {
-        if gridcraft_engine::display::formula_hidden(&d.wb, sh, at) {
+        if plot_engine::display::formula_hidden(&d.wb, sh, at) {
             return String::new();
         }
         return py.code.clone();
     }
     if let Some(anchor) = sh.spill_anchor(a) {
-        if gridcraft_engine::display::formula_hidden(&d.wb, sh, anchor) {
+        if plot_engine::display::formula_hidden(&d.wb, sh, anchor) {
             return String::new();
         }
         return sh
@@ -310,7 +310,7 @@ fn active_input(app: &SheetApp) -> String {
             // A legacy array formula shows in braces (`{=A1:A2*2}`), as `Cell::bar_text` does.
             if f.array.is_some() { format!("{{{shown}}}") } else { shown }
         } else {
-            gridcraft_engine::display::edit_text(&d.wb, sh, a)
+            plot_engine::display::edit_text(&d.wb, sh, a)
         };
     }
     String::new()
@@ -378,7 +378,7 @@ fn python_badge(app: &mut SheetApp, ui: &mut egui::Ui, t: &Tokens) -> Option<Rec
 
 /// Draws the Name Box and its name dropdown; Enter jumps to a reference or known name (or defines a new name) and is consumed so the grid does not move down.
 fn name_box(app: &mut SheetApp, ui: &mut egui::Ui, t: &Tokens) -> Rect {
-    let id = egui::Id::unique("gridcraft.name_box");
+    let id = egui::Id::unique("plot.name_box");
     let shown = app.name_box_text();
     let mut text = app.name_box.clone().unwrap_or(shown.clone());
     let rect = Rect::from_min_size(ui.cursor().min, vec2(118.0, 24.0));
@@ -406,7 +406,7 @@ fn name_box(app: &mut SheetApp, ui: &mut egui::Ui, t: &Tokens) -> Rect {
             let target = text.trim().to_string();
             if !target.is_empty() && target != shown {
                 // A new name for the selection, or a place to go.
-                let is_ref = gridcraft_engine::core::RangeRef::parse(target.split('!').next_back().unwrap_or("")).is_some();
+                let is_ref = plot_engine::core::RangeRef::parse(target.split('!').next_back().unwrap_or("")).is_some();
                 let known = app.session.active().is_some_and(|d| d.wb.name(&target, d.wb.active_sheet()).is_some() || d.wb.table(&target).is_some());
                 let r = if is_ref || known {
                     app.run("edit.goTo", json!({"reference": target}))
@@ -414,7 +414,7 @@ fn name_box(app: &mut SheetApp, ui: &mut egui::Ui, t: &Tokens) -> Rect {
                     app.run("formulas.defineName", json!({"name": target}))
                 };
                 if let Err(e) = r {
-                    app.message = Some(("GridCraft".into(), crate::clean_error(&e)));
+                    app.message = Some(("Plot".into(), crate::clean_error(&e)));
                 }
                 app.grid.ensure_visible = true;
             }
@@ -482,13 +482,13 @@ fn show_edit<'t>(
 pub fn editor_widget(app: &mut SheetApp, ui: &mut egui::Ui, id: egui::Id, font: FontId, multiline: bool, width: f32, max_height: f32) -> EditorInfo {
     if app.editor.as_ref().is_some_and(|e| e.python) {
         // Python mode edits in the formula bar only.
-        if id != egui::Id::unique("gridcraft.formula_bar") {
+        if id != egui::Id::unique("plot.formula_bar") {
             return EditorInfo::default();
         }
         return python_editor(app, ui, id, width, max_height);
     }
     let Some(mut ed) = app.editor.take() else { return EditorInfo::default() };
-    let mine = ed.from_formula_bar == (id == egui::Id::unique("gridcraft.formula_bar"));
+    let mine = ed.from_formula_bar == (id == egui::Id::unique("plot.formula_bar"));
     // Keys the editor handles itself (before the TextEdit sees them), only where it has focus.
     let focused = ui.ctx().memory(|m| m.focused());
     let has_focus = focused == Some(id) || (mine && (ed.request_focus || focused.is_none()));
@@ -496,7 +496,7 @@ pub fn editor_widget(app: &mut SheetApp, ui: &mut egui::Ui, id: egui::Id, font: 
     // The text widget.
     let refs = formula_refs(&ed.text);
     let t = Tokens::get(ui.ctx());
-    let on_sheet = id == egui::Id::unique("gridcraft.cell_editor");
+    let on_sheet = id == egui::Id::unique("plot.cell_editor");
     let cell_text_color = if on_sheet { t.cell_text } else { t.text };
     let font2 = font.clone();
     let reading_order = cell_reading_order(app, ed.sheet, ed.cell);
@@ -577,9 +577,9 @@ pub fn editor_widget(app: &mut SheetApp, ui: &mut egui::Ui, id: egui::Id, font: 
         output.state.store(ui.ctx(), id);
     } else if resp.clicked() || resp.gained_focus() {
         // Clicking into the other editor moves editing there.
-        ed.from_formula_bar = id == egui::Id::unique("gridcraft.formula_bar");
+        ed.from_formula_bar = id == egui::Id::unique("plot.formula_bar");
         ed.enter_mode = false;
-        app.session.mode = gridcraft_engine::Mode::Edit;
+        app.session.mode = plot_engine::Mode::Edit;
     }
     if !synced
         && !dialog_open
@@ -612,11 +612,11 @@ pub fn editor_widget(app: &mut SheetApp, ui: &mut egui::Ui, id: egui::Id, font: 
             .collect();
         ed.update_autocomplete(&names);
         app.session.mode = if ed.can_point() {
-            gridcraft_engine::Mode::Point
+            plot_engine::Mode::Point
         } else if ed.enter_mode {
-            gridcraft_engine::Mode::Enter
+            plot_engine::Mode::Enter
         } else {
-            gridcraft_engine::Mode::Edit
+            plot_engine::Mode::Edit
         };
     }
     show_editor_suggestions(ui, EditorSuggestion { app, id, resp: &resp, ed: &mut ed, galley: &output.galley, tokens: &t, mine });
@@ -625,7 +625,7 @@ pub fn editor_widget(app: &mut SheetApp, ui: &mut egui::Ui, id: egui::Id, font: 
     if to_python && !app.draft_in_spill(&ed) {
         ed.enter_python();
         app.editor = Some(ed);
-        app.session.mode = gridcraft_engine::Mode::Edit;
+        app.session.mode = plot_engine::Mode::Edit;
         return EditorInfo { lines, caret };
     }
     app.editor = Some(ed);
@@ -911,14 +911,12 @@ fn cycle_anchor(ed: &mut crate::editor::EditState) {
 
 fn function_names() -> Vec<String> {
     static NAMES: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
-    NAMES
-        .get_or_init(|| gridcraft_engine::cmd::formulas::function_list().iter().filter_map(|f| f["name"].as_str().map(str::to_string)).collect())
-        .clone()
+    NAMES.get_or_init(|| plot_engine::cmd::formulas::function_list().iter().filter_map(|f| f["name"].as_str().map(str::to_string)).collect()).clone()
 }
 
 fn function_info(name: &str) -> Option<serde_json::Value> {
     static LIST: std::sync::OnceLock<Vec<serde_json::Value>> = std::sync::OnceLock::new();
-    LIST.get_or_init(gridcraft_engine::cmd::formulas::function_list)
+    LIST.get_or_init(plot_engine::cmd::formulas::function_list)
         .iter()
         .find(|f| f["name"].as_str().is_some_and(|n| n.eq_ignore_ascii_case(name)))
         .cloned()
@@ -935,7 +933,7 @@ pub fn function_description(name: &str) -> Option<String> {
 #[cfg(test)]
 mod spill_tests {
     use super::*;
-    use gridcraft_engine::Session;
+    use plot_engine::Session;
 
     fn app() -> SheetApp {
         let mut s = Session::new();
@@ -946,8 +944,8 @@ mod spill_tests {
     #[test]
     fn a_picture_in_a_cell_is_named_in_the_interface_language() {
         use crate::i18n::Language;
-        use gridcraft_engine::core::CellRef;
-        use gridcraft_engine::model::CellPicture;
+        use plot_engine::core::CellRef;
+        use plot_engine::model::CellPicture;
         let mut app = app();
         let put = |app: &mut SheetApp, cell: &str, alt: &str| {
             let at = CellRef::parse(cell).unwrap();
@@ -1004,7 +1002,7 @@ mod spill_tests {
         check(&mut app, "D2", "hello", false);
         check(&mut app, "E1", "", false);
         let sh = app.session.active().unwrap().wb.active().unwrap();
-        assert!(sh.cell(gridcraft_engine::core::CellRef::parse("A2").unwrap()).and_then(|c| c.formula.as_ref()).is_none());
+        assert!(sh.cell(plot_engine::core::CellRef::parse("A2").unwrap()).and_then(|c| c.formula.as_ref()).is_none());
         // Intentional grid replacement retains the existing entry behavior.
         select(&mut app, "A2");
         app.begin_edit(Some("replacement".into()), false);

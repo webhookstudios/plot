@@ -1,31 +1,31 @@
 [workspace]
 resolver = "3"
 members = ["crates/*", "apps/*", "xtask"]
-default-members = ["crates/*", "apps/gridcraft", "apps/gridcraft-cli", "xtask"]
+default-members = ["crates/*", "apps/plot", "apps/plot-cli", "xtask"]
 
 [workspace.package]
 version = "0.19.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-repository = "https://github.com/storytold/gridcraft"
+repository = "https://github.com/webhookstudios/plot"
 
 [workspace.dependencies]
 # internal
-gridcraft-core = { path = "crates/core" }
-gridcraft-numfmt = { path = "crates/numfmt" }
-gridcraft-sandbox = { path = "crates/sandbox" }
-gridcraft-formula = { path = "crates/formula" }
-gridcraft-functions = { path = "crates/functions" }
-gridcraft-model = { path = "crates/model" }
-gridcraft-calc = { path = "crates/calc" }
-gridcraft-xlsx = { path = "crates/xlsx" }
-gridcraft-chart = { path = "crates/chart" }
-gridcraft-engine = { path = "crates/engine" }
-gridcraft-ui-egui = { path = "crates/ui-egui" }
-gridcraft-mcp = { path = "crates/mcp" }
-gridcraft-pdf = { path = "crates/pdf" }
-gridcraft-math = { path = "crates/math" }
+plot-core = { path = "crates/core" }
+plot-numfmt = { path = "crates/numfmt" }
+plot-sandbox = { path = "crates/sandbox" }
+plot-formula = { path = "crates/formula" }
+plot-functions = { path = "crates/functions" }
+plot-model = { path = "crates/model" }
+plot-calc = { path = "crates/calc" }
+plot-xlsx = { path = "crates/xlsx" }
+plot-chart = { path = "crates/chart" }
+plot-engine = { path = "crates/engine" }
+plot-ui-egui = { path = "crates/ui-egui" }
+plot-mcp = { path = "crates/mcp" }
+plot-pdf = { path = "crates/pdf" }
+plot-math = { path = "crates/math" }
 # Every craft-libs crate (craft-update, craft-window and the file-format crates here, craft-ui in
 # ui-egui, craft-print in the app, craft-web-api and craft-web-host in the web app) comes from one
 # craft-libs revision.
@@ -47,7 +47,7 @@ craft-math = { git = "https://github.com/storytold/craft-libs", rev = "010702ee9
 # The native JSON workbook (`.json`, `.scjson`): read, written, and kept newer macros written back.
 craft-gridcraft-format = { git = "https://github.com/storytold/craft-libs", rev = "9a6d894200221fcfedc274870c30394d404f859d", version = "0.1.0" }
 # Excel 97-2003 (.xls, BIFF8) workbooks; `crates/xlsx/src/xls.rs` maps them onto the model.
-# SpreadsheetML worksheet/drawing/string/package XML; workbook model mapping stays in gridcraft-xlsx.
+# SpreadsheetML worksheet/drawing/string/package XML; workbook model mapping stays in plot-xlsx.
 craft-xlsx = { git = "https://github.com/storytold/craft-libs", rev = "a20dfd1623709b0bd9830106d3a92a1a443902e3", version = "0.1.0" }
 craft-xml = { git = "https://github.com/storytold/craft-libs", rev = "a20dfd1623709b0bd9830106d3a92a1a443902e3", version = "0.1.0" }
 craft-xls = { git = "https://github.com/storytold/craft-libs", rev = "3b8e426a260695af840a2cd79a064d40778f939e", version = "0.1.0" }

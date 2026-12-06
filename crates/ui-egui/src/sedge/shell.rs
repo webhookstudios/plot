@@ -1,4 +1,4 @@
-//! The Sedge format bar, icon rail and side panel, in place of GridCraft's ribbon.
+//! The Sedge format bar, icon rail and side panel, in place of Plot's ribbon.
 //!
 //! - The format bar is one row: the Home tab's clipboard, font, alignment and number controls,
 //!   icon only (their names stay as accessible names and tooltips).

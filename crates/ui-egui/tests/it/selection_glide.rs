@@ -2,10 +2,10 @@
 
 use egui::Rect;
 use egui_kittest::kittest::Queryable;
-use gridcraft_engine::Session;
-use gridcraft_engine::core::CellRef;
-use gridcraft_ui_egui::control::{self, Outcome};
-use gridcraft_ui_egui::{ControlRequest, SheetApp, UiState, grid::Geo};
+use plot_engine::Session;
+use plot_engine::core::CellRef;
+use plot_ui_egui::control::{self, Outcome};
+use plot_ui_egui::{ControlRequest, SheetApp, UiState, grid::Geo};
 use serde_json::{Value, json};
 
 type Harness = egui_kittest::Harness<'static, SheetApp>;
