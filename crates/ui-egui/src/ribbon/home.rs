@@ -9,7 +9,7 @@ use super::{
 };
 
 /// The Accounting Number Format dropdown: label and the code Excel applies for that symbol.
-const ACCOUNTING_SYMBOLS: &[(&str, &str)] = &[
+pub(crate) const ACCOUNTING_SYMBOLS: &[(&str, &str)] = &[
     ("$ English (United States)", "_(\"$\"* #,##0.00_);_(\"$\"* \\(#,##0.00\\);_(\"$\"* \"-\"??_);_(@_)"),
     ("£ English (United Kingdom)", "_-[$£-809]* #,##0.00_-;-[$£-809]* #,##0.00_-;_-[$£-809]* \"-\"??_-;_-@_-"),
     ("€ Euro", "_-[$€-x-euro2] * #,##0.00_-;-[$€-x-euro2] * #,##0.00_-;_-[$€-x-euro2] * \"-\"??_-;_-@_-"),
@@ -30,8 +30,8 @@ pub(super) fn home(app: &mut SheetApp, ui: &mut Ui) {
     home_more(app, ui);
 }
 
-/// The Home tab's clipboard, font, alignment and number groups: the Sedge format bar.
-pub(crate) fn home_format(app: &mut SheetApp, ui: &mut Ui) {
+/// The Home tab's clipboard, font, alignment and number groups.
+pub(super) fn home_format(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     let st = active_style(app);
     // Clipboard
@@ -285,9 +285,7 @@ pub(crate) fn home_format(app: &mut SheetApp, ui: &mut Ui) {
             if wrap.clicked() {
                 act(app, "home.wrapText", json!({}));
             }
-            if !crate::sedge::bar_mode(ui) {
-                ui.label(egui::RichText::new(app.ui.language.tr("Wrap Text")).font(theme::ui_font(12.5)));
-            }
+            ui.label(egui::RichText::new(app.ui.language.tr("Wrap Text")).font(theme::ui_font(12.5)));
         });
         ui.horizontal(|ui| {
             for (icon, h, id, tip) in [
@@ -372,8 +370,8 @@ pub(crate) fn home_format(app: &mut SheetApp, ui: &mut Ui) {
     });
 }
 
-/// The Home tab's style, cell and editing groups: the Sedge Home panel.
-pub(crate) fn home_more(app: &mut SheetApp, ui: &mut Ui) {
+/// The Home tab's style, cell and editing groups.
+pub(super) fn home_more(app: &mut SheetApp, ui: &mut Ui) {
     // Styles
     let cf = big_button(ui, Icon::CondFormat, "Conditional\nFormatting", "Conditional Formatting", true);
     anchor_keytip(app, ui, &cf, &["home.conditionalFormat", "home.manageRules", "home.clearRules"]);
@@ -619,6 +617,11 @@ pub const FONTS: &[&str] = &[
 /// Excel's size box: type a size and press Enter to apply exactly that number (the command refuses
 /// sizes outside 1 to 409), Escape or clicking away reverts; the arrow opens the standard sizes.
 fn size_combo(app: &mut SheetApp, ui: &mut Ui, st: &Style) {
+    size_box(app, ui, st, 24.0);
+}
+
+/// [`size_combo`] `height` points tall (the Sedge format bar's controls are taller).
+pub(crate) fn size_box(app: &mut SheetApp, ui: &mut Ui, st: &Style, height: f32) {
     let t = Tokens::get(ui.ctx());
     let size = st.font.size;
     let current = if size.fract() == 0.0 { format!("{}", size as i32) } else { format!("{size}") };
@@ -627,7 +630,7 @@ fn size_combo(app: &mut SheetApp, ui: &mut Ui, st: &Style) {
     let mut text = ui.data_mut(|d| d.get_temp::<String>(draft)).unwrap_or_else(|| current.clone());
     // One frame like the Font name box beside it (same fill, border, height and corners), with the
     // text field and the dropdown arrow inside it, as in Excel.
-    let (frame, _) = ui.allocate_exact_size(vec2(52.0, 24.0), egui::Sense::hover());
+    let (frame, _) = ui.allocate_exact_size(vec2(52.0, height), egui::Sense::hover());
     // Painted once the field's focus and hover are known, but beneath the field and the arrow.
     let bg = ui.painter().add(egui::Shape::Noop);
     let text_rect = Rect::from_min_max(frame.min, egui::pos2(frame.right() - 16.0, frame.bottom()));

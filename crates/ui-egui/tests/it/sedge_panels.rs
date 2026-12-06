@@ -2,7 +2,7 @@
 //! commands, and every panel keeping its controls inside its column.
 
 use egui::accesskit::Role;
-use egui_kittest::kittest::Queryable as _;
+use egui_kittest::kittest::{NodeT as _, Queryable as _};
 use gridcraft_engine::Session;
 use serde_json::json;
 
@@ -94,4 +94,42 @@ fn the_table_panel_toggles_the_total_row() {
     h.get_by_label("Total row").click();
     h.run_steps(3);
     assert!(totals(&h), "the Total row switch added the table's total row");
+}
+
+fn style_at(h: &Harness, cell: &str) -> gridcraft_engine::model::Style {
+    let d = h.state().session.active().unwrap();
+    let sh = d.wb.active().unwrap();
+    d.wb.styles.get(sh.style_id(gridcraft_engine::core::CellRef::parse(cell).unwrap())).clone()
+}
+
+#[test]
+fn the_format_bar_bolds_and_shows_it() {
+    let mut h = crate::support::blank_harness(4);
+    h.get_by_label("Bold").click();
+    h.run_steps(3);
+    assert!(style_at(&h, "A1").font.bold, "Bold made A1 bold");
+    assert_eq!(h.get_by_label("Bold").accesskit_node().toggled(), Some(egui::accesskit::Toggled::True), "the button reads as on");
+}
+
+#[test]
+fn the_format_bar_sets_vertical_alignment_from_its_menu() {
+    let mut h = crate::support::blank_harness(4);
+    h.get_by_label("Vertical Alignment").click();
+    h.run_steps(3);
+    h.get_by_label("Top Align").click();
+    h.run_steps(3);
+    assert_eq!(style_at(&h, "A1").align.v, gridcraft_engine::model::VAlign::Top);
+}
+
+#[test]
+fn every_format_bar_button_has_a_name() {
+    let h = crate::support::blank_harness(4);
+    let bar = h.get_by_label("Bold").rect();
+    let unnamed: Vec<String> = h
+        .query_all_by_role(Role::Button)
+        .filter(|n| (n.rect().center().y - bar.center().y).abs() < 4.0)
+        .filter(|n| n.accesskit_node().label().is_none_or(|l| l.trim().is_empty()))
+        .map(|n| format!("{:?}", n.rect()))
+        .collect();
+    assert!(unnamed.is_empty(), "unnamed format bar buttons at {unnamed:?}");
 }

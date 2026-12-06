@@ -20,7 +20,7 @@ pub const RAIL_W: f32 = 48.0;
 /// Width of the side panel's content column.
 pub const PANEL_W: f32 = 300.0;
 /// Height of the format bar.
-pub const BAR_H: f32 = 40.0;
+pub const BAR_H: f32 = 44.0;
 
 /// The rail's entries: ribbon tab, icon, tooltip.
 const RAIL: &[(&str, Icon, &str)] = &[
@@ -61,12 +61,7 @@ pub fn format_bar(app: &mut SheetApp, ui: &mut Ui) {
                     .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
                     .show(ui, |ui| {
                         ui.set_min_height(inner.height());
-                        super::in_bar_mode(ui, |ui| {
-                            ui.horizontal_centered(|ui| {
-                                ui.spacing_mut().item_spacing = vec2(2.0, 2.0);
-                                ribbon::home_format(app, ui);
-                            });
-                        });
+                        ui.horizontal_centered(|ui| super::format_bar::controls(app, ui));
                     });
             });
         });

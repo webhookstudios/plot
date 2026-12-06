@@ -171,11 +171,6 @@ pub(crate) fn tab_body(app: &mut SheetApp, ui: &mut Ui, tab: &str) {
     }
 }
 
-/// The Home tab's clipboard, font, alignment and number groups (the Sedge format bar).
-pub(crate) fn home_format(app: &mut SheetApp, ui: &mut Ui) {
-    home::home_format(app, ui);
-}
-
 /// Paints the keytip for a tab (or File) at `at` while keytips show their first letters.
 pub(crate) fn tab_keytip(app: &mut SheetApp, ui: &mut Ui, tab: &str, at: egui::Pos2) {
     if app.keytips.prefix() == Some("")
