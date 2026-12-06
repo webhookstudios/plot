@@ -47,7 +47,7 @@ fn fixture() -> (Harness, Ids) {
                 app.logic(&ctx);
                 app.ui(ui);
             },
-            SheetApp::new(s, Default::default()),
+            crate::support::classic(SheetApp::new(s, Default::default())),
         );
     h.run_steps(4);
     (h, Ids { slider, spin, button })
@@ -588,7 +588,7 @@ fn on_a_right_to_left_sheet_a_control_works_where_it_is_drawn() {
 fn insert_tab() -> Harness {
     let mut s = Session::new();
     s.new_workbook();
-    let mut app = SheetApp::new(s, Default::default());
+    let mut app = crate::support::classic(SheetApp::new(s, Default::default()));
     app.ui.ribbon_tab = "Insert".into();
     let mut h = egui_kittest::Harness::builder()
         .with_size(vec2(1400.0, 900.0))

@@ -129,6 +129,7 @@ fn main() {
                     app.ui.language = l;
                 }
                 if let Some(t) = tab {
+                    app.ui.home_panel = t == "Home";
                     app.ui.ribbon_tab = t;
                 }
                 app.grid.pane = pane;

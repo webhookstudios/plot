@@ -36,7 +36,7 @@ fn harness(loops: bool) -> Harness {
             app.logic(ui.ctx());
             app.ui(ui);
         },
-        crate::common::app(s),
+        crate::support::classic(crate::common::app(s)),
     );
     h.run_steps(4);
     h.state_mut().ui.ribbon_tab = "Formulas".into();
@@ -183,7 +183,7 @@ fn trace_harness(language: Language) -> Harness {
         s.execute("cell.set", json!({"cell": cell, "input": input})).unwrap();
     }
     s.execute("selection.set", json!({"range": "C1"})).unwrap();
-    let mut app = crate::common::app(s);
+    let mut app = crate::support::classic(crate::common::app(s));
     app.ui.language = language;
     app.ui.ribbon_tab = "Formulas".into();
     let mut h = crate::common::builder().with_size(vec2(1400.0, 800.0)).build_ui_state(

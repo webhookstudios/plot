@@ -947,6 +947,73 @@ pub fn ribbon_tab(app: &mut SheetApp, ui: &mut egui::Ui) {
     });
 }
 
+/// The Sedge Header & Footer panel: presets, fields to insert, where to go, and the options.
+pub(crate) fn sedge_panel(app: &mut SheetApp, ui: &mut egui::Ui) {
+    use crate::sedge::kit::{self, Trail, row, section, tiles};
+    let Some(e) = app.grid.hf_edit.as_ref() else { return };
+    let (footer, kind) = (e.footer, e.kind);
+    let (sheet_name, file) =
+        app.session.active().map(|d| (d.wb.sheet(e.sheet).map(|s| s.name.clone()).unwrap_or_default(), d.display_title())).unwrap_or_default();
+    section(ui, "Presets");
+    for (label, part) in [("Header", false), ("Footer", true)] {
+        let r = row(ui, Some(if part { Icon::Footer } else { Icon::Header }), label, label, Trail::Menu);
+        kit::menu(&r, false, |ui| {
+            let presets: [(String, &str); 7] = [
+                (tr(app, "(none)").to_string(), ""),
+                ("Page 1".into(), "&CPage &P"),
+                ("Page 1 of ?".into(), "&CPage &P of &N"),
+                (sheet_name.clone(), "&C&A"),
+                (file.clone(), "&C&F"),
+                (format!("{sheet_name}, Page 1"), "&C&A, Page &P"),
+                (format!("{file}, Page 1"), "&C&F, Page &P"),
+            ];
+            for (text, spec) in presets {
+                if ui.button(text).clicked() {
+                    let sheet = app.grid.hf_edit.as_ref().map(|e| e.sheet).unwrap_or(0);
+                    cancel(app);
+                    app.run_or_alert("pageLayout.headerFooter", json!({"sheet": sheet, hf_key(kind, part): spec}));
+                    ui.close();
+                }
+            }
+        });
+    }
+    section(ui, "Insert");
+    tiles(ui, |g| {
+        for (icon, label, tip, field) in [
+            (Icon::PageNumber, "Page number", "Page Number", "&[Page]"),
+            (Icon::PageCount, "Page count", "Number of Pages", "&[Pages]"),
+            (Icon::Calendar, "Date", "Current Date", "&[Date]"),
+            (Icon::Clock, "Time", "Current Time", "&[Time]"),
+            (Icon::Folder, "File path", "File Path", "&[Path]&[File]"),
+            (Icon::FileName, "File name", "File Name", "&[File]"),
+            (Icon::Sheet, "Sheet name", "Sheet Name", "&[Tab]"),
+        ] {
+            if g.tile(icon, label, tip, false).clicked() {
+                insert_field(app, field);
+            }
+        }
+    });
+    section(ui, "Go to");
+    if crate::sedge::kit::segmented(ui, &["Header", "Footer"], Some(usize::from(footer))) == Some(usize::from(!footer)) {
+        go_to(app, !footer);
+    }
+    section(ui, "Options");
+    let (first, odd_even, scale_doc, align) =
+        app.session.active().and_then(|d| d.wb.sheet(app.grid.hf_edit.as_ref().map_or(0, |e| e.sheet))).map_or((false, false, true, true), |s| {
+            (s.print.different_first, s.print.different_odd_even, s.print.hf_scale_with_doc, s.print.hf_align_with_margins)
+        });
+    for (label, key, on) in [
+        ("Different first page", "differentFirst", first),
+        ("Different odd and even pages", "differentOddEven", odd_even),
+        ("Scale with document", "scaleWithDoc", scale_doc),
+        ("Align with page margins", "alignWithMargins", align),
+    ] {
+        if row(ui, None, label, label, Trail::Switch(on)).clicked() {
+            set_option(app, key, !on);
+        }
+    }
+}
+
 fn sep(ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
     let (r, _) = ui.allocate_exact_size(vec2(13.0, 72.0), egui::Sense::hover());

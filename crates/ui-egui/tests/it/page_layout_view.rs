@@ -158,6 +158,8 @@ fn the_first_page_edits_its_own_header_when_different_first_page_is_on() {
 #[test]
 fn scale_with_document_and_align_with_page_margins_are_check_boxes_on_the_header_and_footer_tab() {
     let mut h = fixture();
+    // The ribbon's Header & Footer tab and its check boxes (the Sedge panel has switches).
+    crate::support::use_ribbon(&mut h);
     gridcraft_ui_egui::paper_view::start_editing(h.state_mut());
     h.run_steps(4);
     let options = |h: &Harness| {

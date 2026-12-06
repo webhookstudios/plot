@@ -249,6 +249,8 @@ fn file_options_opens_the_options_page_and_pages_are_reachable_by_command() {
 fn translated_options_headings_show_no_context_prefix() {
     for language in [Language::Fr, Language::Sr, Language::Nl, Language::Ro] {
         let mut h = harness(Services::default());
+        // Also checks the ribbon's Page Layout › Sheet Options check boxes.
+        crate::support::use_ribbon(&mut h);
         h.state_mut().run("app.language.set", serde_json::json!({"language": language.code()})).unwrap();
         h.state_mut().run("file.options", serde_json::json!({})).unwrap();
         h.run_steps(3);

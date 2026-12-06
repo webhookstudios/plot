@@ -18,7 +18,7 @@ fn harness(s: Session) -> Harness {
                 app.logic(ui.ctx());
                 app.ui(ui);
             },
-            SheetApp::new(s, Default::default()),
+            crate::support::classic(SheetApp::new(s, Default::default())),
         );
     h.run_steps(4);
     h

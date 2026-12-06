@@ -39,3 +39,16 @@ pub fn services_harness(services: Services, steps: usize) -> Harness {
 pub fn app_harness(app: SheetApp, steps: usize) -> Harness {
     harness_with(builder().with_size(egui::vec2(1200.0, 800.0)), app, steps)
 }
+
+/// `app` with GridCraft's ribbon (`Chrome::ribbon`) in place of the Sedge shell: for tests that
+/// drive the ribbon's own controls by their ribbon names and layout.
+pub fn classic(mut app: SheetApp) -> SheetApp {
+    app.chrome.ribbon = true;
+    app
+}
+
+/// Switches a running harness to the ribbon (see [`classic`]) and lays it out once.
+pub fn use_ribbon(h: &mut Harness) {
+    h.state_mut().chrome.ribbon = true;
+    h.run_steps(2);
+}

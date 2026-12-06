@@ -62,6 +62,8 @@ fn typing_a_table_name_on_the_table_design_tab_renames_the_table() {
     session.execute("insert.table", json!({"range": "A1:B3", "header": true})).unwrap();
     session.execute("selection.set", json!({"range": "A2"})).unwrap();
     let mut h = harness(session);
+    // The ribbon's Table Name box (the Sedge Table panel has its own name field).
+    crate::support::use_ribbon(&mut h);
     h.state_mut().ui.ribbon_tab = "Table Design".into();
     h.run_steps(2);
     let label = h.get_by_label("Table Name:").rect();

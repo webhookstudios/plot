@@ -174,7 +174,13 @@ fn panel(app: &mut SheetApp, ui: &mut Ui) {
     let tab = app.ui.ribbon_tab.clone();
     // Heading and the close button.
     let head = Rect::from_min_size(card.min, vec2(card.width(), 40.0));
-    ui.painter().text(pos2(head.left() + 14.0, head.center().y), Align2::LEFT_CENTER, lang.tr_tab(&tab), theme::ui_bold(15.0), t.text);
+    ui.painter().text(
+        pos2(head.left() + 14.0, head.center().y),
+        Align2::LEFT_CENTER,
+        lang.tr(super::panels::title(&tab)),
+        theme::ui_bold(15.0),
+        t.text,
+    );
     let close_rect = Rect::from_center_size(pos2(head.right() - 20.0, head.center().y), vec2(26.0, 26.0));
     let close = ui.interact(close_rect, ui.scope_id().with("sedge_panel_close"), Sense::click());
     if close.hovered() {
@@ -189,14 +195,7 @@ fn panel(app: &mut SheetApp, ui: &mut Ui) {
     ui.scope_builder(egui::UiBuilder::new().max_rect(body), |ui| {
         egui::ScrollArea::vertical().id_salt(("sedge_panel_scroll", tab.as_str())).auto_shrink([false, false]).show(ui, |ui| {
             ui.set_max_width(PANEL_W - 4.0);
-            ui.horizontal_wrapped(|ui| {
-                ui.spacing_mut().item_spacing = vec2(4.0, 6.0);
-                if tab == "Home" {
-                    ribbon::home_more(app, ui);
-                } else {
-                    ribbon::tab_body(app, ui, &tab);
-                }
-            });
+            super::panels::show(app, ui, &tab);
             ui.add_space(8.0);
         });
     });

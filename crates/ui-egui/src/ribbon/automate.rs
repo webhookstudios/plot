@@ -29,46 +29,12 @@ pub(super) fn automate(app: &mut SheetApp, ui: &mut Ui) {
             app.open_dialog("macroEditor", json!({}));
         }
     });
-    let macros = crate::macro_ui::macro_list(app);
-    let recent: Vec<String> = app.macros.recent.iter().filter(|r| macros.iter().any(|(n, ..)| n.eq_ignore_ascii_case(r))).cloned().collect();
     let (main, arrow) = big_split_button(ui, Icon::Macro, "Run\nMacro", "Run a macro on the selection");
     control_keytip(app, ui, &arrow, "macro.run");
     if main.clicked() {
-        // The last macro run, or the only one; otherwise choose in the Macros dialog.
-        match recent.first().or(macros.first().map(|m| &m.0)) {
-            Some(name) if macros.len() == 1 || !recent.is_empty() => {
-                let name = name.clone();
-                crate::macro_ui::run_macro(app, &name);
-            }
-            _ => app.open_dialog("macros", json!({})),
-        }
+        run_last_macro(app);
     }
-    egui::Popup::menu(&arrow).show(|ui| {
-        let t = Tokens::get(ui.ctx());
-        if !recent.is_empty() {
-            ui.label(egui::RichText::new(app.ui.language.tr("Recent")).small().color(t.text_dim));
-            for n in &recent {
-                if ui.add(egui::Button::new(n.as_str()).frame(false).min_size(vec2(200.0, 22.0))).clicked() {
-                    crate::macro_ui::run_macro(app, n);
-                }
-            }
-            ui.separator();
-        }
-        if macros.is_empty() {
-            ui.label(egui::RichText::new("No macros in this workbook").italics().color(t.text_dim));
-        }
-        for (n, desc, _) in macros.iter().take(30) {
-            let r = ui.add(egui::Button::new(n.as_str()).frame(false).min_size(vec2(200.0, 22.0)));
-            let r = if desc.is_empty() { r } else { r.on_hover_text(desc) };
-            if r.clicked() {
-                crate::macro_ui::run_macro(app, n);
-            }
-        }
-        ui.separator();
-        if ui.add(egui::Button::new(app.ui.language.tr("Macros…")).frame(false).min_size(vec2(200.0, 22.0))).clicked() {
-            app.open_dialog("macros", json!({}));
-        }
-    });
+    egui::Popup::menu(&arrow).show(|ui| run_macro_menu(app, ui));
     sep(ui);
     let __k = big_button(ui, Icon::Script, "Command\nPalette", "Search and run any command", false);
     control_keytip(app, ui, &__k, "commandSearch");
@@ -94,5 +60,56 @@ pub(super) fn automate(app: &mut SheetApp, ui: &mut Ui) {
     control_keytip(app, ui, &__k, "about");
     if __k.clicked() {
         app.open_dialog("about", json!({}));
+    }
+}
+
+/// The macros listed for running: the recent ones still in the workbook, and all of them.
+/// A macro as listed: name, description and shortcut.
+type MacroEntry = (String, String, Option<String>);
+
+fn macro_lists(app: &SheetApp) -> (Vec<String>, Vec<MacroEntry>) {
+    let macros = crate::macro_ui::macro_list(app);
+    let recent: Vec<String> = app.macros.recent.iter().filter(|r| macros.iter().any(|(n, ..)| n.eq_ignore_ascii_case(r))).cloned().collect();
+    (recent, macros)
+}
+
+/// Run Macro: the last macro run, or the only one; otherwise choose in the Macros dialog.
+pub(crate) fn run_last_macro(app: &mut SheetApp) {
+    let (recent, macros) = macro_lists(app);
+    match recent.first().or(macros.first().map(|m| &m.0)) {
+        Some(name) if macros.len() == 1 || !recent.is_empty() => {
+            let name = name.clone();
+            crate::macro_ui::run_macro(app, &name);
+        }
+        _ => app.open_dialog("macros", json!({})),
+    }
+}
+
+/// Run Macro's menu: recent macros, every macro, then the Macros dialog.
+pub(crate) fn run_macro_menu(app: &mut SheetApp, ui: &mut Ui) {
+    let (recent, macros) = macro_lists(app);
+    let t = Tokens::get(ui.ctx());
+    if !recent.is_empty() {
+        ui.label(egui::RichText::new(app.ui.language.tr("Recent")).small().color(t.text_dim));
+        for n in &recent {
+            if ui.add(egui::Button::new(n.as_str()).frame(false).min_size(vec2(200.0, 22.0))).clicked() {
+                crate::macro_ui::run_macro(app, n);
+            }
+        }
+        ui.separator();
+    }
+    if macros.is_empty() {
+        ui.label(egui::RichText::new("No macros in this workbook").italics().color(t.text_dim));
+    }
+    for (n, desc, _) in macros.iter().take(30) {
+        let r = ui.add(egui::Button::new(n.as_str()).frame(false).min_size(vec2(200.0, 22.0)));
+        let r = if desc.is_empty() { r } else { r.on_hover_text(desc) };
+        if r.clicked() {
+            crate::macro_ui::run_macro(app, n);
+        }
+    }
+    ui.separator();
+    if ui.add(egui::Button::new(app.ui.language.tr("Macros…")).frame(false).min_size(vec2(200.0, 22.0))).clicked() {
+        app.open_dialog("macros", json!({}));
     }
 }

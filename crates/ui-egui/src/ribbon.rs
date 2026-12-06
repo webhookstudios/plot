@@ -12,19 +12,19 @@ use crate::widgets::{
     big_button, big_split_button, color_palette, icon_button, small_button, small_split_button, small_toggle_button, split_button, toggle_button,
 };
 
-mod automate;
-mod contextual;
-mod controls;
+pub(crate) mod automate;
+pub(crate) mod contextual;
+pub(crate) mod controls;
 mod data;
-mod formulas;
-mod galleries;
-mod home;
-mod insert;
+pub(crate) mod formulas;
+pub(crate) mod galleries;
+pub(crate) mod home;
+pub(crate) mod insert;
 mod page_layout;
 mod review;
 mod shortcuts;
 mod title_bar;
-mod view;
+pub(crate) mod view;
 
 use automate::automate;
 use contextual::{chart_design, table_design};
@@ -174,11 +174,6 @@ pub(crate) fn tab_body(app: &mut SheetApp, ui: &mut Ui, tab: &str) {
 /// The Home tab's clipboard, font, alignment and number groups (the Sedge format bar).
 pub(crate) fn home_format(app: &mut SheetApp, ui: &mut Ui) {
     home::home_format(app, ui);
-}
-
-/// The Home tab's style, cell and editing groups (the Sedge Home panel).
-pub(crate) fn home_more(app: &mut SheetApp, ui: &mut Ui) {
-    home::home_more(app, ui);
 }
 
 /// Paints the keytip for a tab (or File) at `at` while keytips show their first letters.

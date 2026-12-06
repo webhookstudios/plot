@@ -2,7 +2,7 @@ use super::controls::act;
 use super::{Align2, Cat, Rect, Sense, SheetApp, Stroke, StrokeKind, Tokens, Ui, json, pos2, theme, vec2};
 
 /// A gallery of table styles drawn as mini tables.
-pub(super) fn table_gallery(app: &mut SheetApp, ui: &mut Ui, cmd: &str) {
+pub(crate) fn table_gallery(app: &mut SheetApp, ui: &mut Ui, cmd: &str) {
     ui.set_width(430.0);
     let Some(wb) = app.session.active().map(|d| d.wb.clone()) else { return };
     for (fam, n) in [("Light", 21u32), ("Medium", 28), ("Dark", 11)] {
@@ -29,7 +29,7 @@ pub(super) fn table_gallery(app: &mut SheetApp, ui: &mut Ui, cmd: &str) {
 
 /// A style's gallery thumbnail: a 5x5 table (header row, banded rows) painted cell by cell from
 /// the same look the grid uses.
-pub(super) fn paint_table_swatch(ui: &Ui, r: Rect, wb: &gridcraft_engine::model::Workbook, style: &str) {
+pub(crate) fn paint_table_swatch(ui: &Ui, r: Rect, wb: &gridcraft_engine::model::Workbook, style: &str) {
     use egui::emath::GuiRounding;
     use gridcraft_engine::tables::{TableParts, cell_look, look};
     let lk = look(style);
@@ -78,7 +78,7 @@ pub(super) fn paint_table_swatch(ui: &Ui, r: Rect, wb: &gridcraft_engine::model:
     }
 }
 
-pub(super) fn cell_style_gallery(app: &mut SheetApp, ui: &mut Ui) {
+pub(crate) fn cell_style_gallery(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     ui.set_width(520.0);
     let Some(wb) = app.session.active().map(|d| d.wb.clone()) else { return };

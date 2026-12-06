@@ -23,7 +23,7 @@ fn circular_references(app: &SheetApp) -> Vec<(usize, String, String)> {
 
 /// What a Function Library button's menu lists.
 #[derive(Clone, Copy, Debug)]
-enum LibraryMenu {
+pub(crate) enum LibraryMenu {
     Recent,
     Category(&'static str),
     More,
@@ -31,11 +31,11 @@ enum LibraryMenu {
 
 /// One Function Library category button: its label, its menu, the glyph and colour of its book,
 /// and the control id its keytip sequence targets in `keytips.json`.
-struct LibraryItem {
-    label: &'static str,
-    menu: LibraryMenu,
-    book: (FnGlyph, Cat),
-    keytip: &'static str,
+pub(crate) struct LibraryItem {
+    pub(crate) label: &'static str,
+    pub(crate) menu: LibraryMenu,
+    pub(crate) book: (FnGlyph, Cat),
+    pub(crate) keytip: &'static str,
 }
 
 impl LibraryItem {
@@ -46,7 +46,7 @@ impl LibraryItem {
 
 /// The Function Library categories after AutoSum, column by column (three rows each). Every
 /// category has its own colour.
-const LIBRARY: [LibraryItem; 8] = [
+pub(crate) const LIBRARY: [LibraryItem; 8] = [
     LibraryItem::new("Recently Used", LibraryMenu::Recent, (FnGlyph::Star, Cat::Amber), "formulas.recentlyUsed"),
     LibraryItem::new("Financial", LibraryMenu::Category("Financial"), (FnGlyph::Coins, Cat::Green), "formulas.financial"),
     LibraryItem::new("Logical", LibraryMenu::Category("Logical"), (FnGlyph::Question, Cat::Purple), "formulas.logical"),
@@ -65,11 +65,16 @@ fn library_button(app: &mut SheetApp, ui: &mut Ui, item: &LibraryItem) {
     let anchor = small_button_accent(ui, Icon::FnBook(glyph), accent, item.label, item.label, true);
     control_keytip(app, ui, &anchor, item.keytip);
     let forced = invoke(app, item.keytip);
-    egui::Popup::menu(&anchor).open_memory(popup_command(forced, anchor.clicked())).show(|ui| match item.menu {
+    egui::Popup::menu(&anchor).open_memory(popup_command(forced, anchor.clicked())).show(|ui| library_menu(app, ui, item.menu));
+}
+
+/// A Function Library category's menu.
+pub(crate) fn library_menu(app: &mut SheetApp, ui: &mut Ui, menu: LibraryMenu) {
+    match menu {
         LibraryMenu::Recent => function_library::recent_menu(app, ui),
         LibraryMenu::Category(id) => function_library::category_menu(app, ui, id),
         LibraryMenu::More => function_library::more_menu(app, ui),
-    });
+    }
 }
 
 /// The Formulas tab: Insert Function, AutoSum, the function-category menus (names in the formula
@@ -111,37 +116,7 @@ pub(super) fn formulas(app: &mut SheetApp, ui: &mut Ui) {
         }
         let use_in = small_button(ui, Icon::Function, "Use in Formula", "Use in Formula", true);
         anchor_keytip(app, ui, &use_in, &["dialog:pasteName"]);
-        egui::Popup::menu(&use_in).show(|ui| {
-            // The menu lists the names Paste Names lists; clicking one runs `formulas.useInFormula`, which puts it at the caret.
-            // Listed when the menu opens, and again only after the workbook changes.
-            let cache = egui::Id::unique("gridcraft.use_in_formula_names");
-            let key = app.session.active().map(|d| (d.uid, d.revision, d.wb.active_sheet()));
-            let cached = ui.ctx().data(|m| m.get_temp::<(Option<(u64, u64, usize)>, std::sync::Arc<Vec<String>>)>(cache)).filter(|(k, _)| *k == key);
-            let names = match cached {
-                Some((_, names)) => names,
-                None => {
-                    let names: std::sync::Arc<Vec<String>> = std::sync::Arc::new(
-                        app.session
-                            .active()
-                            .map(|d| gridcraft_engine::cmd::formulas::pasteable_names(&d.wb).into_iter().map(|(n, _)| n).collect())
-                            .unwrap_or_default(),
-                    );
-                    ui.ctx().data_mut(|m| m.insert_temp(cache, (key, names.clone())));
-                    names
-                }
-            };
-            for n in names.iter() {
-                if ui.button(n).clicked() {
-                    app.run_or_alert("formulas.useInFormula", json!({"name": n}));
-                }
-            }
-            if !names.is_empty() {
-                ui.separator();
-            }
-            if ui.button(app.ui.language.tr("Paste Names…")).clicked() {
-                app.open_dialog("pasteName", json!({}));
-            }
-        });
+        egui::Popup::menu(&use_in).show(|ui| use_in_formula_menu(app, ui));
         let __k = small_button(ui, Icon::Table, "Create from Selection", "Create from Selection", false);
         control_keytip(app, ui, &__k, "formulas.createFromSelection");
         if __k.clicked() {
@@ -175,33 +150,7 @@ pub(super) fn formulas(app: &mut SheetApp, ui: &mut Ui) {
         if ec.clicked() {
             app.open_dialog("errorChecking", json!({}));
         }
-        egui::Popup::menu(&ec_arrow).show(|ui| {
-            let lang = app.ui.language;
-            if ui.button(format!("{}…", lang.tr("Error Checking"))).clicked() {
-                app.open_dialog("errorChecking", json!({}));
-            }
-            // A cell without an error, or one its error starts in without references, has no
-            // arrows: the ones shown stay.
-            if ui.button(lang.tr("Trace Error")).clicked()
-                && let Ok(r) = app.run("formulas.traceError", json!({}))
-                && r["arrows"].as_array().is_some_and(|a| !a.is_empty())
-            {
-                app.grid.trace = crate::grid::Trace::new(app, r);
-            }
-            let circular = circular_references(app);
-            ui.add_enabled_ui(!circular.is_empty(), |ui| {
-                ui.menu_button(lang.tr("Circular References"), |ui| {
-                    egui::ScrollArea::vertical().id_salt("circular_references").max_height(400.0).show(ui, |ui| {
-                        for (sheet, cell, label) in circular {
-                            if ui.button(label).clicked() {
-                                act(app, "selection.set", json!({"range": cell, "sheet": sheet}));
-                                app.grid.ensure_visible = true;
-                            }
-                        }
-                    });
-                });
-            });
-        });
+        egui::Popup::menu(&ec_arrow).show(|ui| error_checking_menu(app, ui));
         let __k = small_button(ui, Icon::Calc, "Evaluate Formula", "Evaluate Formula", false);
         control_keytip(app, ui, &__k, "dialog:evaluateFormula");
         if __k.clicked() {
@@ -239,6 +188,75 @@ pub(super) fn formulas(app: &mut SheetApp, ui: &mut Ui) {
             act(app, "formulas.calculateSheet", json!({}));
         }
     });
+}
+
+/// Formulas › Use in Formula: the workbook's names, then Paste Names.
+pub(crate) fn use_in_formula_menu(app: &mut SheetApp, ui: &mut Ui) {
+    // The menu lists the names Paste Names lists; clicking one runs `formulas.useInFormula`, which puts it at the caret.
+    // Listed when the menu opens, and again only after the workbook changes.
+    let cache = egui::Id::unique("gridcraft.use_in_formula_names");
+    let key = app.session.active().map(|d| (d.uid, d.revision, d.wb.active_sheet()));
+    let cached = ui.ctx().data(|m| m.get_temp::<(Option<(u64, u64, usize)>, std::sync::Arc<Vec<String>>)>(cache)).filter(|(k, _)| *k == key);
+    let names = match cached {
+        Some((_, names)) => names,
+        None => {
+            let names: std::sync::Arc<Vec<String>> = std::sync::Arc::new(
+                app.session
+                    .active()
+                    .map(|d| gridcraft_engine::cmd::formulas::pasteable_names(&d.wb).into_iter().map(|(n, _)| n).collect())
+                    .unwrap_or_default(),
+            );
+            ui.ctx().data_mut(|m| m.insert_temp(cache, (key, names.clone())));
+            names
+        }
+    };
+    for n in names.iter() {
+        if ui.button(n).clicked() {
+            app.run_or_alert("formulas.useInFormula", json!({"name": n}));
+        }
+    }
+    if !names.is_empty() {
+        ui.separator();
+    }
+    if ui.button(app.ui.language.tr("Paste Names…")).clicked() {
+        app.open_dialog("pasteName", json!({}));
+    }
+}
+
+/// Formulas › Error Checking's menu: the dialog, Trace Error and the circular references.
+pub(crate) fn error_checking_menu(app: &mut SheetApp, ui: &mut Ui) {
+    let lang = app.ui.language;
+    if ui.button(format!("{}…", lang.tr("Error Checking"))).clicked() {
+        app.open_dialog("errorChecking", json!({}));
+    }
+    // A cell without an error, or one its error starts in without references, has no
+    // arrows: the ones shown stay.
+    if ui.button(lang.tr("Trace Error")).clicked()
+        && let Ok(r) = app.run("formulas.traceError", json!({}))
+        && r["arrows"].as_array().is_some_and(|a| !a.is_empty())
+    {
+        app.grid.trace = crate::grid::Trace::new(app, r);
+    }
+    let circular = circular_references(app);
+    ui.add_enabled_ui(!circular.is_empty(), |ui| {
+        ui.menu_button(lang.tr("Circular References"), |ui| {
+            egui::ScrollArea::vertical().id_salt("circular_references").max_height(400.0).show(ui, |ui| {
+                for (sheet, cell, label) in circular {
+                    if ui.button(label).clicked() {
+                        act(app, "selection.set", json!({"range": cell, "sheet": sheet}));
+                        app.grid.ensure_visible = true;
+                    }
+                }
+            });
+        });
+    });
+}
+
+/// Formulas › Trace Precedents / Trace Dependents: run the command and show its arrows.
+pub(crate) fn trace(app: &mut SheetApp, id: &str) {
+    if let Ok(r) = app.run(id, json!({})) {
+        app.grid.trace = crate::grid::Trace::new(app, r);
+    }
 }
 
 #[cfg(test)]

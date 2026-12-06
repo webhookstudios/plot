@@ -29,42 +29,10 @@ pub(super) fn insert(app: &mut SheetApp, ui: &mut Ui) {
     });
     let shapes = big_button(ui, Icon::Shapes, "Shapes", "Shapes", true);
     anchor_keytip(app, ui, &shapes, &["insert.shape"]);
-    egui::Popup::menu(&shapes).show(|ui| {
-        for (label, kind) in [
-            ("Rectangle", "rectangle"),
-            ("Rounded Rectangle", "roundedRectangle"),
-            ("Oval", "ellipse"),
-            ("Triangle", "triangle"),
-            ("Line", "line"),
-            ("Arrow", "arrow"),
-            ("Text Box", "textBox"),
-        ] {
-            if ui.button(label).clicked() {
-                act(app, "insert.shape", json!({"kind": kind}));
-            }
-        }
-    });
+    egui::Popup::menu(&shapes).show(|ui| shapes_menu(app, ui));
     let icn = big_button(ui, Icon::Theme, "Icons", "Insert an icon", true);
     anchor_keytip(app, ui, &icn, &["insert.icons"]);
-    egui::Popup::menu(&icn).show(|ui| {
-        ui.set_width(260.0);
-        egui::Grid::new("icon_lib").show(ui, |ui| {
-            for (i, (name, icon)) in icons::LIBRARY.iter().enumerate() {
-                let (r, resp) = ui.allocate_exact_size(vec2(36.0, 36.0), Sense::click());
-                if resp.hovered() {
-                    ui.painter().rect_filled(r, 4.0, Tokens::get(ui.ctx()).hover);
-                }
-                icons::paint(ui.painter(), r.shrink(6.0), *icon, Tokens::get(ui.ctx()).text);
-                if resp.on_hover_text(*name).clicked() {
-                    act(app, "insert.icons", json!({"name": name}));
-                    ui.close();
-                }
-                if (i + 1) % 6 == 0 {
-                    ui.end_row();
-                }
-            }
-        });
-    });
+    egui::Popup::menu(&icn).show(|ui| icons_menu(app, ui));
     sep(ui);
     let __k = big_button(ui, Icon::Chart, "Recommended\nCharts", "Recommended Charts", false);
     control_keytip(app, ui, &__k, "insert.recommendedCharts");
@@ -227,36 +195,12 @@ pub(super) fn insert(app: &mut SheetApp, ui: &mut Ui) {
     if eq.clicked() {
         app.open_dialog("equation", json!({}));
     }
-    egui::Popup::menu(&eq_menu).show(|ui| {
-        ui.set_width(300.0);
-        if ui.add(egui::Button::new(app.ui.language.tr("Insert New Equation...")).frame(false).min_size(vec2(290.0, 24.0))).clicked() {
-            app.open_dialog("equation", json!({}));
-            ui.close();
-        }
-        ui.separator();
-        if let Some(latex) = crate::equation::gallery(ui) {
-            act(app, "insert.equation", json!({"latex": latex}));
-            ui.close();
-        }
-    });
+    egui::Popup::menu(&eq_menu).show(|ui| equation_menu(app, ui));
     let sym = big_button(ui, Icon::Symbol, "Symbol", "Symbol", true);
     control_keytip(app, ui, &sym, "insert.symbol");
     // Opened by its key tip too (Alt+I, S): the gallery picks the symbol, nothing is inserted before.
     let forced = invoke(app, "insert.symbol");
-    egui::Popup::menu(&sym).open_memory(popup_command(forced, sym.clicked())).show(|ui| {
-        ui.set_width(260.0);
-        ui.horizontal_wrapped(|ui| {
-            for ch in [
-                "€", "£", "¥", "©", "®", "™", "±", "≠", "≤", "≥", "÷", "×", "∞", "µ", "α", "β", "π", "Σ", "Ω", "°", "•", "…", "→", "←", "↑", "↓",
-                "✓", "★", "½", "¼",
-            ] {
-                // No bundled face has ✓: the button paints a code-drawn check instead of a tofu box.
-                if crate::widgets::glyph_button(ui, ch.chars().next().unwrap_or('?'), &format!("Insert {ch}")).clicked() {
-                    act(app, "insert.symbol", json!({"char": ch}));
-                }
-            }
-        });
-    });
+    egui::Popup::menu(&sym).open_memory(popup_command(forced, sym.clicked())).show(|ui| symbol_menu(app, ui));
 }
 
 pub(super) fn draw(app: &mut SheetApp, ui: &mut Ui) {
@@ -291,4 +235,132 @@ pub(super) fn draw(app: &mut SheetApp, ui: &mut Ui) {
     if __k.clicked() {
         act(app, "draw.inkToShape", json!({}));
     }
+}
+
+/// Insert › Shapes: the shapes the sheet can draw.
+pub(crate) fn shapes_menu(app: &mut SheetApp, ui: &mut Ui) {
+    for (label, kind) in [
+        ("Rectangle", "rectangle"),
+        ("Rounded Rectangle", "roundedRectangle"),
+        ("Oval", "ellipse"),
+        ("Triangle", "triangle"),
+        ("Line", "line"),
+        ("Arrow", "arrow"),
+        ("Text Box", "textBox"),
+    ] {
+        if ui.button(label).clicked() {
+            act(app, "insert.shape", json!({"kind": kind}));
+        }
+    }
+}
+
+/// Insert › Icons: the icon library, six to a row.
+pub(crate) fn icons_menu(app: &mut SheetApp, ui: &mut Ui) {
+    ui.set_width(260.0);
+    egui::Grid::new("icon_lib").show(ui, |ui| {
+        for (i, (name, icon)) in icons::LIBRARY.iter().enumerate() {
+            let (r, resp) = ui.allocate_exact_size(vec2(36.0, 36.0), Sense::click());
+            if resp.hovered() {
+                ui.painter().rect_filled(r, 4.0, Tokens::get(ui.ctx()).hover);
+            }
+            icons::paint(ui.painter(), r.shrink(6.0), *icon, Tokens::get(ui.ctx()).text);
+            if resp.on_hover_text(*name).clicked() {
+                act(app, "insert.icons", json!({"name": name}));
+                ui.close();
+            }
+            if (i + 1) % 6 == 0 {
+                ui.end_row();
+            }
+        }
+    });
+}
+
+/// Insert › Equation's menu: a new equation, or one from the gallery.
+pub(crate) fn equation_menu(app: &mut SheetApp, ui: &mut Ui) {
+    ui.set_width(300.0);
+    if ui.add(egui::Button::new(app.ui.language.tr("Insert New Equation...")).frame(false).min_size(vec2(290.0, 24.0))).clicked() {
+        app.open_dialog("equation", json!({}));
+        ui.close();
+    }
+    ui.separator();
+    if let Some(latex) = crate::equation::gallery(ui) {
+        act(app, "insert.equation", json!({"latex": latex}));
+        ui.close();
+    }
+}
+
+/// Insert › Symbol: the common symbols.
+pub(crate) fn symbol_menu(app: &mut SheetApp, ui: &mut Ui) {
+    ui.set_width(260.0);
+    ui.horizontal_wrapped(|ui| {
+        for ch in [
+            "€", "£", "¥", "©", "®", "™", "±", "≠", "≤", "≥", "÷", "×", "∞", "µ", "α", "β", "π", "Σ", "Ω", "°", "•", "…", "→", "←", "↑", "↓", "✓",
+            "★", "½", "¼",
+        ] {
+            // No bundled face has ✓: the button paints a code-drawn check instead of a tofu box.
+            if crate::widgets::glyph_button(ui, ch.chars().next().unwrap_or('?'), &format!("Insert {ch}")).clicked() {
+                act(app, "insert.symbol", json!({"char": ch}));
+            }
+        }
+    });
+}
+
+/// The chart families of Insert › Charts: icon, name, keytip control id and (label, type, subtype) entries.
+/// One chart type in a family's menu: label, chart type and subtype.
+pub(crate) type ChartChoice = (&'static str, &'static str, &'static str);
+
+/// A chart family: icon, name, keytip control id and its chart types.
+pub(crate) type ChartFamily = (Icon, &'static str, &'static str, Vec<ChartChoice>);
+
+pub(crate) fn chart_families() -> Vec<ChartFamily> {
+    vec![
+        (
+            Icon::ChartBar,
+            "Column or Bar",
+            "insert.chart.column",
+            vec![
+                ("Clustered Column", "column", ""),
+                ("Stacked Column", "column", "stacked"),
+                ("100% Stacked Column", "column", "stacked100"),
+                ("Clustered Bar", "bar", ""),
+                ("Stacked Bar", "bar", "stacked"),
+                ("100% Stacked Bar", "bar", "stacked100"),
+            ],
+        ),
+        (
+            Icon::ChartLine,
+            "Line or Area",
+            "insert.chart.line",
+            vec![
+                ("Line", "line", ""),
+                ("Line with Markers", "line", "markers"),
+                ("Stacked Line", "line", "stacked"),
+                ("Area", "area", ""),
+                ("Stacked Area", "area", "stacked"),
+                ("100% Stacked Area", "area", "stacked100"),
+            ],
+        ),
+        (Icon::ChartPie, "Pie or Doughnut", "insert.chart.pie", vec![("Pie", "pie", ""), ("Doughnut", "doughnut", "")]),
+        (
+            Icon::ChartScatter,
+            "Scatter or Bubble",
+            "insert.chart.scatter",
+            vec![("Scatter", "scatter", ""), ("Scatter with Lines", "scatter", "lines"), ("Bubble", "bubble", "")],
+        ),
+        (Icon::Chart, "Statistic", "insert.chart.statistic", vec![("Histogram", "histogram", ""), ("Box & Whisker", "boxWhisker", "")]),
+        (
+            Icon::Theme,
+            "Hierarchy & more",
+            "insert.chart.hierarchy",
+            vec![
+                ("Treemap", "treemap", ""),
+                ("Sunburst", "sunburst", ""),
+                ("Waterfall", "waterfall", ""),
+                ("Funnel", "funnel", ""),
+                ("Radar", "radar", ""),
+                ("Stock", "stock", ""),
+                ("Combo", "combo", ""),
+            ],
+        ),
+    ]
 }

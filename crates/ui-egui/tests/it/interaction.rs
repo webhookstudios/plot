@@ -31,6 +31,7 @@ fn the_formulas_ribbon_keeps_watch_window_inside_the_ribbon() {
         }
     }
     let mut h = harness(blank());
+    crate::support::use_ribbon(&mut h);
     h.state_mut().ui.ribbon_tab = "Formulas".into();
     h.run_steps(3);
     // Ribbon button labels are painted text: find them among the frame's shapes.

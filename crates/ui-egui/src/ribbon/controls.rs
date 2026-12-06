@@ -33,7 +33,7 @@ pub(super) fn col<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> egui::Inner
     r
 }
 
-pub(super) fn active_style(app: &SheetApp) -> Style {
+pub(crate) fn active_style(app: &SheetApp) -> Style {
     app.session
         .active()
         .and_then(|d| {
@@ -43,17 +43,17 @@ pub(super) fn active_style(app: &SheetApp) -> Style {
         .unwrap_or_default()
 }
 
-pub(super) fn theme_colors(app: &SheetApp) -> [u32; 12] {
+pub(crate) fn theme_colors(app: &SheetApp) -> [u32; 12] {
     app.session.active().map(|d| d.wb.theme.colors).unwrap_or(gridcraft_engine::model::Theme::default().colors)
 }
 
 /// Runs a command from a ribbon click (menu-style: no params may open a dialog).
-pub(super) fn act(app: &mut SheetApp, id: &str, params: serde_json::Value) {
+pub(crate) fn act(app: &mut SheetApp, id: &str, params: serde_json::Value) {
     app.run_or_alert(id, params);
 }
 
 /// Keytips are painted, not focusable widgets: the grid retains keyboard focus.
-pub(super) fn keytip(app: &SheetApp, ui: &Ui, sequence: &str, at: egui::Pos2) {
+pub(crate) fn keytip(app: &SheetApp, ui: &Ui, sequence: &str, at: egui::Pos2) {
     let Some(rest) = app
         .keytips
         .prefix()
@@ -73,14 +73,14 @@ pub(super) fn keytip(app: &SheetApp, ui: &Ui, sequence: &str, at: egui::Pos2) {
 }
 
 /// Paint the badge for a control that runs command `id`, when the armed prefix matches.
-pub(super) fn control_keytip(app: &SheetApp, ui: &Ui, response: &egui::Response, id: &str) {
+pub(crate) fn control_keytip(app: &SheetApp, ui: &Ui, response: &egui::Response, id: &str) {
     if let Some(sequence) = keytip_table::control_badge(app.keytips.prefix().unwrap_or_default(), id) {
         keytip(app, ui, sequence, response.rect.center_bottom());
     }
 }
 
 /// Paint the single badge for a menu anchor whose popup items run `targets`.
-pub(super) fn anchor_keytip(app: &SheetApp, ui: &Ui, response: &egui::Response, targets: &[&str]) {
+pub(crate) fn anchor_keytip(app: &SheetApp, ui: &Ui, response: &egui::Response, targets: &[&str]) {
     if let Some(sequence) = keytip_table::anchor_badge(app.keytips.prefix().unwrap_or_default(), targets) {
         keytip(app, ui, sequence, response.rect.center_bottom());
     }
@@ -88,12 +88,12 @@ pub(super) fn anchor_keytip(app: &SheetApp, ui: &Ui, response: &egui::Response, 
 
 /// The `on` value for a ribbon checkbox command. A click has already flipped the checkbox bool, so
 /// it is sent as is; a key tip leaves the bool untouched, so the command gets the opposite.
-pub(super) fn checkbox_on(clicked: bool, shown: bool) -> bool {
+pub(crate) fn checkbox_on(clicked: bool, shown: bool) -> bool {
     shown == clicked
 }
 
 /// Consume a one-shot keytip request for control `id` (set by `Action::Control`).
-pub(super) fn invoke(app: &mut SheetApp, id: &str) -> bool {
+pub(crate) fn invoke(app: &mut SheetApp, id: &str) -> bool {
     if app.ui.keytip_invoke == Some(id) {
         app.ui.keytip_invoke = None;
         true
@@ -103,7 +103,7 @@ pub(super) fn invoke(app: &mut SheetApp, id: &str) -> bool {
 }
 
 /// Force-open command for a popup: either a keytip invoke (open it) or a click (toggle).
-pub(super) fn popup_command(forced: bool, clicked: bool) -> Option<egui::SetOpenCommand> {
+pub(crate) fn popup_command(forced: bool, clicked: bool) -> Option<egui::SetOpenCommand> {
     if forced { Some(egui::SetOpenCommand::Bool(true)) } else { clicked.then_some(egui::SetOpenCommand::Toggle) }
 }
 
@@ -300,7 +300,7 @@ fn combo_popup(
     result
 }
 
-pub(super) fn menu_items(app: &mut SheetApp, ui: &mut Ui, items: &[(&str, &str, serde_json::Value)]) {
+pub(crate) fn menu_items(app: &mut SheetApp, ui: &mut Ui, items: &[(&str, &str, serde_json::Value)]) {
     for (label, id, p) in items {
         if *label == "-" {
             ui.separator();

@@ -1,0 +1,97 @@
+//! The Sedge shell's icon rail and side panels: opening and closing, controls running their
+//! commands, and every panel keeping its controls inside its column.
+
+use egui::accesskit::Role;
+use egui_kittest::kittest::Queryable as _;
+use gridcraft_engine::Session;
+use serde_json::json;
+
+use crate::common::Harness;
+
+fn harness(session: Session) -> Harness {
+    crate::support::harness(session, 4)
+}
+
+fn open(h: &mut Harness, tab: &str) {
+    h.state_mut().ui.ribbon_tab = tab.into();
+    h.state_mut().ui.ribbon_collapsed = false;
+    h.run_steps(3);
+}
+
+#[test]
+fn plot_opens_with_no_panel_and_a_rail_button_opens_and_closes_one() {
+    let mut h = crate::support::blank_harness(4);
+    assert!(h.query_by_label("Close panel").is_none(), "the sheet starts at full width");
+    h.get_by_label("Insert panel").click();
+    h.run_steps(3);
+    assert!(h.query_by_label("Close panel").is_some(), "the rail opened the Insert panel");
+    assert!(h.query_by_label("PivotTable").is_some(), "the panel shows Insert's controls");
+    h.get_by_label("Insert panel").click();
+    h.run_steps(3);
+    assert!(h.query_by_label("Close panel").is_none(), "a second click closes it");
+}
+
+#[test]
+fn every_panel_keeps_its_controls_inside_its_column() {
+    let mut s = crate::support::blank_session();
+    s.execute("range.setValues", json!({"range": "A1", "values": [["Name", "Qty"], ["a", 1], ["b", 2]]})).unwrap();
+    s.execute("insert.table", json!({"range": "A1:B3", "header": true})).unwrap();
+    s.execute("selection.set", json!({"range": "A2"})).unwrap();
+    let mut h = harness(s);
+    for tab in ["Home", "Insert", "Draw", "Page Layout", "Formulas", "Data", "Review", "View", "Automate", "Table Design"] {
+        open(&mut h, tab);
+        if tab == "Home" {
+            h.state_mut().ui.home_panel = true;
+            h.run_steps(3);
+        }
+        let panel = h.get_by_label("Close panel").rect();
+        let mut outside = Vec::new();
+        for role in [Role::Button, Role::CheckBox, Role::RadioButton] {
+            for n in h.query_all_by_role(role) {
+                let r = n.rect();
+                // Controls that start in the panel's column (it begins about 313 pt left of the
+                // close button's right edge and ends 7 pt right of it), below its heading.
+                if r.left() > panel.right() - 320.0 && r.left() < panel.right() && r.top() > panel.bottom() && r.right() > panel.right() + 8.0 {
+                    outside.push(format!("{:?} ends at {} past {}", n.value(), r.right(), panel.right() + 8.0));
+                }
+            }
+        }
+        assert!(outside.is_empty(), "{tab}: {outside:?}");
+    }
+}
+
+#[test]
+fn a_panel_switch_runs_its_command() {
+    let mut h = crate::support::blank_harness(4);
+    open(&mut h, "View");
+    let shown = |h: &Harness| h.state().session.active().unwrap().wb.active().unwrap().show_gridlines;
+    assert!(shown(&h));
+    h.get_by_label("Gridlines").click();
+    h.run_steps(3);
+    assert!(!shown(&h), "View › Gridlines turned the sheet's gridlines off");
+}
+
+#[test]
+fn a_segmented_choice_runs_its_command() {
+    let mut h = crate::support::blank_harness(4);
+    open(&mut h, "Page Layout");
+    h.get_by_label("Landscape").click();
+    h.run_steps(3);
+    let orientation = h.state().session.active().unwrap().wb.active().unwrap().print.orientation;
+    assert_eq!(orientation, gridcraft_engine::model::Orientation::Landscape);
+}
+
+#[test]
+fn the_table_panel_toggles_the_total_row() {
+    let mut s = crate::support::blank_session();
+    s.execute("range.setValues", json!({"range": "A1", "values": [["Name", "Qty"], ["a", 1], ["b", 2]]})).unwrap();
+    s.execute("insert.table", json!({"range": "A1:B3", "header": true})).unwrap();
+    s.execute("selection.set", json!({"range": "A2"})).unwrap();
+    let mut h = harness(s);
+    open(&mut h, "Table Design");
+    let totals = |h: &Harness| h.state().session.active().unwrap().wb.active().unwrap().tables[0].totals_row;
+    assert!(!totals(&h));
+    h.get_by_label("Total row").click();
+    h.run_steps(3);
+    assert!(totals(&h), "the Total row switch added the table's total row");
+}

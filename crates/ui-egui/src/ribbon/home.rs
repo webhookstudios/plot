@@ -712,7 +712,7 @@ fn number_combo(app: &mut SheetApp, ui: &mut Ui, st: &Style) {
     }
 }
 
-fn cf_menu(app: &mut SheetApp, ui: &mut Ui) {
+pub(crate) fn cf_menu(app: &mut SheetApp, ui: &mut Ui) {
     ui.menu_button("Highlight Cells Rules", |ui| {
         for (label, op) in [("Greater Than…", "greater"), ("Less Than…", "less"), ("Between…", "between"), ("Equal To…", "equal")] {
             if ui.button(label).clicked() {

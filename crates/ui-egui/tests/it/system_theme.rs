@@ -106,6 +106,8 @@ fn system_tracks_live_os_changes_with_both_gridcraft_palettes_and_light_fallback
 #[test]
 fn ribbon_selects_system_and_fixed_modes_ignore_subsequent_os_changes() {
     let mut h = harness(UiState::default());
+    // The View tab's Display theme box on the ribbon.
+    crate::support::use_ribbon(&mut h);
     system_theme(&mut h, Some(Theme::Dark));
     assert_appearance(&h, false);
     h.state_mut().run("ui.ribbonTab", json!({"tab": "View"})).unwrap();
