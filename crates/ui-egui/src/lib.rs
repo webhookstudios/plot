@@ -112,6 +112,21 @@ pub struct UiState {
     pub palette: String,
     pub ribbon_tab: String,
     pub ribbon_collapsed: bool,
+    /// The first-run Setup window was seen. Missing from a saved ui.json (first run, or a file
+    /// from before Setup existed) reads as not seen, so it opens once; tests start with it seen.
+    #[serde(default)]
+    pub setup_done: bool,
+    /// The Assistant's AI service: empty for Claude, else a preset id (openai, gemini, kimi, other).
+    pub assistant_provider: String,
+    /// The Assistant's model id (a Claude model id, or the other service's model name).
+    pub assistant_model: String,
+    /// The address of "Another AI service" (an OpenAI-compatible chat-completions endpoint).
+    pub assistant_address: String,
+    /// Apply the Assistant's proposed changes without asking first.
+    pub assistant_auto: bool,
+    /// The Setup / Change defaults window is open.
+    #[serde(skip)]
+    pub setup_open: bool,
     /// Sedge shell: the Home side panel was opened from the rail. Home's formatting lives in the
     /// format bar, so Plot starts with the sheet at full width and no panel open.
     #[serde(skip)]
@@ -177,6 +192,12 @@ impl Default for UiState {
             ribbon_tab: "Home".into(),
             ribbon_collapsed: false,
             home_panel: false,
+            setup_done: true,
+            assistant_provider: String::new(),
+            assistant_model: String::new(),
+            assistant_address: String::new(),
+            assistant_auto: false,
+            setup_open: false,
             formula_bar_expanded: false,
             formula_bar_lines: formula_bar::MAX_LINES,
             status_bar: true,
@@ -247,6 +268,9 @@ pub struct Perf {
 }
 
 pub struct SheetApp {
+    /// The settings folder (ui.json, prefs.json), where the Assistant keeps API keys; `None` in
+    /// tests and when preferences are off.
+    pub settings_dir: Option<std::path::PathBuf>,
     pub session: Session,
     pub ui: UiState,
     /// The window chrome to draw (see [`Chrome`]).

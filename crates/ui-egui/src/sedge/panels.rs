@@ -22,6 +22,8 @@ pub fn title(tab: &str) -> &'static str {
         "Automate" => "Automate",
         "Table Design" => "Table",
         "Chart Design" => "Chart",
+        "Help" => "Help",
+        "Assistant" => "Assistant",
         other => crate::ribbon::TABS.iter().chain(crate::ribbon::CONTEXTUAL.iter()).copied().find(|t| *t == other).unwrap_or("Format"),
     }
 }
@@ -40,6 +42,7 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui, tab: &str) {
         "Table Design" => table_panel(app, ui),
         "Chart Design" => chart_panel(app, ui),
         crate::paper_view::TAB => crate::paper_view::sedge_panel(app, ui),
+        "Help" => super::help::panel(app, ui),
         _ => format_panel(app, ui),
     }
 }
@@ -716,6 +719,9 @@ fn view_panel(app: &mut SheetApp, ui: &mut Ui) {
     let forced = std::mem::take(&mut app.open_switch_windows) | invoke(app, "view.switchWindows");
     kit::menu(&sw, forced, |ui| view::windows_menu(app, ui));
     section(ui, "Appearance");
+    if row(ui, Some(Icon::Settings), "Change defaults…", "Language, theme, how new workbooks start and your name", Trail::None).clicked() {
+        app.ui.setup_open = true;
+    }
     let th = row(ui, Some(Icon::Theme), "Theme", "Theme and light or dark mode", Trail::Menu);
     kit::menu(&th, false, |ui| super::theme_menu::menu(app, ui));
     let lang = app.ui.language;
@@ -793,7 +799,9 @@ fn table_panel(app: &mut SheetApp, ui: &mut Ui) {
     };
     section(ui, "Name");
     let field = egui::Id::unique(("plot.sedge.table_name", &tname));
-    if let Some(name) = crate::widgets::committed_text(ui, field, &tname, Some(ui.available_width() - 4.0))
+    let typed = crate::widgets::committed_text(ui, field, &tname, Some(ui.available_width() - 4.0));
+    ui.ctx().accesskit_node_builder(field, |node| node.set_label(app.ui.language.tr("Table name")));
+    if let Some(name) = typed
         && name != tname
     {
         act(app, "table.rename", json!({"table": tname, "name": name}));

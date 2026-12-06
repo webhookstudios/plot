@@ -29,6 +29,7 @@ impl SheetApp {
     /// Constructs a `SheetApp` with default UI, grid, printing, control and screenshot state and the caller's session and services.
     pub fn new(session: Session, services: Services) -> SheetApp {
         SheetApp {
+            settings_dir: None,
             session,
             ui: UiState::default(),
             chrome: Chrome::default(),
@@ -257,6 +258,10 @@ impl SheetApp {
             });
         }
         dialogs::show(self, &ctx);
+        crate::sedge::assistant::tick(self, &ctx);
+        if !self.chrome.ribbon {
+            crate::sedge::setup::show(self, &ctx);
+        }
         macro_ui::forget_closed_editor(self);
         macro_ui::question_box(self, &ctx);
         widgets::message_box(self, &ctx);

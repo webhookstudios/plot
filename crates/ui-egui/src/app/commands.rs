@@ -232,6 +232,10 @@ impl SheetApp {
                 }
                 Ok(json!({"mode": self.ui.theme_mode()}))
             }
+            "ui.setup" => {
+                self.ui.setup_open = true;
+                Ok(json!({"open": true}))
+            }
             "view.palette" => {
                 let Some(id) = p.get("id").and_then(Json::as_str) else {
                     return Some(Ok(

@@ -134,7 +134,9 @@ fn main() {
                 }
                 app.grid.pane = pane;
                 app.select_object_id(chart);
-                if dialog.as_deref() == Some("backstage") {
+                if dialog.as_deref() == Some("setup") {
+                    app.ui.setup_open = true;
+                } else if dialog.as_deref() == Some("backstage") {
                     app.open_backstage(gridcraft_ui_egui::backstage::Page::Home);
                 } else if let Some(d) = &dialog {
                     let (name, p) =

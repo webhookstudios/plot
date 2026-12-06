@@ -111,6 +111,7 @@ fn rail(app: &mut SheetApp, ui: &mut Ui, contextual: &[&'static str]) {
             let (line, _) = ui.allocate_exact_size(vec2(RAIL_W - 16.0, 9.0), Sense::hover());
             ui.painter().hline(line.x_range(), line.center().y, Stroke::new(1.0, t.separator));
         }
+        rail_tab(app, ui, &t, "Assistant", Icon::Assistant, "Ask about this workbook or have changes made", false);
         let entries: Vec<(&str, Icon, &str, bool)> = RAIL
             .iter()
             .map(|(tab, icon, tip)| (*tab, *icon, *tip, false))
@@ -135,7 +136,27 @@ fn rail(app: &mut SheetApp, ui: &mut Ui, contextual: &[&'static str]) {
             }
             ribbon::tab_keytip(app, ui, tab, r.rect.center_bottom());
         }
+        ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
+            rail_tab(app, ui, &t, "Help", Icon::Help, "Short guides to everything in Plot", false);
+        });
     });
+}
+
+/// A rail button for a Sedge-only panel (Assistant, Help): opens it, or closes it when open.
+fn rail_tab(app: &mut SheetApp, ui: &mut Ui, t: &Tokens, tab: &'static str, icon: Icon, tip: &str, contextual: bool) {
+    let lang = app.ui.language;
+    let open = app.ui.ribbon_tab == tab && panel_open(app);
+    let name = format!("{} {}", lang.tr(tab), lang.tr("panel"));
+    let r = rail_button(ui, t, icon, &name, &format!("{}: {}", lang.tr(tab), lang.tr(tip)), open, contextual);
+    if r.clicked() {
+        if open {
+            app.ui.ribbon_collapsed = true;
+        } else {
+            app.ui.ribbon_tab = tab.to_string();
+            app.ui.ribbon_collapsed = false;
+            app.ui.home_panel = false;
+        }
+    }
 }
 
 /// One rail button: a 36 pt icon tile, with an accent pill at the left edge while its panel is open.
@@ -188,6 +209,12 @@ fn panel(app: &mut SheetApp, ui: &mut Ui) {
     }
     let body = Rect::from_min_max(pos2(card.left() + 10.0, head.bottom()), pos2(card.right() - 4.0, card.bottom() - 8.0));
     ui.scope_builder(egui::UiBuilder::new().max_rect(body), |ui| {
+        // The Assistant scrolls its conversation itself, above a spend line that stays put.
+        if tab == "Assistant" {
+            ui.set_max_width(PANEL_W - 4.0);
+            super::assistant::panel(app, ui);
+            return;
+        }
         egui::ScrollArea::vertical().id_salt(("sedge_panel_scroll", tab.as_str())).auto_shrink([false, false]).show(ui, |ui| {
             ui.set_max_width(PANEL_W - 4.0);
             super::panels::show(app, ui, &tab);

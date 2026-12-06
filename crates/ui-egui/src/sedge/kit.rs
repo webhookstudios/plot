@@ -19,11 +19,12 @@ fn tr(ui: &Ui, s: &str) -> String {
 }
 
 /// A section heading: the group's name, small and muted, with room above it.
-pub fn section(ui: &mut Ui, title: &str) {
+pub fn section(ui: &mut Ui, title: &str) -> Response {
     let t = Tokens::get(ui.ctx());
     ui.add_space(10.0);
-    ui.label(egui::RichText::new(tr(ui, title)).font(theme::ui_bold(12.0)).color(t.text_dim));
+    let r = ui.label(egui::RichText::new(tr(ui, title)).font(theme::ui_bold(12.0)).color(t.text_dim));
     ui.add_space(2.0);
+    r
 }
 
 /// Tiles laid out `per_row` to a row, filling the panel's width.

@@ -456,7 +456,7 @@ impl Default for Prefs {
         Prefs {
             enter_direction: "down".into(),
             autocomplete: true,
-            user_name: "GridCraft User".into(),
+            user_name: "Plot User".into(),
             default_font: gridcraft_model::DEFAULT_FONT.into(),
             default_font_size: gridcraft_model::DEFAULT_FONT_SIZE,
             sheets_in_new_workbook: 1,
@@ -643,6 +643,18 @@ impl Session {
         let n = (1..).find(|n| !self.docs.iter().any(|d| d.title == format!("Book{n}") && d.path.is_none())).unwrap_or(1);
         let mut wb = Workbook::new();
         wb.props.author = self.prefs.user_name.clone();
+        // The Normal font from Options (General): the default style every empty cell uses.
+        let (font, size) = (self.prefs.default_font.trim(), self.prefs.default_font_size);
+        if (!font.is_empty() && font != gridcraft_model::DEFAULT_FONT) || size != gridcraft_model::DEFAULT_FONT_SIZE {
+            let mut normal = wb.styles.get(gridcraft_model::StyleId::default()).clone();
+            if !font.is_empty() {
+                normal.font.name = font.to_string();
+            }
+            if (1.0..=409.0).contains(&size) {
+                normal.font.size = size;
+            }
+            wb.styles = gridcraft_model::StyleTable::with_default(normal);
+        }
         for _ in 1..self.prefs.sheets_in_new_workbook.clamp(1, 255) {
             let name = wb.next_sheet_name();
             wb.sheets.push(Arc::new(gridcraft_model::Sheet::new(name)));

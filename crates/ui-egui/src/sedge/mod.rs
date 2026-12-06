@@ -2,9 +2,13 @@
 //! rail and side panels. The panels reuse the ribbon tabs' own controls (same commands, names and
 //! keytips), laid out to wrap in a column; `PLOT_CLASSIC_UI=1` brings the ribbon back.
 
+pub mod assistant;
+pub mod assistant_tools;
 pub mod format_bar;
+pub mod help;
 pub mod kit;
 pub mod panels;
+pub mod setup;
 pub mod shell;
 pub mod theme_menu;
 

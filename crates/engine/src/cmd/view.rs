@@ -69,6 +69,15 @@ pub fn specs() -> Vec<CommandSpec> {
             Ok(json!({"on": s.prefs.formula_bar}))
         }),
         cmd!(
+            query "options.general",
+            "General Options",
+            [],
+            None,
+            "{userName?: string, defaultFont?: string, defaultFontSize?: 1..409, sheetsInNewWorkbook?: 1..255} → all four (new workbooks start with them)",
+            always,
+            general_options
+        ),
+        cmd!(
             query "view.statusBar",
             "Customize Status Bar",
             [],
@@ -532,6 +541,39 @@ fn theme(s: &mut Session, p: &Json) -> Result<Json> {
     })
 }
 
+/// File › Options › General and the Setup window: who you are and how new workbooks start.
+fn general_options(s: &mut Session, p: &Json) -> Result<Json> {
+    const CMD: &str = "options.general";
+    if let Some(name) = str_param(p, "userName") {
+        s.prefs.user_name = name.trim().to_string();
+    }
+    if let Some(font) = str_param(p, "defaultFont") {
+        let font = font.trim();
+        if font.is_empty() {
+            return Err(bad(CMD, "`defaultFont` must name a font"));
+        }
+        s.prefs.default_font = font.to_string();
+    }
+    if let Some(size) = f64_param(p, "defaultFontSize") {
+        if !(1.0..=409.0).contains(&size) {
+            return Err(bad(CMD, "`defaultFontSize` must be between 1 and 409"));
+        }
+        s.prefs.default_font_size = size as f32;
+    }
+    if let Some(n) = f64_param(p, "sheetsInNewWorkbook") {
+        if !(1.0..=255.0).contains(&n) || n.fract() != 0.0 {
+            return Err(bad(CMD, "`sheetsInNewWorkbook` must be a whole number from 1 to 255"));
+        }
+        s.prefs.sheets_in_new_workbook = n as usize;
+    }
+    Ok(json!({
+        "userName": s.prefs.user_name,
+        "defaultFont": s.prefs.default_font,
+        "defaultFontSize": s.prefs.default_font_size,
+        "sheetsInNewWorkbook": s.prefs.sheets_in_new_workbook,
+    }))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -543,6 +585,23 @@ mod tests {
         s.execute("view.zoom", json!({"percent": 150})).unwrap();
         assert_eq!(s.execute("view.zoom100", json!({})).unwrap()["zoom"], 100);
         assert_eq!(s.doc().unwrap().wb.active().unwrap().zoom, 100);
+    }
+
+    #[test]
+    fn general_options_shape_new_workbooks_and_refuse_bad_values() {
+        let mut s = Session::new();
+        let r = s.execute("options.general", json!({"userName": " Ann ", "defaultFont": "Georgia", "defaultFontSize": 13, "sheetsInNewWorkbook": 3}));
+        assert_eq!(r.unwrap()["userName"], "Ann");
+        s.new_workbook();
+        let wb = &s.doc().unwrap().wb;
+        assert_eq!(wb.sheets.len(), 3, "three sheets");
+        assert_eq!(wb.props.author, "Ann");
+        let normal = wb.styles.get(gridcraft_model::StyleId::default());
+        assert_eq!((normal.font.name.as_str(), normal.font.size), ("Georgia", 13.0), "the Normal font");
+        for bad in [json!({"defaultFontSize": 0}), json!({"sheetsInNewWorkbook": 1.5}), json!({"defaultFont": " "})] {
+            assert!(s.execute("options.general", bad.clone()).is_err(), "{bad} is refused");
+        }
+        assert_eq!(s.prefs.default_font, "Georgia", "a refused value changes nothing");
     }
 
     #[test]

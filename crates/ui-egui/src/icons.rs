@@ -191,6 +191,8 @@ pub enum Icon {
     Menu,
     /// Help: a question mark in a circle.
     Help,
+    /// The Assistant: a speech bubble with three dots.
+    Assistant,
 }
 
 struct G<'a> {
@@ -314,6 +316,28 @@ fn paint_sedge(g: &G<'_>, icon: Icon, c: Color32) {
     if icon == Icon::Menu {
         for y in [4.5, 8.0, 11.5] {
             g.line(&[(2.5, y), (13.5, y)], c, 1.4);
+        }
+    } else if icon == Icon::Assistant {
+        g.line(
+            &[
+                (3.5, 2.5),
+                (12.5, 2.5),
+                (14.0, 4.0),
+                (14.0, 9.5),
+                (12.5, 11.0),
+                (7.0, 11.0),
+                (4.0, 13.8),
+                (4.5, 11.0),
+                (3.5, 11.0),
+                (2.0, 9.5),
+                (2.0, 4.0),
+                (3.5, 2.5),
+            ],
+            c,
+            1.3,
+        );
+        for x in [5.2, 8.0, 10.8] {
+            g.p.circle_filled(g.pt(x, 6.8), 1.0 * g.s, c);
         }
     } else {
         g.p.circle_stroke(g.pt(8.0, 8.0), 6.0 * g.s, egui::Stroke::new(1.2 * g.s, c));
@@ -581,7 +605,7 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
             g.line(&[(3.0, 8.0), (13.0, 8.0)], c, 1.3);
         }
         Icon::Minus => g.line(&[(3.0, 8.0), (13.0, 8.0)], c, 1.3),
-        Icon::Menu | Icon::Help => paint_sedge(&g, icon, c),
+        Icon::Menu | Icon::Help | Icon::Assistant => paint_sedge(&g, icon, c),
         Icon::Normal | Icon::Gridlines | Icon::Sheet => {
             g.rect(2.0, 2.5, 12.0, 11.0, None, Some(c));
             g.stroke(&[(6.0, 2.5), (6.0, 13.5)], c);
@@ -945,6 +969,7 @@ pub const LIBRARY: &[(&str, Icon)] = &[
     ("minus", Icon::Minus),
     ("menu", Icon::Menu),
     ("help", Icon::Help),
+    ("assistant", Icon::Assistant),
     ("chart", Icon::Chart),
     ("line chart", Icon::ChartLine),
     ("pie chart", Icon::ChartPie),

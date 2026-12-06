@@ -133,3 +133,36 @@ fn every_format_bar_button_has_a_name() {
         .collect();
     assert!(unnamed.is_empty(), "unnamed format bar buttons at {unnamed:?}");
 }
+
+#[test]
+fn setup_opens_once_on_first_run_and_its_choices_apply() {
+    let mut app = crate::common::app(crate::support::blank_session());
+    app.ui.setup_done = false;
+    let mut h = crate::support::app_harness(app, 4);
+    assert!(h.query_by_label("Done").is_some(), "Setup opened on first run");
+    h.get_by_label("Dusk").click();
+    h.run_steps(3);
+    assert_eq!(h.state().ui.palette, "dusk", "a theme card applies at once");
+    h.get_by_label("3").click();
+    h.run_steps(3);
+    assert_eq!(h.state().session.prefs.sheets_in_new_workbook, 3);
+    h.get_by_label("Done").click();
+    h.run_steps(3);
+    assert!(h.query_by_label("Done").is_none(), "Done closes it");
+    h.state_mut().run("ui.setup", json!({})).unwrap();
+    h.run_steps(3);
+    assert!(h.query_by_label("Done").is_some(), "Change defaults opens it again");
+}
+
+#[test]
+fn help_search_narrows_the_articles() {
+    let mut h = crate::support::blank_harness(4);
+    open(&mut h, "Help");
+    assert!(h.query_by_label("Make a chart").is_some());
+    h.get_by_label("Search help").click();
+    h.run_steps(2);
+    h.get_by_label("Search help").type_text("pivot");
+    h.run_steps(3);
+    assert!(h.query_by_label("Summaries and what-if").is_some(), "the PivotTable article matches");
+    assert!(h.query_by_label("Make a chart").is_none(), "unrelated articles are hidden");
+}
