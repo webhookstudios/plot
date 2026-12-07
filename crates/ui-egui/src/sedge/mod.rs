@@ -5,6 +5,7 @@
 pub mod assistant;
 pub mod assistant_tools;
 pub mod format_bar;
+pub mod header;
 pub mod help;
 pub mod kit;
 pub mod panels;

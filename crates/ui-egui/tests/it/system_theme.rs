@@ -169,6 +169,8 @@ fn invalid_mode_preserves_preferences_and_legacy_overrides_leave_system_mode() {
 fn title_bar_switch_and_file_menu_choose_the_theme() {
     // #194: one click in the title bar switches light/dark; File › Display theme offers all three.
     let mut h = harness(UiState::default());
+    // The classic title bar's Dark Mode switch (the Sedge header has it in its main menu).
+    crate::support::use_ribbon(&mut h);
     system_theme(&mut h, Some(Theme::Light));
     assert_appearance(&h, false);
     h.get_by_role_and_label(egui::accesskit::Role::CheckBox, "Dark Mode").click();

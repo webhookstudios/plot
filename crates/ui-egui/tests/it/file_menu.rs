@@ -194,6 +194,8 @@ fn the_title_bar_save_button_saves_the_cell_being_typed() {
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("Book.xlsx").to_string_lossy().into_owned();
     let mut h = harness(Services::default());
+    // The classic title bar's Save button (the Sedge header saves from its main menu).
+    crate::support::use_ribbon(&mut h);
     h.state_mut().run("file.save", serde_json::json!({"path": &path})).unwrap();
     h.run_steps(2);
     h.input_mut().events.push(egui::Event::Text("123".into()));

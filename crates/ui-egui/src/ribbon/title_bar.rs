@@ -25,13 +25,18 @@ pub const MAC_CONTENT_LEFT: f32 = MAC_LIGHTS_LEFT + 2.0 * MAC_LIGHT_PITCH + MAC_
 /// Leave room for the macOS traffic lights when the content extends into the title bar.
 pub const TITLE_LEFT_PAD: f32 = if MAC { MAC_CONTENT_LEFT } else { 8.0 };
 
-pub(super) const TITLE_BAR_H: f32 = if MAC { MAC_TITLE_BAR } else { 38.0 };
+pub(crate) const TITLE_BAR_H: f32 = if MAC { MAC_TITLE_BAR } else { 38.0 };
 
 /// The tallest title-bar controls, smaller on macOS to keep a margin in the shorter bar.
-pub(super) const TITLE_CONTROL_H: f32 = if MAC { 22.0 } else { 26.0 };
+pub(crate) const TITLE_CONTROL_H: f32 = if MAC { 22.0 } else { 26.0 };
 
 /// Draws the title bar: drag/maximize, AutoSave toggle, Home/Save/Undo/Redo/More, search, share, comments and theme controls, with a centered truncated title.
 pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
+    // The Sedge shell has its own header bar; this one belongs to the classic ribbon.
+    if !app.chrome.ribbon {
+        crate::sedge::header::show(app, ui);
+        return;
+    }
     let t = Tokens::get(ui.ctx());
     let ch = TITLE_CONTROL_H;
     egui::Panel::top("title_bar").exact_size(TITLE_BAR_H).frame(egui::Frame::NONE.fill(t.window)).show(ui, |ui| {
@@ -129,11 +134,7 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
                 if __k.clicked() {
                     app.open_dialog("commandSearch", json!({}));
                 }
-                let share = if !app.chrome.ribbon {
-                    primary_button(ui, Icon::Share, app.ui.language.tr("Share"), app.ui.language.tr("Share: export or save a copy"))
-                } else {
-                    small_button(ui, Icon::Share, "Share", "Share: export or save a copy", true)
-                };
+                let share = small_button(ui, Icon::Share, "Share", "Share: export or save a copy", true);
                 egui::Popup::menu(&share).show(|ui| {
                     if ui.button("Export as PDF…").clicked() {
                         app.run_or_alert("file.exportPdf", json!({}));
@@ -172,21 +173,7 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
             let title = app.session.active().map(|d| d.display_title()).unwrap_or_default();
             let dirty = app.session.active().is_some_and(|d| d.is_dirty());
             let max_w = title_max_width(rect.center().x, left_end, right.inner);
-            if !app.chrome.ribbon {
-                // Sedge: the title, then where the workbook stands, dimmed.
-                let status = sedge_status(app);
-                let status_g = ui.painter().layout_no_wrap(status.to_string(), theme::ui_font(12.0), t.text_dim);
-                let room = (max_w - status_g.size().x - 14.0).max(0.0);
-                let (galley, _) = title_galleys(ui.painter(), &title, false, room, t.text);
-                let w = galley.size().x + 10.0 + status_g.size().x;
-                let left = rect.center().x - w / 2.0;
-                ui.painter().galley(pos2(left, rect.center().y - galley.size().y / 2.0), galley.clone(), t.text);
-                if room > 0.0 {
-                    ui.painter().galley(pos2(left + galley.size().x + 10.0, rect.center().y - status_g.size().y / 2.0), status_g, t.text_dim);
-                }
-            } else {
-                paint_title(ui, rect.center(), &title, dirty, max_w, t.text);
-            }
+            paint_title(ui, rect.center(), &title, dirty, max_w, t.text);
         });
     });
 }
@@ -219,45 +206,6 @@ fn title_max_width(center_x: f32, left_end: f32, right_start: f32) -> f32 {
 
 /// Paint the workbook title centred on `center`, truncated with "…" to `max_w`. The unsaved
 /// marker stays visible however short the title gets.
-/// The workbook's state beside the Sedge title: Edited (unsaved changes), Saved, or Not saved
-/// (never written to a file).
-fn sedge_status(app: &SheetApp) -> &'static str {
-    let lang = app.ui.language;
-    match app.session.active() {
-        Some(d) if d.is_dirty() => lang.tr("Edited"),
-        Some(d) if d.path.is_some() => lang.tr("Saved"),
-        Some(_) => lang.tr("Not saved"),
-        None => "",
-    }
-}
-
-/// The header's one filled button (Share): icon and label on the accent, with a menu arrow.
-fn primary_button(ui: &mut Ui, icon: Icon, label: &str, tip: &str) -> egui::Response {
-    let t = Tokens::get(ui.ctx());
-    let font = theme::ui_bold(12.5);
-    let g = ui.painter().layout_no_wrap(label.to_string(), font, t.on_accent);
-    let (rect, resp) = ui.allocate_exact_size(vec2(g.size().x + 50.0, TITLE_CONTROL_H), Sense::click());
-    let fill = if resp.is_pointer_button_down_on() {
-        t.accent_dark
-    } else if resp.hovered() {
-        t.accent.lerp_to_gamma(t.accent_dark, 0.5)
-    } else {
-        t.accent
-    };
-    ui.painter().rect_filled(rect, 8.0, fill);
-    crate::icons::paint(ui.painter(), egui::Rect::from_center_size(pos2(rect.left() + 15.0, rect.center().y), vec2(14.0, 14.0)), icon, t.on_accent);
-    ui.painter().galley(pos2(rect.left() + 27.0, rect.center().y - g.size().y / 2.0), g, t.on_accent);
-    crate::icons::paint(
-        ui.painter(),
-        egui::Rect::from_center_size(pos2(rect.right() - 11.0, rect.center().y + 1.0), vec2(9.0, 9.0)),
-        Icon::Chevron,
-        t.on_accent,
-    );
-    let enabled = ui.is_enabled();
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
-    resp.on_hover_text(tip)
-}
-
 fn paint_title(ui: &Ui, center: egui::Pos2, title: &str, dirty: bool, max_w: f32, color: Color32) {
     let (galley, dot) = title_galleys(ui.painter(), title, dirty, max_w, color);
     let dot_w = dot.as_ref().map_or(0.0, |g| g.size().x);

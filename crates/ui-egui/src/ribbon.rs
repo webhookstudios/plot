@@ -38,8 +38,8 @@ use insert::{draw, insert};
 use page_layout::page_layout;
 use review::review;
 pub use shortcuts::shortcut;
+pub(crate) use title_bar::{CONTROL_W, TITLE_BAR_H, TITLE_CONTROL_H};
 pub use title_bar::{MAC_CONTENT_LEFT, MAC_TITLE_BAR, TITLE_LEFT_PAD, title_bar, window_frame};
-use title_bar::{TITLE_BAR_H, TITLE_CONTROL_H};
 use view::view;
 
 pub const TABS: &[&str] = &["Home", "Insert", "Draw", "Page Layout", "Formulas", "Data", "Review", "View", "Automate"];

@@ -166,3 +166,18 @@ fn help_search_narrows_the_articles() {
     assert!(h.query_by_label("Summaries and what-if").is_some(), "the PivotTable article matches");
     assert!(h.query_by_label("Make a chart").is_none(), "unrelated articles are hidden");
 }
+
+#[test]
+fn the_header_menu_picks_dark_and_its_title_opens_file_details() {
+    let mut h = crate::support::blank_harness(4);
+    h.get_by_label("Main menu").click();
+    h.run_steps(3);
+    h.get_by_label("Light or dark").click();
+    h.run_steps(3);
+    h.get_by_label("Dark").click();
+    h.run_steps(3);
+    assert!(h.state().ui.dark && !h.state().ui.system_theme, "the main menu chose Dark");
+    h.get_by_label_contains("Not saved").click();
+    h.run_steps(3);
+    assert!(h.state().backstage.is_some(), "the title opens File details");
+}
