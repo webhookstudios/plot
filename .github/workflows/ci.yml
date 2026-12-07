@@ -18,6 +18,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch craft-fonts
+        run: |
+          rev=$(tr -d '\r\n' < craft-fonts.rev)
+          git clone --filter=blob:none --no-checkout https://github.com/storytold/craft-fonts.git "${RUNNER_TEMP}/craft-fonts"
+          git -C "${RUNNER_TEMP}/craft-fonts" checkout --detach "$rev"
+          echo "CRAFT_FONTS_DIR=${RUNNER_TEMP}/craft-fonts" >> "$GITHUB_ENV"
       - name: Install Linux UI build dependencies
         run: |
           sudo apt-get update
