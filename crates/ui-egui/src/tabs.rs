@@ -127,9 +127,9 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
     if !view.show_sheet_tabs && !view.show_horizontal_scroll {
         return;
     }
-    egui::Panel::bottom("sheet_tabs").exact_size(32.0).frame(egui::Frame::NONE.fill(t.tab_bar)).show(ui, |ui| {
+    egui::Panel::bottom("sheet_tabs").exact_size(32.0).frame(egui::Frame::NONE.fill(t.window)).show(ui, |ui| {
         let rect = ui.max_rect();
-        ui.painter().line_segment([rect.left_top(), rect.right_top()], Stroke::new(1.0, t.ribbon_border));
+        ui.painter().line_segment([rect.left_top(), rect.right_top()], Stroke::new(1.0, t.separator));
         ui.horizontal_centered(|ui| {
             ui.spacing_mut().item_spacing.x = 0.0;
             ui.add_space(8.0);
@@ -240,24 +240,21 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                                     if active && reveal_active {
                                         resp.scroll_to_me(None);
                                     }
-                                    let r = r.shrink2(vec2(0.0, 1.0));
+                                    // Sedge tabs: the active sheet is a raised card with an accent underline, the
+                                    // others are plain text with a soft pill under the pointer.
+                                    let r = r.shrink2(vec2(2.0, 3.0));
                                     if active {
-                                        ui.painter().rect_filled(Rect::from_min_max(pos2(r.left(), r.top() - 2.0), r.max), 4.0, t.tab_active);
-                                        ui.painter().rect_stroke(
-                                            Rect::from_min_max(pos2(r.left(), r.top() - 2.0), r.max),
-                                            4.0,
-                                            Stroke::new(1.0, t.ribbon_border),
-                                            StrokeKind::Inside,
-                                        );
+                                        ui.painter().rect_filled(r, 8.0, t.ribbon);
+                                        ui.painter().rect_stroke(r, 8.0, Stroke::new(1.0, t.ribbon_border), StrokeKind::Inside);
                                     } else if resp.hovered() {
-                                        ui.painter().rect_filled(r, 4.0, t.hover);
+                                        ui.painter().rect_filled(r, 8.0, t.hover);
                                     }
                                     if let Some(c) = color {
-                                        let band = Rect::from_min_size(pos2(r.left() + 6.0, r.bottom() - 4.0), vec2(r.width() - 12.0, 3.0));
-                                        ui.painter().rect_filled(band, 1.0, theme::color32(c));
+                                        let band = Rect::from_min_size(pos2(r.left() + 8.0, r.bottom() - 4.0), vec2(r.width() - 16.0, 3.0));
+                                        ui.painter().rect_filled(band, 1.5, theme::color32(c));
                                     } else if active {
-                                        let band = Rect::from_center_size(pos2(r.center().x, r.bottom() - 3.0), vec2(tw.min(48.0), 2.5));
-                                        ui.painter().rect_filled(band, 1.0, t.accent);
+                                        let band = Rect::from_center_size(pos2(r.center().x, r.bottom() - 4.0), vec2(tw.clamp(16.0, 40.0), 2.5));
+                                        ui.painter().rect_filled(band, 1.25, t.accent);
                                     }
                                     if renaming {
                                         let mut text = app.grid.rename_text.clone();
@@ -276,7 +273,7 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                                             app.grid.renaming_tab = None;
                                         }
                                     } else {
-                                        ui.painter().text(r.center(), Align2::CENTER_CENTER, &name, font, if active { t.accent } else { t.text });
+                                        ui.painter().text(r.center() - vec2(0.0, 1.0), Align2::CENTER_CENTER, &name, font, if active { t.text } else { t.text_dim });
                                     }
                                     // A right-click activates the tab too, as in Excel, so the menu's sheet commands (Protect
                                     // Sheet, Select All Sheets) act on the sheet that was clicked rather than the one that was active.
@@ -385,7 +382,7 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
 /// Draws status mode/messages, zoom controls/view-mode buttons and selection statistics.
 pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
-    egui::Panel::bottom("status_bar").exact_size(26.0).frame(egui::Frame::NONE.fill(t.status_bar).inner_margin(egui::Margin::symmetric(12, 0))).show(
+    egui::Panel::bottom("status_bar").exact_size(26.0).frame(egui::Frame::NONE.fill(t.window).inner_margin(egui::Margin::symmetric(12, 0))).show(
         ui,
         |ui| {
             // A right-click anywhere on the status bar opens the statistics menu, the text included, so its labels are not
@@ -446,12 +443,9 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
                         let z = ((zoom as f32 / 10.0).floor() * 10.0 + 10.0).min(400.0);
                         app.run_or_alert("view.zoom", json!({"percent": z}));
                     }
-                    let mut z = zoom as f32;
-                    let slider = ui.add(egui::Slider::new(&mut z, 10.0..=400.0).show_value(false).logarithmic(true));
-                    ui.ctx().accesskit_node_builder(slider.id, |node| node.set_label(app.ui.language.tr("Zoom")));
-                    if slider.changed() {
+                    if let Some(z) = zoom_slider(app, ui, zoom) {
                         let from = crate::grid::Trace::key(app);
-                        let _ = app.session.run("view.zoom", json!({"percent": z.round()}));
+                        let _ = app.session.run("view.zoom", json!({"percent": z}));
                         crate::grid::Trace::keep_through_zoom(app, from);
                     }
                     if crate::widgets::icon_button(ui, Icon::Minus, t.text_dim, "Zoom Out", vec2(18.0, 18.0)).clicked() {
@@ -459,23 +453,7 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
                         app.run_or_alert("view.zoom", json!({"percent": z}));
                     }
                     ui.add_space(10.0);
-                    for (icon, tip, mode, cmd) in [
-                        (Icon::PageBreak, "Page Break Preview", "pageBreakPreview", "view.pageBreakPreview"),
-                        (Icon::PageLayout, "Page Layout", "pageLayout", "view.pageLayout"),
-                        (Icon::Normal, "Normal", "normal", "view.normal"),
-                    ] {
-                        let (r, resp) = ui.allocate_exact_size(vec2(26.0, 20.0), Sense::click());
-                        let cur = app.session.active().and_then(|d| d.wb.active().map(|s| s.view.as_str())).unwrap_or("normal");
-                        if cur == mode {
-                            ui.painter().rect_filled(r, 3.0, t.pressed);
-                        } else if resp.hovered() {
-                            ui.painter().rect_filled(r, 3.0, t.hover);
-                        }
-                        icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(14.0, 14.0)), icon, t.text_dim);
-                        if resp.on_hover_text(tip).clicked() {
-                            app.run_or_alert(cmd, json!({}));
-                        }
-                    }
+                    view_modes(app, ui);
                     ui.add_space(16.0);
                     // The layout runs right to left, so the last statistic is drawn first.
                     // Clicking a statistic copies its value (without the label) to the clipboard.
@@ -498,6 +476,72 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
             });
         },
     );
+}
+
+/// The zoom slider: 10% to 400% on a logarithmic track, with the track and the part up to the
+/// knob drawn in theme colours. Drag or click to set it; the arrow keys step it by 10%. Returns
+/// the zoom chosen this frame.
+fn zoom_slider(app: &SheetApp, ui: &mut Ui, zoom: u16) -> Option<f32> {
+    let t = Tokens::get(ui.ctx());
+    let (lo, hi) = (10f32.ln(), 400f32.ln());
+    let (rect, resp) = ui.allocate_exact_size(vec2(110.0, 18.0), Sense::click_and_drag());
+    let track = Rect::from_center_size(rect.center(), vec2(rect.width() - 12.0, 4.0));
+    let frac = ((f32::from(zoom).max(10.0).ln() - lo) / (hi - lo)).clamp(0.0, 1.0);
+    let knob = pos2(track.left() + frac * track.width(), track.center().y);
+    ui.painter().rect_filled(track, 2.0, t.input_border);
+    ui.painter().rect_filled(Rect::from_min_max(track.left_top(), pos2(knob.x, track.bottom())), 2.0, t.accent);
+    let focused = resp.has_focus();
+    ui.painter().circle_filled(knob, 6.5, t.ribbon);
+    ui.painter().circle_stroke(knob, 6.5, Stroke::new(if focused { 2.0 } else { 1.5 }, t.accent));
+    let label = app.ui.language.tr("Zoom");
+    resp.widget_info(|| egui::WidgetInfo::slider(true, f64::from(zoom), label));
+    let mut out = None;
+    if (resp.dragged() || resp.clicked())
+        && let Some(p) = resp.interact_pointer_pos()
+    {
+        let f = ((p.x - track.left()) / track.width()).clamp(0.0, 1.0);
+        out = Some((lo + f * (hi - lo)).exp().round());
+    }
+    if focused {
+        let step = ui.input(|i| i.key_pressed(egui::Key::ArrowRight) as i32 - i.key_pressed(egui::Key::ArrowLeft) as i32);
+        if step != 0 {
+            out = Some((f32::from(zoom) + 10.0 * step as f32).clamp(10.0, 400.0));
+        }
+    }
+    resp.on_hover_text(format!("{label} {zoom}%"));
+    out.filter(|z| (*z - f32::from(zoom)).abs() >= 1.0)
+}
+
+/// Normal, Page Layout and Page Break Preview as one pill with the current view raised.
+fn view_modes(app: &mut SheetApp, ui: &mut Ui) {
+    let t = Tokens::get(ui.ctx());
+    let cur = app.session.active().and_then(|d| d.wb.active().map(|s| s.view.as_str())).unwrap_or("normal");
+    let (pill, _) = ui.allocate_exact_size(vec2(84.0, 20.0), Sense::hover());
+    ui.painter().rect_filled(pill, 10.0, t.hover);
+    let w = pill.width() / 3.0;
+    for (k, (icon, tip, mode, cmd)) in [
+        (Icon::Normal, "Normal", "normal", "view.normal"),
+        (Icon::PageLayout, "Page Layout", "pageLayout", "view.pageLayout"),
+        (Icon::PageBreak, "Page Break Preview", "pageBreakPreview", "view.pageBreakPreview"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let r = Rect::from_min_size(pos2(pill.left() + k as f32 * w, pill.top()), vec2(w, pill.height())).shrink(2.0);
+        let resp = ui.interact(r, ui.scope_id().with(("view_mode", mode)), Sense::click());
+        let on = cur == mode;
+        if on {
+            ui.painter().rect_filled(r, 8.0, t.ribbon);
+        } else if resp.hovered() {
+            ui.painter().rect_filled(r, 8.0, t.pressed);
+        }
+        icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(13.0, 13.0)), icon, if on { t.accent } else { t.text_dim });
+        let name = app.ui.language.tr(tip);
+        resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, on, name));
+        if resp.on_hover_text(name).clicked() {
+            app.run_or_alert(cmd, json!({}));
+        }
+    }
 }
 
 /// The statistics the status bar shows for a selection of more than one cell, left to right: Average, Count,
