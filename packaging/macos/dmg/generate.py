@@ -47,8 +47,9 @@ def render(svg, width, out):
 
 
 def quantize(im):
-    # No dithering: dither noise compresses badly and the artwork has flat fills.
-    return im.quantize(PALETTE, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+    # No dithering: dither noise compresses badly and the artwork has flat fills. The 16 colours
+    # are stored as RGB: Pillow 12.1 writes palette TIFFs whose colours read back scrambled.
+    return im.quantize(PALETTE, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).convert("RGB")
 
 
 def srgb_profile():
