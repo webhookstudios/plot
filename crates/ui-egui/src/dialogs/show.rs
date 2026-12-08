@@ -164,6 +164,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
         .id(window_id)
         .collapsible(false)
         .resizable(false)
+        .frame(dialog_frame(ctx))
         .default_width(width)
         // A default position, not an anchor: egui anchors can't be dragged, and dialogs move by their title bar.
         .pivot(egui::Align2::CENTER_CENTER)
@@ -226,14 +227,10 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                 "macros" => crate::macro_ui::macros_dialog(app, ui, &mut d, &mut open),
                 "recordMacro" => crate::macro_ui::record_dialog(app, ui, &mut d, &mut open),
                 "statistics" | "accessibility" | "errorChecking" | "evaluateFormula" | "comments" => {
-                    let r = if d.name == "comments" {
-                        app.session.active().and_then(|doc| doc.wb.active().map(|s| json!(s.comments.iter().map(|(c, m)| json!({"cell": c.a1(), "author": m.author, "text": m.text})).collect::<Vec<_>>())))
-                    } else {
-                        d.result.clone()
-                    };
-                    egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
-                        ui.monospace(serde_json::to_string_pretty(&r.unwrap_or(Json::Null)).unwrap_or_default());
-                    });
+                    let result = d.result.clone();
+                    if crate::sedge::reports::show(app, ui, &d.name, result.as_ref()) {
+                        open = false;
+                    }
                 }
                 "insertPicture" => {
                     // A private inbox dies with this dialog; late browser results
@@ -521,6 +518,17 @@ pub(super) fn open_confirmed_link(app: &mut SheetApp, d: &Dialog) -> Result<(), 
     let r = app.session.open_confirmed_link(url).map(|_| ()).map_err(|e| e.to_string());
     app.after_engine();
     r
+}
+
+/// The Sedge dialog look: the panel colour, rounded corners, a hairline edge, a soft shadow and
+/// roomy padding.
+fn dialog_frame(ctx: &egui::Context) -> egui::Frame {
+    let t = crate::theme::Tokens::get(ctx);
+    egui::Frame::window(&ctx.global_style())
+        .fill(t.ribbon)
+        .stroke(egui::Stroke::new(1.0, t.ribbon_border))
+        .corner_radius(14.0)
+        .inner_margin(egui::Margin::symmetric(18, 14))
 }
 
 pub(super) fn ok_cancel(ui: &mut egui::Ui, confirm: &mut bool, open: &mut bool) {

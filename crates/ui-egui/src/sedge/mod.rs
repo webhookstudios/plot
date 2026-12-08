@@ -9,6 +9,7 @@ pub mod header;
 pub mod help;
 pub mod kit;
 pub mod panels;
+pub mod reports;
 pub mod setup;
 pub mod shell;
 pub mod theme_menu;
