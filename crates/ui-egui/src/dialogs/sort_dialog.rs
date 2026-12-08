@@ -293,10 +293,10 @@ fn levels_table(ui: &mut egui::Ui, levels: &mut [Json], selected: &mut usize, ch
     let font = egui::TextStyle::Body.resolve(ui.style());
     let label_w = ["Sort by", "Then by"]
         .iter()
-        .map(|key| ui.painter().layout_no_wrap(lang.tr(key).to_string(), font.clone(), egui::Color32::PLACEHOLDER).size().x.ceil() + 4.0)
+        .map(|key| ui.painter().layout_no_wrap(lang.tr(key).to_string(), font.clone(), egui::Color32::PLACEHOLDER).size().x.ceil() + 12.0)
         .fold(64.0, f32::max);
-    let row_h = 26.0;
-    let rest = (ui.available_width() - 16.0 - label_w - 3.0 * gap).max(300.0);
+    let row_h = 34.0;
+    let rest = (ui.available_width() - 28.0 - label_w - 3.0 * gap).max(300.0);
     let w = rest / 3.0;
     let cell = |ui: &mut egui::Ui, w: f32, h: f32, add: &mut dyn FnMut(&mut egui::Ui)| {
         ui.allocate_ui_with_layout(vec2(w, h), egui::Layout::left_to_right(egui::Align::Center), |ui| {
@@ -306,30 +306,40 @@ fn levels_table(ui: &mut egui::Ui, levels: &mut [Json], selected: &mut usize, ch
     };
     ui.horizontal(|ui| {
         cell(ui, label_w + gap + w, 18.0, &mut |ui| {
-            ui.strong(lang.tr("Sort|Column"));
+            heading(ui, lang.tr("Sort|Column"));
         });
         cell(ui, w, 18.0, &mut |ui| {
-            ui.strong(lang.tr("Sort On"));
+            heading(ui, lang.tr("Sort On"));
         });
         cell(ui, w, 18.0, &mut |ui| {
-            ui.strong(lang.tr("Order"));
+            heading(ui, lang.tr("Order"));
         });
     });
-    let accent = Tokens::get(ui.ctx()).accent;
+    let t = Tokens::get(ui.ctx());
     for (i, lv) in levels.iter_mut().enumerate() {
+        if i > 0 {
+            ui.add_space(6.0);
+        }
         let row_rect = egui::Rect::from_min_size(ui.cursor().min, vec2(ui.available_width(), row_h));
         let row = ui.interact(row_rect, ui.scope_id().with(("sortRow", i)), Sense::click());
-        if i == *selected {
-            ui.painter().rect_filled(row_rect, 3.0, accent.gamma_multiply(0.18));
+        let (fill, edge) = if i == *selected {
+            (t.accent.gamma_multiply(0.12), egui::Stroke::new(1.5, t.accent))
         } else if row.hovered() {
-            ui.painter().rect_filled(row_rect, 3.0, accent.gamma_multiply(0.07));
-        }
+            (t.hover, egui::Stroke::new(1.0, t.ribbon_border))
+        } else {
+            (t.input_bg, egui::Stroke::new(1.0, t.ribbon_border))
+        };
+        ui.painter().rect_filled(row_rect, 9.0, fill);
+        ui.painter().rect_stroke(row_rect, 9.0, edge, egui::StrokeKind::Inside);
         if row.clicked() {
             *selected = i;
         }
         ui.allocate_ui_with_layout(row_rect.size(), egui::Layout::left_to_right(egui::Align::Center), |ui| {
             cell(ui, label_w, row_h, &mut |ui| {
-                ui.add(egui::Label::new(lang.tr(if i == 0 { "Sort by" } else { "Then by" })).selectable(false));
+                ui.add_space(8.0);
+                ui.add(
+                    egui::Label::new(egui::RichText::new(lang.tr(if i == 0 { "Sort by" } else { "Then by" })).color(t.text_dim)).selectable(false),
+                );
             });
             let mut col = lv["column"].as_str().unwrap_or("A").to_string();
             // The closed box names the column as its open list does (#3446), whatever the case of the stored letter.
@@ -399,7 +409,14 @@ fn text_icon_button(ui: &mut egui::Ui, icon: Icon, color: egui::Color32, label: 
 /// Draws the visible border around a button's `rect`.
 fn button_border(ui: &egui::Ui, rect: egui::Rect) {
     let t = Tokens::get(ui.ctx());
-    ui.painter().rect_stroke(rect, 4.0, egui::Stroke::new(1.0, t.separator), egui::StrokeKind::Inside);
+    ui.painter().rect_stroke(rect, 8.0, egui::Stroke::new(1.0, t.ribbon_border), egui::StrokeKind::Inside);
+}
+
+/// A column heading over the level rows: small and muted.
+fn heading(ui: &mut egui::Ui, text: &str) {
+    let t = Tokens::get(ui.ctx());
+    ui.add_space(8.0);
+    ui.label(egui::RichText::new(text).font(crate::theme::ui_bold(12.0)).color(t.text_dim));
 }
 
 /// Whether the values are numbers (blanks aside), which picks "Smallest to Largest" over "A to Z".

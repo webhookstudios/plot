@@ -375,6 +375,7 @@ pub fn show(app: &mut SheetApp, ctx: &egui::Context) {
                         open = false;
                     }
                 }
+                "pageSetup" => page_setup(ui, &mut d, &mut confirm, &mut open),
                 _ => form(app, ui, &mut d, &mut confirm, &mut open),
             }
         });
@@ -600,7 +601,7 @@ fn track_pick(pick: &mut RefPick, r: &egui::Response, typed: bool) {
 pub(super) fn form_fields(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
     // Field labels, choices and notes are English source strings, translated as they are drawn.
     let lang = crate::i18n::current(ui.ctx());
-    egui::Grid::new("form").num_columns(1).spacing(vec2(8.0, 6.0)).show(ui, |ui| {
+    egui::Grid::new("form").num_columns(1).spacing(vec2(8.0, 10.0)).show(ui, |ui| {
         for f in d.fields.clone() {
             match f {
                 Field::Text { key, label } => {
@@ -659,7 +660,9 @@ pub(super) fn form_fields(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
                 }
                 Field::Choice { key, label, options } => {
                     ui.vertical(|ui| {
-                        let field_label = ui.label(egui::RichText::new(lang.tr(label)).strong());
+                        let field_label = ui.label(
+                            egui::RichText::new(lang.tr(label)).font(crate::theme::ui_bold(12.5)).color(crate::theme::Tokens::get(ui.ctx()).text_dim),
+                        );
                         let cur = d.values.get(key).and_then(Json::as_str).unwrap_or("").to_string();
                         if d.name == "dataValidation" {
                             let selected = options.iter().find(|(val, _)| *val == cur).map(|(_, text)| lang.tr(text)).unwrap_or("");
@@ -706,12 +709,108 @@ pub(super) fn form_fields(app: &SheetApp, ui: &mut egui::Ui, d: &mut Dialog) {
                     // A note can carry user data (a URL, a file or sheet name); `tr` reads a `|` as a
                     // context separator, so such a note is shown as it is.
                     let text = if t.contains('|') { t.as_str() } else { lang.tr(&t) };
-                    ui.label(egui::RichText::new(text).small());
+                    let dim = crate::theme::Tokens::get(ui.ctx()).text_dim;
+                    ui.add(egui::Label::new(egui::RichText::new(text).font(crate::theme::ui_font(12.0)).color(dim)).wrap());
                 }
             }
             ui.end_row();
         }
     });
+}
+
+/// Page Setup: a page drawn with its margins beside the six margin fields, and the page order as
+/// two picture cards.
+fn page_setup(ui: &mut egui::Ui, d: &mut Dialog, confirm: &mut bool, open: &mut bool) {
+    let lang = crate::i18n::current(ui.ctx());
+    let t = crate::theme::Tokens::get(ui.ctx());
+    let value = |d: &Dialog, key: &str| d.values.get(key).and_then(Json::as_f64).unwrap_or(0.0);
+    crate::sedge::kit::section(ui, "Margins");
+    ui.horizontal_top(|ui| {
+        margin_preview(ui, [value(d, "left"), value(d, "right"), value(d, "top"), value(d, "bottom"), value(d, "header"), value(d, "footer")]);
+        ui.add_space(18.0);
+        egui::Grid::new("pageSetup.margins").num_columns(2).spacing(vec2(14.0, 10.0)).show(ui, |ui| {
+            for (key, label) in [
+                ("top", "Top margin (in):"),
+                ("bottom", "Bottom margin (in):"),
+                ("left", "Left margin (in):"),
+                ("right", "Right margin (in):"),
+                ("header", "Header (in):"),
+                ("footer", "Footer (in):"),
+            ] {
+                let l = ui.label(egui::RichText::new(lang.tr(label)).font(crate::theme::ui_font(12.5)).color(t.text_dim));
+                let mut n = value(d, key);
+                let r =
+                    ui.add(egui::DragValue::new(&mut n).speed(0.05).range(0.0..=20.0).max_decimals(2).update_while_editing(true)).labelled_by(l.id);
+                take_first_focus(d, &r);
+                if r.changed() {
+                    d.values.insert(key.into(), json!(n));
+                }
+                ui.end_row();
+            }
+        });
+    });
+    crate::sedge::kit::section(ui, "Page order");
+    let cur = PageOrder::parse(d.values.get("pageOrder").and_then(Json::as_str).unwrap_or_default()).unwrap_or_default();
+    ui.columns(2, |cols| {
+        for (col, (id, label)) in cols.iter_mut().zip([("downThenOver", "Down, then over"), ("overThenDown", "Over, then down")]) {
+            let order = PageOrder::parse(id).unwrap_or_default();
+            let on = order == cur;
+            let (rect, resp) = col.allocate_exact_size(vec2(col.available_width(), 112.0), egui::Sense::click());
+            let p = col.painter();
+            p.rect_filled(rect, 10.0, if on { t.accent.gamma_multiply(0.12) } else { t.input_bg });
+            let edge = if on { egui::Stroke::new(2.0, t.accent) } else { egui::Stroke::new(1.0, t.ribbon_border) };
+            p.rect_stroke(rect, 10.0, edge, egui::StrokeKind::Inside);
+            let name = lang.tr(label);
+            p.text(rect.left_top() + vec2(12.0, 10.0), egui::Align2::LEFT_TOP, name, crate::theme::ui_bold(12.5), t.text);
+            let mut inner =
+                col.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_min_size(rect.left_top() + vec2(14.0, 36.0), vec2(64.0, 64.0))));
+            page_order_preview(&mut inner, order);
+            resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, on, name));
+            if resp.clicked() {
+                d.set_value("pageOrder", json!(id));
+            }
+        }
+    });
+    ok_cancel(ui, confirm, open);
+}
+
+/// A page with its margins drawn to scale: dashed lines for the margins, dotted ones for the
+/// header and footer, and the printable area shaded.
+fn margin_preview(ui: &mut egui::Ui, [left, right, top, bottom, header, footer]: [f64; 6]) {
+    let t = crate::theme::Tokens::get(ui.ctx());
+    let (paper_w, paper_h) = (8.5_f32, 11.0_f32);
+    let size = vec2(132.0, 132.0 * paper_h / paper_w);
+    let (rect, _) = ui.allocate_exact_size(size + vec2(8.0, 8.0), egui::Sense::hover());
+    let page = egui::Rect::from_min_size(rect.min + vec2(4.0, 4.0), size);
+    let p = ui.painter();
+    p.rect_filled(page.translate(vec2(2.0, 3.0)), 3.0, t.ribbon_border);
+    p.rect_filled(page, 3.0, t.paper);
+    let scale = size.x / paper_w;
+    let at = |inches: f64| (inches as f32).clamp(0.0, paper_h / 2.0) * scale;
+    let body = egui::Rect::from_min_max(page.min + vec2(at(left), at(top)), page.max - vec2(at(right), at(bottom)));
+    if body.is_positive() {
+        p.rect_filled(body, 1.0, t.accent.gamma_multiply(0.10));
+        for row in 0..((body.height() / 9.0) as usize).min(14) {
+            let y = body.top() + 6.0 + row as f32 * 9.0;
+            let w = if row % 4 == 3 { body.width() * 0.6 } else { body.width() - 8.0 };
+            p.line_segment(
+                [egui::pos2(body.left() + 4.0, y), egui::pos2(body.left() + 4.0 + w, y)],
+                egui::Stroke::new(2.0, t.text_dim.gamma_multiply(0.35)),
+            );
+        }
+    }
+    let dash = egui::Stroke::new(1.0, t.accent);
+    for x in [page.left() + at(left), page.right() - at(right)] {
+        p.extend(egui::Shape::dashed_line(&[egui::pos2(x, page.top()), egui::pos2(x, page.bottom())], dash, 3.0, 3.0));
+    }
+    for y in [page.top() + at(top), page.bottom() - at(bottom)] {
+        p.extend(egui::Shape::dashed_line(&[egui::pos2(page.left(), y), egui::pos2(page.right(), y)], dash, 3.0, 3.0));
+    }
+    let dot = egui::Stroke::new(1.0, t.text_dim);
+    for y in [page.top() + at(header), page.bottom() - at(footer)] {
+        p.extend(egui::Shape::dotted_line(&[egui::pos2(page.left() + 4.0, y), egui::pos2(page.right() - 4.0, y)], dot.color, 4.0, 0.8));
+    }
+    p.rect_stroke(page, 3.0, egui::Stroke::new(1.0, t.ribbon_border), egui::StrokeKind::Inside);
 }
 
 /// Page Setup's picture of a page order: four pages, two tall and two wide, numbered in the
