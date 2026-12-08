@@ -609,6 +609,173 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "\\@char has non-numeric argument {argument}" => "\\@char ima nenumerički argument {argument}",
         "\\@char with invalid code point {code}" => "\\@char sa nevažećom kodnom tačkom {code}",
         "Invalid environment name character: {character}" => "Nevažeći znak u nazivu okruženja: {character}",
+        // Sedge shell, header, Setup, Assistant, templates and report dialogs.
+        "Font size" => "Veličina fonta",
+        "Address" => "Adresa",
+        "Model" => "Model",
+        "Names" => "Imena",
+        "Undo {step}" => "Opozovi: {step}",
+        "Asking the service for its models…" => "Preuzimanje modela sa servisa…",
+        "Automation" => "Automatizacija",
+        "Using {model}" => "Koristi {model}",
+        "Choose from the service's models" => "Izaberi među modelima servisa",
+        "New workbook" => "Nova radna sveska",
+        "New Workbook" => "Nova radna sveska",
+        "Charts" => "Grafikoni",
+        "Merged cells confuse reading order; Center Across Selection keeps the look without merging." => {
+            "Spojene ćelije remete redosled čitanja; „Centriraj preko izbora“ zadržava izgled bez spajanja."
+        }
+        "Proposed changes" => "Predložene izmene",
+        "Apply" => "Primeni",
+        "Reject" => "Odbij",
+        "Nothing matches. Try other words, or the command search at the top right." => {
+            "Nema rezultata. Probajte druge reči ili pretragu komandi gore desno."
+        }
+        "Remove my API key" => "Ukloni moj API ključ",
+        "Applied. Undo takes them back in one step." => "Primenjeno. Opozovi sve vraća u jednom koraku.",
+        "Send" => "Pošalji",
+        "Export as PDF…" => "Izvezi kao PDF…",
+        "Search commands…" => "Pretraži komande…",
+        "Workbook view" => "Prikaz radne sveske",
+        "on this computer" => "na ovom računaru",
+        "Controls on the sheet" => "Kontrole na listu",
+        "Nothing to undo" => "Nema šta da se opozove",
+        "Help" => "Pomoć",
+        "This sheet has no comments or notes." => "Ovaj list nema komentare ni beleške.",
+        "Other" => "Ostalo",
+        "Give the sheet a name that says what's on it: double-click its tab." => {
+            "Dajte listu ime koje kaže šta je na njemu: dvaput kliknite na njegovu karticu."
+        }
+        "Page breaks" => "Prelomi stranica",
+        "Another AI service" => "Drugi AI servis",
+        "New workbooks" => "Nove radne sveske",
+        "Styles" => "Stilovi",
+        "panel" => "panel",
+        "Workbooks you add here open as new copies, ready to fill in." => {
+            "Radne sveske koje ovde dodate otvaraju se kao nove kopije, spremne za popunjavanje."
+        }
+        "Window" => "Prozor",
+        "Your questions and the cells the Assistant reads go to the model on this computer; nothing leaves it." => {
+            "Vaša pitanja i ćelije koje Asistent čita idu modelu na ovom računaru; ništa ne napušta računar."
+        }
+        "Done" => "Gotovo",
+        "Another model…" => "Drugi model…",
+        "Tables" => "Tabele",
+        "Edited" => "Izmenjeno",
+        "Functions" => "Funkcije",
+        "Not saved" => "Nije sačuvano",
+        "Proofing" => "Lektura",
+        "API key (if the service asks for one)" => "API ključ (ako ga servis traži)",
+        "The service didn't list any models." => "Servis nije naveo nijedan model.",
+        "Ask the Assistant" => "Pitaj Asistenta",
+        "Ask the Assistant…" => "Pitaj Asistenta…",
+        "Welcome to Plot" => "Dobro došli u Plot",
+        "Document theme" => "Tema dokumenta",
+        "Print…" => "Štampaj…",
+        "Data tools" => "Alatke za podatke",
+        "Add a template…" => "Dodaj šablon…",
+        "Pictures and shapes" => "Slike i oblici",
+        "Right-click the picture and add a short description of what it shows." => {
+            "Kliknite desnim tasterom na sliku i dodajte kratak opis onoga što prikazuje."
+        }
+        "Your name" => "Vaše ime",
+        "New conversation" => "Novi razgovor",
+        "Any service or local server (such as Ollama) with a chat-completions API." => {
+            "Bilo koji servis ili lokalni server (kao Ollama) sa chat-completions API-jem."
+        }
+        "File details" => "Detalji datoteke",
+        "File details…" => "Detalji datoteke…",
+        "Pens" => "Olovke",
+        "{count} merged ranges" => "Spojenih opsega: {count}",
+        "Couldn't add the template: {error}" => "Šablon nije dodat: {error}",
+        "Click to copy" => "Kliknite za kopiranje",
+        "Part" => "Deo",
+        "Sort and filter" => "Sortiranje i filtriranje",
+        "Language" => "Jezik",
+        "Editing" => "Uređivanje",
+        "No formula errors found." => "Nisu pronađene greške u formulama.",
+        "Estimated spend" => "Procenjeni trošak",
+        "Calculation" => "Izračunavanje",
+        "Checking formulas" => "Provera formula",
+        "Export as PDF, CSV or a web page, save a copy, or print" => "Izvezi kao PDF, CSV ili veb-stranicu, sačuvaj kopiju ili štampaj",
+        "Ask about your workbook, find mistakes, explain formulas or have changes made, with your own AI key or a model on this computer." => {
+            "Pitajte o radnoj svesci, pronađite greške, tražite objašnjenje formula ili izmene, sa sopstvenim AI ključem ili modelom na ovom računaru."
+        }
+        "Use a model on this computer" => "Koristi model na ovom računaru",
+        "Preferences" => "Podešavanja",
+        "Preferences…" => "Podešavanja…",
+        "Added {name} to your templates." => "{name} je dodat u vaše šablone.",
+        "Sheet options" => "Opcije lista",
+        "Page" => "Stranica",
+        "Working…" => "Radim…",
+        "Paste your API key" => "Nalepite API ključ",
+        "Rows, columns and sheets" => "Redovi, kolone i listovi",
+        "Page setup" => "Podešavanje stranice",
+        "No usage yet" => "Još nema korišćenja",
+        "Go to" => "Idi na",
+        "Sheet {name}" => "List {name}",
+        "Saved" => "Sačuvano",
+        "Protect" => "Zaštiti",
+        "Export menu" => "Meni za izvoz",
+        "Try: \"Explain the formula in B4\", \"Find cells with errors\", \"Total each column and bold the totals\" or \"Make a chart of sales by region\"." => {
+            "Probajte: „Objasni formulu u B4“, „Pronađi ćelije sa greškama“, „Saberi svaku kolonu i podebljaj zbirove“ ili „Napravi grafikon prodaje po regionima“."
+        }
+        "Except tables" => "Osim tabela",
+        "These formulas refer back to themselves, directly or through other cells." => {
+            "Ove formule upućuju same na sebe, direktno ili preko drugih ćelija."
+        }
+        "Save As…" => "Sačuvaj kao…",
+        "Stopped." => "Zaustavljeno.",
+        "Menu: new, open, save, print, export and preferences" => "Meni: novo, otvori, sačuvaj, štampaj, izvezi i podešavanja",
+        "Your key is saved." => "Vaš ključ je sačuvan.",
+        "Split tabs" => "Podeljene kartice",
+        "Close panel" => "Zatvori panel",
+        "Personal templates are available in the desktop app." => "Lični šabloni su dostupni u desktop aplikaciji.",
+        "Spreadsheets, charts and tables." => "Tabele, grafikoni i tabelarni prikazi.",
+        "Table name" => "Ime tabele",
+        "Result" => "Rezultat",
+        "Elements" => "Elementi",
+        "AI service" => "AI servis",
+        "Save key" => "Sačuvaj ključ",
+        "Forecast and analysis" => "Prognoza i analiza",
+        "Select a cell with a formula, then open Evaluate Formula again." => "Izaberite ćeliju sa formulom, pa ponovo otvorite Proceni formulu.",
+        "Match the desktop" => "Kao radna površina",
+        "API key" => "API ključ",
+        "Right-click a cell and choose New Comment, or use Review › New comment." => {
+            "Kliknite desnim tasterom na ćeliju i izaberite Novi komentar, ili koristite Pregled › Novi komentar."
+        }
+        "Your questions and the cells the Assistant reads go to the service you set up here." => {
+            "Vaša pitanja i ćelije koje Asistent čita idu servisu koji ovde podesite."
+        }
+        "Pick how Plot looks and how new workbooks start. You can change all of this later with Change defaults…" => {
+            "Izaberite izgled Plot-a i početna podešavanja novih radnih svezaka. Sve možete promeniti kasnije u Promeni podrazumevano…"
+        }
+        "Your questions and the cells the Assistant reads go to Anthropic under your API account. Claude is a trademark of Anthropic, PBC. Plot is an independent app, not made or endorsed by Anthropic." => {
+            "Vaša pitanja i ćelije koje Asistent čita idu kompaniji Anthropic preko vašeg API naloga. Claude je žig kompanije Anthropic, PBC. Plot je nezavisna aplikacija koju Anthropic nije napravio niti podržao."
+        }
+        "Appearance" => "Izgled",
+        "Changes apply as you pick them." => "Izmene se primenjuju čim ih izaberete.",
+        "Works with {name}" => "Radi sa {name}",
+        "Page layout" => "Raspored stranice",
+        "Rejected." => "Odbijeno.",
+        "Style" => "Stil",
+        "Model name" => "Ime modela",
+        "No accessibility issues found." => "Nisu pronađeni problemi pristupačnosti.",
+        "Search help" => "Pretraži pomoć",
+        "{count} things to check, so the workbook reads well with a screen reader." => {
+            "Stavki za proveru: {count}, da bi čitač ekrana dobro čitao radnu svesku."
+        }
+        "Change defaults…" => "Promeni podrazumevano…",
+        "Your questions and the cells the Assistant reads go to the service at {address} under your account there." => {
+            "Vaša pitanja i ćelije koje Asistent čita idu servisu na {address} preko vašeg naloga tamo."
+        }
+        "Tools" => "Alatke",
+        "Circular references" => "Kružne reference",
+        "Shown on your comments and notes, and saved as the author of new workbooks." => {
+            "Prikazuje se na vašim komentarima i beleškama i čuva kao autor novih radnih svezaka."
+        }
+        "Light or dark" => "Svetlo ili tamno",
+        "Theme" => "Tema",
         _ => return None,
     })
 }

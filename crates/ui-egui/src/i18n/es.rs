@@ -656,6 +656,173 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "\\@char has non-numeric argument {argument}" => "\\@char tiene un argumento no numérico {argument}",
         "\\@char with invalid code point {code}" => "\\@char con un punto de código no válido {code}",
         "Invalid environment name character: {character}" => "Carácter no válido en el nombre del entorno: {character}",
+        // Sedge shell, header, Setup, Assistant, templates and report dialogs.
+        "Font size" => "Tamaño de fuente",
+        "Address" => "Dirección",
+        "Model" => "Modelo",
+        "Names" => "Nombres",
+        "Undo {step}" => "Deshacer {step}",
+        "Asking the service for its models…" => "Consultando los modelos del servicio…",
+        "Automation" => "Automatización",
+        "Using {model}" => "Usando {model}",
+        "Choose from the service's models" => "Elegir entre los modelos del servicio",
+        "New workbook" => "Libro nuevo",
+        "New Workbook" => "Libro nuevo",
+        "Charts" => "Gráficos",
+        "Merged cells confuse reading order; Center Across Selection keeps the look without merging." => {
+            "Las celdas combinadas confunden el orden de lectura; «Centrar en la selección» mantiene el aspecto sin combinar."
+        }
+        "Proposed changes" => "Cambios propuestos",
+        "Apply" => "Aplicar",
+        "Reject" => "Rechazar",
+        "Nothing matches. Try other words, or the command search at the top right." => {
+            "Nada coincide. Pruebe otras palabras o la búsqueda de comandos arriba a la derecha."
+        }
+        "Remove my API key" => "Quitar mi clave de API",
+        "Applied. Undo takes them back in one step." => "Aplicado. Deshacer los revierte en un solo paso.",
+        "Send" => "Enviar",
+        "Export as PDF…" => "Exportar como PDF…",
+        "Search commands…" => "Buscar comandos…",
+        "Workbook view" => "Vista del libro",
+        "on this computer" => "en este equipo",
+        "Controls on the sheet" => "Controles en la hoja",
+        "Nothing to undo" => "Nada que deshacer",
+        "Help" => "Ayuda",
+        "This sheet has no comments or notes." => "Esta hoja no tiene comentarios ni notas.",
+        "Other" => "Otro",
+        "Give the sheet a name that says what's on it: double-click its tab." => {
+            "Dé a la hoja un nombre que diga lo que contiene: haga doble clic en su pestaña."
+        }
+        "Page breaks" => "Saltos de página",
+        "Another AI service" => "Otro servicio de IA",
+        "New workbooks" => "Libros nuevos",
+        "Styles" => "Estilos",
+        "panel" => "panel",
+        "Workbooks you add here open as new copies, ready to fill in." => {
+            "Los libros que agregue aquí se abren como copias nuevas, listas para rellenar."
+        }
+        "Window" => "Ventana",
+        "Your questions and the cells the Assistant reads go to the model on this computer; nothing leaves it." => {
+            "Sus preguntas y las celdas que lee el Asistente van al modelo de este equipo; nada sale de él."
+        }
+        "Done" => "Listo",
+        "Another model…" => "Otro modelo…",
+        "Tables" => "Tablas",
+        "Edited" => "Editado",
+        "Functions" => "Funciones",
+        "Not saved" => "Sin guardar",
+        "Proofing" => "Revisión",
+        "API key (if the service asks for one)" => "Clave de API (si el servicio la pide)",
+        "The service didn't list any models." => "El servicio no mostró ningún modelo.",
+        "Ask the Assistant" => "Preguntar al Asistente",
+        "Ask the Assistant…" => "Preguntar al Asistente…",
+        "Welcome to Plot" => "Bienvenido a Plot",
+        "Document theme" => "Tema del documento",
+        "Print…" => "Imprimir…",
+        "Data tools" => "Herramientas de datos",
+        "Add a template…" => "Agregar una plantilla…",
+        "Pictures and shapes" => "Imágenes y formas",
+        "Right-click the picture and add a short description of what it shows." => {
+            "Haga clic derecho en la imagen y agregue una breve descripción de lo que muestra."
+        }
+        "Your name" => "Su nombre",
+        "New conversation" => "Nueva conversación",
+        "Any service or local server (such as Ollama) with a chat-completions API." => {
+            "Cualquier servicio o servidor local (como Ollama) con una API de chat-completions."
+        }
+        "File details" => "Detalles del archivo",
+        "File details…" => "Detalles del archivo…",
+        "Pens" => "Plumas",
+        "{count} merged ranges" => "{count} rangos combinados",
+        "Couldn't add the template: {error}" => "No se pudo agregar la plantilla: {error}",
+        "Click to copy" => "Haga clic para copiar",
+        "Part" => "Parte",
+        "Sort and filter" => "Ordenar y filtrar",
+        "Language" => "Idioma",
+        "Editing" => "Edición",
+        "No formula errors found." => "No se encontraron errores de fórmula.",
+        "Estimated spend" => "Gasto estimado",
+        "Calculation" => "Cálculo",
+        "Checking formulas" => "Revisión de fórmulas",
+        "Export as PDF, CSV or a web page, save a copy, or print" => "Exportar como PDF, CSV o página web, guardar una copia o imprimir",
+        "Ask about your workbook, find mistakes, explain formulas or have changes made, with your own AI key or a model on this computer." => {
+            "Pregunte sobre el libro, encuentre errores, pida explicaciones de fórmulas o cambios, con su propia clave de IA o un modelo en este equipo."
+        }
+        "Use a model on this computer" => "Usar un modelo en este equipo",
+        "Preferences" => "Preferencias",
+        "Preferences…" => "Preferencias…",
+        "Added {name} to your templates." => "Se agregó {name} a sus plantillas.",
+        "Sheet options" => "Opciones de hoja",
+        "Page" => "Página",
+        "Working…" => "Trabajando…",
+        "Paste your API key" => "Pegue su clave de API",
+        "Rows, columns and sheets" => "Filas, columnas y hojas",
+        "Page setup" => "Configurar página",
+        "No usage yet" => "Sin uso todavía",
+        "Go to" => "Ir a",
+        "Sheet {name}" => "Hoja {name}",
+        "Saved" => "Guardado",
+        "Protect" => "Proteger",
+        "Export menu" => "Menú Exportar",
+        "Try: \"Explain the formula in B4\", \"Find cells with errors\", \"Total each column and bold the totals\" or \"Make a chart of sales by region\"." => {
+            "Pruebe: «Explica la fórmula de B4», «Busca celdas con errores», «Suma cada columna y pon los totales en negrita» o «Haz un gráfico de ventas por región»."
+        }
+        "Except tables" => "Excepto tablas",
+        "These formulas refer back to themselves, directly or through other cells." => {
+            "Estas fórmulas se refieren a sí mismas, directamente o a través de otras celdas."
+        }
+        "Save As…" => "Guardar como…",
+        "Stopped." => "Detenido.",
+        "Menu: new, open, save, print, export and preferences" => "Menú: nuevo, abrir, guardar, imprimir, exportar y preferencias",
+        "Your key is saved." => "Su clave está guardada.",
+        "Split tabs" => "Pestañas divididas",
+        "Close panel" => "Cerrar panel",
+        "Personal templates are available in the desktop app." => "Las plantillas personales están disponibles en la aplicación de escritorio.",
+        "Spreadsheets, charts and tables." => "Hojas de cálculo, gráficos y tablas.",
+        "Table name" => "Nombre de tabla",
+        "Result" => "Resultado",
+        "Elements" => "Elementos",
+        "AI service" => "Servicio de IA",
+        "Save key" => "Guardar clave",
+        "Forecast and analysis" => "Previsión y análisis",
+        "Select a cell with a formula, then open Evaluate Formula again." => "Seleccione una celda con fórmula y vuelva a abrir Evaluar fórmula.",
+        "Match the desktop" => "Igual que el escritorio",
+        "API key" => "Clave de API",
+        "Right-click a cell and choose New Comment, or use Review › New comment." => {
+            "Haga clic derecho en una celda y elija Nuevo comentario, o use Revisar › Nuevo comentario."
+        }
+        "Your questions and the cells the Assistant reads go to the service you set up here." => {
+            "Sus preguntas y las celdas que lee el Asistente van al servicio que configure aquí."
+        }
+        "Pick how Plot looks and how new workbooks start. You can change all of this later with Change defaults…" => {
+            "Elija cómo se ve Plot y cómo empiezan los libros nuevos. Puede cambiarlo todo luego con Cambiar valores predeterminados…"
+        }
+        "Your questions and the cells the Assistant reads go to Anthropic under your API account. Claude is a trademark of Anthropic, PBC. Plot is an independent app, not made or endorsed by Anthropic." => {
+            "Sus preguntas y las celdas que lee el Asistente van a Anthropic con su cuenta de API. Claude es una marca de Anthropic, PBC. Plot es una aplicación independiente, no creada ni respaldada por Anthropic."
+        }
+        "Appearance" => "Apariencia",
+        "Changes apply as you pick them." => "Los cambios se aplican al elegirlos.",
+        "Works with {name}" => "Funciona con {name}",
+        "Page layout" => "Diseño de página",
+        "Rejected." => "Rechazado.",
+        "Style" => "Estilo",
+        "Model name" => "Nombre del modelo",
+        "No accessibility issues found." => "No se encontraron problemas de accesibilidad.",
+        "Search help" => "Buscar en la ayuda",
+        "{count} things to check, so the workbook reads well with a screen reader." => {
+            "{count} cosas que revisar para que el libro se lea bien con un lector de pantalla."
+        }
+        "Change defaults…" => "Cambiar valores predeterminados…",
+        "Your questions and the cells the Assistant reads go to the service at {address} under your account there." => {
+            "Sus preguntas y las celdas que lee el Asistente van al servicio en {address} con su cuenta allí."
+        }
+        "Tools" => "Herramientas",
+        "Circular references" => "Referencias circulares",
+        "Shown on your comments and notes, and saved as the author of new workbooks." => {
+            "Se muestra en sus comentarios y notas, y se guarda como autor de los libros nuevos."
+        }
+        "Light or dark" => "Claro u oscuro",
+        "Theme" => "Tema",
         _ => return None,
     })
 }

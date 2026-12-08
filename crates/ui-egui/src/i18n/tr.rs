@@ -581,6 +581,171 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "\\@char has non-numeric argument {argument}" => "\\@char sayısal olmayan bir bağımsız değişkene sahip: {argument}",
         "\\@char with invalid code point {code}" => "\\@char geçersiz bir kod noktası içeriyor: {code}",
         "Invalid environment name character: {character}" => "Ortam adında geçersiz karakter: {character}",
+        // Sedge shell, header, Setup, Assistant, templates and report dialogs.
+        "Font size" => "Yazı tipi boyutu",
+        "Address" => "Adres",
+        "Model" => "Model",
+        "Names" => "Adlar",
+        "Undo {step}" => "Geri al: {step}",
+        "Asking the service for its models…" => "Hizmetin modelleri alınıyor…",
+        "Automation" => "Otomasyon",
+        "Using {model}" => "{model} kullanılıyor",
+        "Choose from the service's models" => "Hizmetin modellerinden seçin",
+        "New workbook" => "Yeni çalışma kitabı",
+        "New Workbook" => "Yeni Çalışma Kitabı",
+        "Charts" => "Grafikler",
+        "Merged cells confuse reading order; Center Across Selection keeps the look without merging." => {
+            "Birleştirilmiş hücreler okuma sırasını karıştırır; “Seçim boyunca ortala” birleştirmeden aynı görünümü sağlar."
+        }
+        "Proposed changes" => "Önerilen değişiklikler",
+        "Apply" => "Uygula",
+        "Reject" => "Reddet",
+        "Nothing matches. Try other words, or the command search at the top right." => {
+            "Eşleşme yok. Başka sözcükler deneyin ya da sağ üstteki komut aramasını kullanın."
+        }
+        "Remove my API key" => "API anahtarımı kaldır",
+        "Applied. Undo takes them back in one step." => "Uygulandı. Geri al hepsini tek adımda geri alır.",
+        "Send" => "Gönder",
+        "Export as PDF…" => "PDF olarak dışa aktar…",
+        "Search commands…" => "Komut ara…",
+        "Workbook view" => "Çalışma kitabı görünümü",
+        "on this computer" => "bu bilgisayarda",
+        "Controls on the sheet" => "Sayfadaki denetimler",
+        "Nothing to undo" => "Geri alınacak bir şey yok",
+        "Help" => "Yardım",
+        "This sheet has no comments or notes." => "Bu sayfada açıklama veya not yok.",
+        "Other" => "Diğer",
+        "Give the sheet a name that says what's on it: double-click its tab." => "Sayfaya içeriğini anlatan bir ad verin: sekmesine çift tıklayın.",
+        "Page breaks" => "Sayfa sonları",
+        "Another AI service" => "Başka bir yapay zekâ hizmeti",
+        "New workbooks" => "Yeni çalışma kitapları",
+        "Styles" => "Stiller",
+        "panel" => "paneli",
+        "Workbooks you add here open as new copies, ready to fill in." => {
+            "Buraya eklediğiniz çalışma kitapları doldurulmaya hazır yeni kopyalar olarak açılır."
+        }
+        "Window" => "Pencere",
+        "Your questions and the cells the Assistant reads go to the model on this computer; nothing leaves it." => {
+            "Sorularınız ve Asistanın okuduğu hücreler bu bilgisayardaki modele gider; hiçbir şey dışarı çıkmaz."
+        }
+        "Done" => "Bitti",
+        "Another model…" => "Başka model…",
+        "Tables" => "Tablolar",
+        "Edited" => "Düzenlendi",
+        "Functions" => "İşlevler",
+        "Not saved" => "Kaydedilmedi",
+        "Proofing" => "Yazım denetimi",
+        "API key (if the service asks for one)" => "API anahtarı (hizmet isterse)",
+        "The service didn't list any models." => "Hizmet hiçbir model listelemedi.",
+        "Ask the Assistant" => "Asistana sor",
+        "Ask the Assistant…" => "Asistana sor…",
+        "Welcome to Plot" => "Plot’a hoş geldiniz",
+        "Document theme" => "Belge teması",
+        "Print…" => "Yazdır…",
+        "Data tools" => "Veri araçları",
+        "Add a template…" => "Şablon ekle…",
+        "Pictures and shapes" => "Resimler ve şekiller",
+        "Right-click the picture and add a short description of what it shows." => {
+            "Resme sağ tıklayıp neyi gösterdiğini anlatan kısa bir açıklama ekleyin."
+        }
+        "Your name" => "Adınız",
+        "New conversation" => "Yeni sohbet",
+        "Any service or local server (such as Ollama) with a chat-completions API." => {
+            "Chat-completions API’si olan herhangi bir hizmet ya da yerel sunucu (Ollama gibi)."
+        }
+        "File details" => "Dosya ayrıntıları",
+        "File details…" => "Dosya ayrıntıları…",
+        "Pens" => "Kalemler",
+        "{count} merged ranges" => "{count} birleştirilmiş aralık",
+        "Couldn't add the template: {error}" => "Şablon eklenemedi: {error}",
+        "Click to copy" => "Kopyalamak için tıklayın",
+        "Part" => "Parça",
+        "Sort and filter" => "Sırala ve filtrele",
+        "Language" => "Dil",
+        "Editing" => "Düzenleme",
+        "No formula errors found." => "Formül hatası bulunamadı.",
+        "Estimated spend" => "Tahmini harcama",
+        "Calculation" => "Hesaplama",
+        "Checking formulas" => "Formül denetimi",
+        "Export as PDF, CSV or a web page, save a copy, or print" => "PDF, CSV veya web sayfası olarak dışa aktarın, kopya kaydedin ya da yazdırın",
+        "Ask about your workbook, find mistakes, explain formulas or have changes made, with your own AI key or a model on this computer." => {
+            "Çalışma kitabınız hakkında soru sorun, hataları bulun, formülleri açıklatın veya değişiklik yaptırın; kendi yapay zekâ anahtarınızla ya da bu bilgisayardaki bir modelle."
+        }
+        "Use a model on this computer" => "Bu bilgisayardaki bir modeli kullan",
+        "Preferences" => "Tercihler",
+        "Preferences…" => "Tercihler…",
+        "Added {name} to your templates." => "{name} şablonlarınıza eklendi.",
+        "Sheet options" => "Sayfa seçenekleri",
+        "Page" => "Sayfa",
+        "Working…" => "Çalışıyor…",
+        "Paste your API key" => "API anahtarınızı yapıştırın",
+        "Rows, columns and sheets" => "Satırlar, sütunlar ve sayfalar",
+        "Page setup" => "Sayfa yapısı",
+        "No usage yet" => "Henüz kullanım yok",
+        "Go to" => "Git",
+        "Sheet {name}" => "{name} sayfası",
+        "Saved" => "Kaydedildi",
+        "Protect" => "Koru",
+        "Export menu" => "Dışa aktarma menüsü",
+        "Try: \"Explain the formula in B4\", \"Find cells with errors\", \"Total each column and bold the totals\" or \"Make a chart of sales by region\"." => {
+            "Deneyin: “B4’teki formülü açıkla”, “Hatalı hücreleri bul”, “Her sütunu topla ve toplamları kalın yap” veya “Bölgelere göre satış grafiği oluştur”."
+        }
+        "Except tables" => "Tablolar hariç",
+        "These formulas refer back to themselves, directly or through other cells." => {
+            "Bu formüller doğrudan veya başka hücreler üzerinden kendilerine başvuruyor."
+        }
+        "Save As…" => "Farklı kaydet…",
+        "Stopped." => "Durduruldu.",
+        "Menu: new, open, save, print, export and preferences" => "Menü: yeni, aç, kaydet, yazdır, dışa aktar ve tercihler",
+        "Your key is saved." => "Anahtarınız kaydedildi.",
+        "Split tabs" => "Bölünmüş sekmeler",
+        "Close panel" => "Paneli kapat",
+        "Personal templates are available in the desktop app." => "Kişisel şablonlar masaüstü uygulamasında kullanılabilir.",
+        "Spreadsheets, charts and tables." => "Elektronik tablolar, grafikler ve tablolar.",
+        "Table name" => "Tablo adı",
+        "Result" => "Sonuç",
+        "Elements" => "Öğeler",
+        "AI service" => "Yapay zekâ hizmeti",
+        "Save key" => "Anahtarı kaydet",
+        "Forecast and analysis" => "Tahmin ve analiz",
+        "Select a cell with a formula, then open Evaluate Formula again." => "Formül içeren bir hücre seçin ve Formül Değerlendir’i yeniden açın.",
+        "Match the desktop" => "Masaüstüyle aynı",
+        "API key" => "API anahtarı",
+        "Right-click a cell and choose New Comment, or use Review › New comment." => {
+            "Bir hücreye sağ tıklayıp Yeni Açıklama’yı seçin ya da Gözden Geçir › Yeni açıklama’yı kullanın."
+        }
+        "Your questions and the cells the Assistant reads go to the service you set up here." => {
+            "Sorularınız ve Asistanın okuduğu hücreler burada ayarladığınız hizmete gider."
+        }
+        "Pick how Plot looks and how new workbooks start. You can change all of this later with Change defaults…" => {
+            "Plot’un görünümünü ve yeni çalışma kitaplarının nasıl başlayacağını seçin. Hepsini sonra Varsayılanları değiştir… ile değiştirebilirsiniz."
+        }
+        "Your questions and the cells the Assistant reads go to Anthropic under your API account. Claude is a trademark of Anthropic, PBC. Plot is an independent app, not made or endorsed by Anthropic." => {
+            "Sorularınız ve Asistanın okuduğu hücreler API hesabınız üzerinden Anthropic’e gider. Claude, Anthropic, PBC’nin ticari markasıdır. Plot bağımsız bir uygulamadır; Anthropic tarafından yapılmamış veya onaylanmamıştır."
+        }
+        "Appearance" => "Görünüm",
+        "Changes apply as you pick them." => "Değişiklikler seçtiğiniz anda uygulanır.",
+        "Works with {name}" => "{name} ile çalışır",
+        "Page layout" => "Sayfa düzeni",
+        "Rejected." => "Reddedildi.",
+        "Style" => "Stil",
+        "Model name" => "Model adı",
+        "No accessibility issues found." => "Erişilebilirlik sorunu bulunamadı.",
+        "Search help" => "Yardımda ara",
+        "{count} things to check, so the workbook reads well with a screen reader." => {
+            "Çalışma kitabının ekran okuyucuyla iyi okunması için kontrol edilecek {count} şey var."
+        }
+        "Change defaults…" => "Varsayılanları değiştir…",
+        "Your questions and the cells the Assistant reads go to the service at {address} under your account there." => {
+            "Sorularınız ve Asistanın okuduğu hücreler oradaki hesabınızla {address} adresindeki hizmete gider."
+        }
+        "Tools" => "Araçlar",
+        "Circular references" => "Döngüsel başvurular",
+        "Shown on your comments and notes, and saved as the author of new workbooks." => {
+            "Açıklamalarınızda ve notlarınızda gösterilir, yeni çalışma kitaplarının yazarı olarak kaydedilir."
+        }
+        "Light or dark" => "Açık veya koyu",
+        "Theme" => "Tema",
         _ => return None,
     })
 }

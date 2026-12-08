@@ -600,6 +600,157 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "\\@char has non-numeric argument {argument}" => "\\@char 的参数 {argument} 不是数字",
         "\\@char with invalid code point {code}" => "\\@char 的码位 {code} 无效",
         "Invalid environment name character: {character}" => "环境名称中有无效字符: {character}",
+        // Sedge shell, header, Setup, Assistant, templates and report dialogs.
+        "Font size" => "字号",
+        "Address" => "地址",
+        "Model" => "模型",
+        "Names" => "名称",
+        "Undo {step}" => "撤销: {step}",
+        "Asking the service for its models…" => "正在获取服务的模型…",
+        "Automation" => "自动化",
+        "Using {model}" => "正在使用 {model}",
+        "Choose from the service's models" => "从服务的模型中选择",
+        "New workbook" => "新建工作簿",
+        "New Workbook" => "新建工作簿",
+        "Charts" => "图表",
+        "Merged cells confuse reading order; Center Across Selection keeps the look without merging." => {
+            "合并单元格会打乱朗读顺序；“跨列居中”可在不合并的情况下保持外观。"
+        }
+        "Proposed changes" => "建议的更改",
+        "Apply" => "应用",
+        "Reject" => "拒绝",
+        "Nothing matches. Try other words, or the command search at the top right." => "没有匹配项。请换个说法，或使用右上角的命令搜索。",
+        "Remove my API key" => "删除我的 API 密钥",
+        "Applied. Undo takes them back in one step." => "已应用。撤销可一步全部还原。",
+        "Send" => "发送",
+        "Export as PDF…" => "导出为 PDF…",
+        "Search commands…" => "搜索命令…",
+        "Workbook view" => "工作簿视图",
+        "on this computer" => "在这台电脑上",
+        "Controls on the sheet" => "工作表上的控件",
+        "Nothing to undo" => "没有可撤销的操作",
+        "Help" => "帮助",
+        "This sheet has no comments or notes." => "此工作表没有批注或注释。",
+        "Other" => "其他",
+        "Give the sheet a name that says what's on it: double-click its tab." => "给工作表起一个能说明内容的名称：双击其标签。",
+        "Page breaks" => "分页符",
+        "Another AI service" => "其他 AI 服务",
+        "New workbooks" => "新工作簿",
+        "Styles" => "样式",
+        "panel" => "面板",
+        "Workbooks you add here open as new copies, ready to fill in." => "在此添加的工作簿会以新副本打开，可直接填写。",
+        "Window" => "窗口",
+        "Your questions and the cells the Assistant reads go to the model on this computer; nothing leaves it." => {
+            "您的问题和助手读取的单元格只发送给这台电脑上的模型，不会离开本机。"
+        }
+        "Done" => "完成",
+        "Another model…" => "其他模型…",
+        "Tables" => "表格",
+        "Edited" => "已编辑",
+        "Functions" => "函数",
+        "Not saved" => "未保存",
+        "Proofing" => "校对",
+        "API key (if the service asks for one)" => "API 密钥（如服务需要）",
+        "The service didn't list any models." => "该服务未列出任何模型。",
+        "Ask the Assistant" => "询问助手",
+        "Ask the Assistant…" => "询问助手…",
+        "Welcome to Plot" => "欢迎使用 Plot",
+        "Document theme" => "文档主题",
+        "Print…" => "打印…",
+        "Data tools" => "数据工具",
+        "Add a template…" => "添加模板…",
+        "Pictures and shapes" => "图片和形状",
+        "Right-click the picture and add a short description of what it shows." => "右键单击图片，添加一段简短的内容说明。",
+        "Your name" => "您的姓名",
+        "New conversation" => "新对话",
+        "Any service or local server (such as Ollama) with a chat-completions API." => {
+            "任何提供 chat-completions API 的服务或本地服务器（如 Ollama）。"
+        }
+        "File details" => "文件详细信息",
+        "File details…" => "文件详细信息…",
+        "Pens" => "笔",
+        "{count} merged ranges" => "{count} 个合并区域",
+        "Couldn't add the template: {error}" => "无法添加模板：{error}",
+        "Click to copy" => "单击以复制",
+        "Part" => "部分",
+        "Sort and filter" => "排序和筛选",
+        "Language" => "语言",
+        "Editing" => "编辑",
+        "No formula errors found." => "未发现公式错误。",
+        "Estimated spend" => "预计花费",
+        "Calculation" => "计算",
+        "Checking formulas" => "检查公式",
+        "Export as PDF, CSV or a web page, save a copy, or print" => "导出为 PDF、CSV 或网页，保存副本或打印",
+        "Ask about your workbook, find mistakes, explain formulas or have changes made, with your own AI key or a model on this computer." => {
+            "使用您自己的 AI 密钥或本机模型，询问工作簿、查找错误、解释公式或让它进行修改。"
+        }
+        "Use a model on this computer" => "使用本机上的模型",
+        "Preferences" => "偏好设置",
+        "Preferences…" => "偏好设置…",
+        "Added {name} to your templates." => "已将 {name} 添加到您的模板。",
+        "Sheet options" => "工作表选项",
+        "Page" => "页面",
+        "Working…" => "正在处理…",
+        "Paste your API key" => "粘贴您的 API 密钥",
+        "Rows, columns and sheets" => "行、列和工作表",
+        "Page setup" => "页面设置",
+        "No usage yet" => "尚无用量",
+        "Go to" => "转到",
+        "Sheet {name}" => "工作表 {name}",
+        "Saved" => "已保存",
+        "Protect" => "保护",
+        "Export menu" => "导出菜单",
+        "Try: \"Explain the formula in B4\", \"Find cells with errors\", \"Total each column and bold the totals\" or \"Make a chart of sales by region\"." => {
+            "试试：“解释 B4 中的公式”“查找有错误的单元格”“对每列求和并加粗合计”或“制作按地区的销售图表”。"
+        }
+        "Except tables" => "表格除外",
+        "These formulas refer back to themselves, directly or through other cells." => "这些公式直接或通过其他单元格引用了自身。",
+        "Save As…" => "另存为…",
+        "Stopped." => "已停止。",
+        "Menu: new, open, save, print, export and preferences" => "菜单：新建、打开、保存、打印、导出和偏好设置",
+        "Your key is saved." => "您的密钥已保存。",
+        "Split tabs" => "拆分标签",
+        "Close panel" => "关闭面板",
+        "Personal templates are available in the desktop app." => "个人模板仅在桌面应用中提供。",
+        "Spreadsheets, charts and tables." => "电子表格、图表和表格。",
+        "Table name" => "表名称",
+        "Result" => "结果",
+        "Elements" => "元素",
+        "AI service" => "AI 服务",
+        "Save key" => "保存密钥",
+        "Forecast and analysis" => "预测和分析",
+        "Select a cell with a formula, then open Evaluate Formula again." => "选择含公式的单元格，然后重新打开“公式求值”。",
+        "Match the desktop" => "跟随桌面",
+        "API key" => "API 密钥",
+        "Right-click a cell and choose New Comment, or use Review › New comment." => "右键单击单元格并选择“新建批注”，或使用“审阅 › 新建批注”。",
+        "Your questions and the cells the Assistant reads go to the service you set up here." => {
+            "您的问题和助手读取的单元格会发送到您在此设置的服务。"
+        }
+        "Pick how Plot looks and how new workbooks start. You can change all of this later with Change defaults…" => {
+            "选择 Plot 的外观和新工作簿的默认设置。以后可随时通过“更改默认设置…”修改。"
+        }
+        "Your questions and the cells the Assistant reads go to Anthropic under your API account. Claude is a trademark of Anthropic, PBC. Plot is an independent app, not made or endorsed by Anthropic." => {
+            "您的问题和助手读取的单元格会通过您的 API 帐户发送给 Anthropic。Claude 是 Anthropic, PBC 的商标。Plot 是独立应用，并非由 Anthropic 制作或认可。"
+        }
+        "Appearance" => "外观",
+        "Changes apply as you pick them." => "所选更改会立即生效。",
+        "Works with {name}" => "支持 {name}",
+        "Page layout" => "页面布局",
+        "Rejected." => "已拒绝。",
+        "Style" => "样式",
+        "Model name" => "模型名称",
+        "No accessibility issues found." => "未发现辅助功能问题。",
+        "Search help" => "搜索帮助",
+        "{count} things to check, so the workbook reads well with a screen reader." => "有 {count} 项需要检查，以便屏幕阅读器顺畅朗读工作簿。",
+        "Change defaults…" => "更改默认设置…",
+        "Your questions and the cells the Assistant reads go to the service at {address} under your account there." => {
+            "您的问题和助手读取的单元格会以您的帐户发送到 {address} 的服务。"
+        }
+        "Tools" => "工具",
+        "Circular references" => "循环引用",
+        "Shown on your comments and notes, and saved as the author of new workbooks." => "显示在您的批注和注释上，并作为新工作簿的作者保存。",
+        "Light or dark" => "浅色或深色",
+        "Theme" => "主题",
         _ => return None,
     })
 }

@@ -1134,6 +1134,173 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "\\@char has non-numeric argument {argument}" => "Το \\@char έχει μη αριθμητικό όρισμα {argument}",
         "\\@char with invalid code point {code}" => "\\@char με μη έγκυρο σημείο κώδικα {code}",
         "Invalid environment name character: {character}" => "Μη έγκυρος χαρακτήρας στο όνομα περιβάλλοντος: {character}",
+        // Sedge shell, header, Setup, Assistant, templates and report dialogs.
+        "Font size" => "Μέγεθος γραμματοσειράς",
+        "Address" => "Διεύθυνση",
+        "Model" => "Μοντέλο",
+        "Names" => "Ονόματα",
+        "Undo {step}" => "Αναίρεση: {step}",
+        "Asking the service for its models…" => "Λήψη μοντέλων από την υπηρεσία…",
+        "Automation" => "Αυτοματοποίηση",
+        "Using {model}" => "Χρησιμοποιεί {model}",
+        "Choose from the service's models" => "Επιλογή από τα μοντέλα της υπηρεσίας",
+        "New workbook" => "Νέο βιβλίο εργασίας",
+        "New Workbook" => "Νέο βιβλίο εργασίας",
+        "Charts" => "Γραφήματα",
+        "Merged cells confuse reading order; Center Across Selection keeps the look without merging." => {
+            "Τα συγχωνευμένα κελιά μπερδεύουν τη σειρά ανάγνωσης· το «Στοίχιση στο κέντρο της επιλογής» κρατά την εμφάνιση χωρίς συγχώνευση."
+        }
+        "Proposed changes" => "Προτεινόμενες αλλαγές",
+        "Apply" => "Εφαρμογή",
+        "Reject" => "Απόρριψη",
+        "Nothing matches. Try other words, or the command search at the top right." => {
+            "Δεν βρέθηκε τίποτα. Δοκιμάστε άλλες λέξεις ή την αναζήτηση εντολών πάνω δεξιά."
+        }
+        "Remove my API key" => "Αφαίρεση του κλειδιού API μου",
+        "Applied. Undo takes them back in one step." => "Εφαρμόστηκε. Η αναίρεση τα επαναφέρει σε ένα βήμα.",
+        "Send" => "Αποστολή",
+        "Export as PDF…" => "Εξαγωγή ως PDF…",
+        "Search commands…" => "Αναζήτηση εντολών…",
+        "Workbook view" => "Προβολή βιβλίου εργασίας",
+        "on this computer" => "σε αυτόν τον υπολογιστή",
+        "Controls on the sheet" => "Στοιχεία ελέγχου στο φύλλο",
+        "Nothing to undo" => "Τίποτα για αναίρεση",
+        "Help" => "Βοήθεια",
+        "This sheet has no comments or notes." => "Αυτό το φύλλο δεν έχει σχόλια ή σημειώσεις.",
+        "Other" => "Άλλο",
+        "Give the sheet a name that says what's on it: double-click its tab." => {
+            "Δώστε στο φύλλο ένα όνομα που περιγράφει το περιεχόμενό του: κάντε διπλό κλικ στην καρτέλα του."
+        }
+        "Page breaks" => "Αλλαγές σελίδας",
+        "Another AI service" => "Άλλη υπηρεσία ΤΝ",
+        "New workbooks" => "Νέα βιβλία εργασίας",
+        "Styles" => "Στυλ",
+        "panel" => "πλαίσιο",
+        "Workbooks you add here open as new copies, ready to fill in." => {
+            "Τα βιβλία εργασίας που προσθέτετε εδώ ανοίγουν ως νέα αντίγραφα, έτοιμα για συμπλήρωση."
+        }
+        "Window" => "Παράθυρο",
+        "Your questions and the cells the Assistant reads go to the model on this computer; nothing leaves it." => {
+            "Οι ερωτήσεις σας και τα κελιά που διαβάζει ο Βοηθός πηγαίνουν στο μοντέλο σε αυτόν τον υπολογιστή· τίποτα δεν φεύγει από αυτόν."
+        }
+        "Done" => "Τέλος",
+        "Another model…" => "Άλλο μοντέλο…",
+        "Tables" => "Πίνακες",
+        "Edited" => "Επεξεργάστηκε",
+        "Functions" => "Συναρτήσεις",
+        "Not saved" => "Δεν αποθηκεύτηκε",
+        "Proofing" => "Γλωσσικός έλεγχος",
+        "API key (if the service asks for one)" => "Κλειδί API (αν το ζητά η υπηρεσία)",
+        "The service didn't list any models." => "Η υπηρεσία δεν έδωσε κανένα μοντέλο.",
+        "Ask the Assistant" => "Ρωτήστε τον Βοηθό",
+        "Ask the Assistant…" => "Ρωτήστε τον Βοηθό…",
+        "Welcome to Plot" => "Καλώς ήρθατε στο Plot",
+        "Document theme" => "Θέμα εγγράφου",
+        "Print…" => "Εκτύπωση…",
+        "Data tools" => "Εργαλεία δεδομένων",
+        "Add a template…" => "Προσθήκη προτύπου…",
+        "Pictures and shapes" => "Εικόνες και σχήματα",
+        "Right-click the picture and add a short description of what it shows." => {
+            "Κάντε δεξί κλικ στην εικόνα και προσθέστε μια σύντομη περιγραφή του τι δείχνει."
+        }
+        "Your name" => "Το όνομά σας",
+        "New conversation" => "Νέα συνομιλία",
+        "Any service or local server (such as Ollama) with a chat-completions API." => {
+            "Οποιαδήποτε υπηρεσία ή τοπικός διακομιστής (π.χ. Ollama) με API chat-completions."
+        }
+        "File details" => "Λεπτομέρειες αρχείου",
+        "File details…" => "Λεπτομέρειες αρχείου…",
+        "Pens" => "Πένες",
+        "{count} merged ranges" => "{count} συγχωνευμένες περιοχές",
+        "Couldn't add the template: {error}" => "Δεν ήταν δυνατή η προσθήκη του προτύπου: {error}",
+        "Click to copy" => "Κλικ για αντιγραφή",
+        "Part" => "Τμήμα",
+        "Sort and filter" => "Ταξινόμηση και φιλτράρισμα",
+        "Language" => "Γλώσσα",
+        "Editing" => "Επεξεργασία",
+        "No formula errors found." => "Δεν βρέθηκαν σφάλματα τύπων.",
+        "Estimated spend" => "Εκτιμώμενο κόστος",
+        "Calculation" => "Υπολογισμός",
+        "Checking formulas" => "Έλεγχος τύπων",
+        "Export as PDF, CSV or a web page, save a copy, or print" => "Εξαγωγή ως PDF, CSV ή ιστοσελίδα, αποθήκευση αντιγράφου ή εκτύπωση",
+        "Ask about your workbook, find mistakes, explain formulas or have changes made, with your own AI key or a model on this computer." => {
+            "Ρωτήστε για το βιβλίο εργασίας, βρείτε λάθη, ζητήστε εξήγηση τύπων ή αλλαγές, με το δικό σας κλειδί ΤΝ ή ένα μοντέλο σε αυτόν τον υπολογιστή."
+        }
+        "Use a model on this computer" => "Χρήση μοντέλου σε αυτόν τον υπολογιστή",
+        "Preferences" => "Προτιμήσεις",
+        "Preferences…" => "Προτιμήσεις…",
+        "Added {name} to your templates." => "Το {name} προστέθηκε στα πρότυπά σας.",
+        "Sheet options" => "Επιλογές φύλλου",
+        "Page" => "Σελίδα",
+        "Working…" => "Επεξεργασία…",
+        "Paste your API key" => "Επικολλήστε το κλειδί API",
+        "Rows, columns and sheets" => "Γραμμές, στήλες και φύλλα",
+        "Page setup" => "Διαμόρφωση σελίδας",
+        "No usage yet" => "Καμία χρήση ακόμη",
+        "Go to" => "Μετάβαση",
+        "Sheet {name}" => "Φύλλο {name}",
+        "Saved" => "Αποθηκεύτηκε",
+        "Protect" => "Προστασία",
+        "Export menu" => "Μενού εξαγωγής",
+        "Try: \"Explain the formula in B4\", \"Find cells with errors\", \"Total each column and bold the totals\" or \"Make a chart of sales by region\"." => {
+            "Δοκιμάστε: «Εξήγησε τον τύπο στο B4», «Βρες κελιά με σφάλματα», «Άθροισε κάθε στήλη και κάνε έντονα τα σύνολα» ή «Φτιάξε γράφημα πωλήσεων ανά περιοχή»."
+        }
+        "Except tables" => "Εκτός από πίνακες",
+        "These formulas refer back to themselves, directly or through other cells." => {
+            "Αυτοί οι τύποι αναφέρονται στον εαυτό τους, άμεσα ή μέσω άλλων κελιών."
+        }
+        "Save As…" => "Αποθήκευση ως…",
+        "Stopped." => "Διακόπηκε.",
+        "Menu: new, open, save, print, export and preferences" => "Μενού: νέο, άνοιγμα, αποθήκευση, εκτύπωση, εξαγωγή και προτιμήσεις",
+        "Your key is saved." => "Το κλειδί σας αποθηκεύτηκε.",
+        "Split tabs" => "Διαιρεμένες καρτέλες",
+        "Close panel" => "Κλείσιμο πλαισίου",
+        "Personal templates are available in the desktop app." => "Τα προσωπικά πρότυπα είναι διαθέσιμα στην εφαρμογή υπολογιστή.",
+        "Spreadsheets, charts and tables." => "Υπολογιστικά φύλλα, γραφήματα και πίνακες.",
+        "Table name" => "Όνομα πίνακα",
+        "Result" => "Αποτέλεσμα",
+        "Elements" => "Στοιχεία",
+        "AI service" => "Υπηρεσία ΤΝ",
+        "Save key" => "Αποθήκευση κλειδιού",
+        "Forecast and analysis" => "Πρόβλεψη και ανάλυση",
+        "Select a cell with a formula, then open Evaluate Formula again." => "Επιλέξτε ένα κελί με τύπο και ανοίξτε ξανά την Αξιολόγηση τύπου.",
+        "Match the desktop" => "Όπως η επιφάνεια εργασίας",
+        "API key" => "Κλειδί API",
+        "Right-click a cell and choose New Comment, or use Review › New comment." => {
+            "Κάντε δεξί κλικ σε ένα κελί και επιλέξτε Νέο σχόλιο ή χρησιμοποιήστε Αναθεώρηση › Νέο σχόλιο."
+        }
+        "Your questions and the cells the Assistant reads go to the service you set up here." => {
+            "Οι ερωτήσεις σας και τα κελιά που διαβάζει ο Βοηθός πηγαίνουν στην υπηρεσία που ρυθμίζετε εδώ."
+        }
+        "Pick how Plot looks and how new workbooks start. You can change all of this later with Change defaults…" => {
+            "Επιλέξτε την εμφάνιση του Plot και πώς ξεκινούν τα νέα βιβλία εργασίας. Μπορείτε να τα αλλάξετε αργότερα με Αλλαγή προεπιλογών…"
+        }
+        "Your questions and the cells the Assistant reads go to Anthropic under your API account. Claude is a trademark of Anthropic, PBC. Plot is an independent app, not made or endorsed by Anthropic." => {
+            "Οι ερωτήσεις σας και τα κελιά που διαβάζει ο Βοηθός πηγαίνουν στην Anthropic μέσω του λογαριασμού API σας. Το Claude είναι εμπορικό σήμα της Anthropic, PBC. Το Plot είναι ανεξάρτητη εφαρμογή, που δεν δημιουργήθηκε ούτε εγκρίθηκε από την Anthropic."
+        }
+        "Appearance" => "Εμφάνιση",
+        "Changes apply as you pick them." => "Οι αλλαγές εφαρμόζονται αμέσως μόλις τις επιλέξετε.",
+        "Works with {name}" => "Λειτουργεί με {name}",
+        "Page layout" => "Διάταξη σελίδας",
+        "Rejected." => "Απορρίφθηκε.",
+        "Style" => "Στυλ",
+        "Model name" => "Όνομα μοντέλου",
+        "No accessibility issues found." => "Δεν βρέθηκαν προβλήματα προσβασιμότητας.",
+        "Search help" => "Αναζήτηση στη βοήθεια",
+        "{count} things to check, so the workbook reads well with a screen reader." => {
+            "{count} σημεία για έλεγχο, ώστε το βιβλίο εργασίας να διαβάζεται σωστά από αναγνώστη οθόνης."
+        }
+        "Change defaults…" => "Αλλαγή προεπιλογών…",
+        "Your questions and the cells the Assistant reads go to the service at {address} under your account there." => {
+            "Οι ερωτήσεις σας και τα κελιά που διαβάζει ο Βοηθός πηγαίνουν στην υπηρεσία στη διεύθυνση {address} μέσω του λογαριασμού σας."
+        }
+        "Tools" => "Εργαλεία",
+        "Circular references" => "Κυκλικές αναφορές",
+        "Shown on your comments and notes, and saved as the author of new workbooks." => {
+            "Εμφανίζεται στα σχόλια και τις σημειώσεις σας και αποθηκεύεται ως συντάκτης των νέων βιβλίων εργασίας."
+        }
+        "Light or dark" => "Φωτεινό ή σκούρο",
+        "Theme" => "Θέμα",
         _ => return None,
     })
 }

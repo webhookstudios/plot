@@ -1126,6 +1126,173 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "\\@char has non-numeric argument {argument}" => "\\@char ma nienumeryczny argument {argument}",
         "\\@char with invalid code point {code}" => "\\@char z nieprawidłowym punktem kodowym {code}",
         "Invalid environment name character: {character}" => "Nieprawidłowy znak w nazwie środowiska: {character}",
+        // Sedge shell, header, Setup, Assistant, templates and report dialogs.
+        "Font size" => "Rozmiar czcionki",
+        "Address" => "Adres",
+        "Model" => "Model",
+        "Names" => "Nazwy",
+        "Undo {step}" => "Cofnij: {step}",
+        "Asking the service for its models…" => "Pobieranie modeli z usługi…",
+        "Automation" => "Automatyzacja",
+        "Using {model}" => "Używa {model}",
+        "Choose from the service's models" => "Wybierz z modeli usługi",
+        "New workbook" => "Nowy skoroszyt",
+        "New Workbook" => "Nowy skoroszyt",
+        "Charts" => "Wykresy",
+        "Merged cells confuse reading order; Center Across Selection keeps the look without merging." => {
+            "Scalone komórki mylą kolejność czytania; „Wyśrodkuj w zaznaczeniu” zachowuje wygląd bez scalania."
+        }
+        "Proposed changes" => "Proponowane zmiany",
+        "Apply" => "Zastosuj",
+        "Reject" => "Odrzuć",
+        "Nothing matches. Try other words, or the command search at the top right." => {
+            "Brak wyników. Spróbuj innych słów lub wyszukiwania poleceń w prawym górnym rogu."
+        }
+        "Remove my API key" => "Usuń mój klucz API",
+        "Applied. Undo takes them back in one step." => "Zastosowano. Cofnij wycofa wszystko w jednym kroku.",
+        "Send" => "Wyślij",
+        "Export as PDF…" => "Eksportuj jako PDF…",
+        "Search commands…" => "Szukaj poleceń…",
+        "Workbook view" => "Widok skoroszytu",
+        "on this computer" => "na tym komputerze",
+        "Controls on the sheet" => "Formanty na arkuszu",
+        "Nothing to undo" => "Nie ma czego cofnąć",
+        "Help" => "Pomoc",
+        "This sheet has no comments or notes." => "Ten arkusz nie ma komentarzy ani notatek.",
+        "Other" => "Inne",
+        "Give the sheet a name that says what's on it: double-click its tab." => {
+            "Nadaj arkuszowi nazwę opisującą zawartość: kliknij dwukrotnie jego kartę."
+        }
+        "Page breaks" => "Podziały stron",
+        "Another AI service" => "Inna usługa AI",
+        "New workbooks" => "Nowe skoroszyty",
+        "Styles" => "Style",
+        "panel" => "panel",
+        "Workbooks you add here open as new copies, ready to fill in." => {
+            "Dodane tu skoroszyty otwierają się jako nowe kopie, gotowe do wypełnienia."
+        }
+        "Window" => "Okno",
+        "Your questions and the cells the Assistant reads go to the model on this computer; nothing leaves it." => {
+            "Twoje pytania i komórki czytane przez Asystenta trafiają do modelu na tym komputerze; nic go nie opuszcza."
+        }
+        "Done" => "Gotowe",
+        "Another model…" => "Inny model…",
+        "Tables" => "Tabele",
+        "Edited" => "Edytowano",
+        "Functions" => "Funkcje",
+        "Not saved" => "Nie zapisano",
+        "Proofing" => "Sprawdzanie",
+        "API key (if the service asks for one)" => "Klucz API (jeśli usługa go wymaga)",
+        "The service didn't list any models." => "Usługa nie podała żadnych modeli.",
+        "Ask the Assistant" => "Zapytaj Asystenta",
+        "Ask the Assistant…" => "Zapytaj Asystenta…",
+        "Welcome to Plot" => "Witamy w Plot",
+        "Document theme" => "Motyw dokumentu",
+        "Print…" => "Drukuj…",
+        "Data tools" => "Narzędzia danych",
+        "Add a template…" => "Dodaj szablon…",
+        "Pictures and shapes" => "Obrazy i kształty",
+        "Right-click the picture and add a short description of what it shows." => {
+            "Kliknij obraz prawym przyciskiem i dodaj krótki opis tego, co przedstawia."
+        }
+        "Your name" => "Twoje imię i nazwisko",
+        "New conversation" => "Nowa rozmowa",
+        "Any service or local server (such as Ollama) with a chat-completions API." => {
+            "Dowolna usługa lub serwer lokalny (np. Ollama) z API chat-completions."
+        }
+        "File details" => "Szczegóły pliku",
+        "File details…" => "Szczegóły pliku…",
+        "Pens" => "Pióra",
+        "{count} merged ranges" => "Scalone zakresy: {count}",
+        "Couldn't add the template: {error}" => "Nie można dodać szablonu: {error}",
+        "Click to copy" => "Kliknij, aby skopiować",
+        "Part" => "Część",
+        "Sort and filter" => "Sortuj i filtruj",
+        "Language" => "Język",
+        "Editing" => "Edycja",
+        "No formula errors found." => "Nie znaleziono błędów formuł.",
+        "Estimated spend" => "Szacowany koszt",
+        "Calculation" => "Obliczanie",
+        "Checking formulas" => "Sprawdzanie formuł",
+        "Export as PDF, CSV or a web page, save a copy, or print" => "Eksportuj jako PDF, CSV lub stronę WWW, zapisz kopię albo drukuj",
+        "Ask about your workbook, find mistakes, explain formulas or have changes made, with your own AI key or a model on this computer." => {
+            "Pytaj o skoroszyt, znajduj błędy, objaśniaj formuły lub wprowadzaj zmiany – z własnym kluczem AI lub modelem na tym komputerze."
+        }
+        "Use a model on this computer" => "Użyj modelu na tym komputerze",
+        "Preferences" => "Preferencje",
+        "Preferences…" => "Preferencje…",
+        "Added {name} to your templates." => "Dodano {name} do szablonów.",
+        "Sheet options" => "Opcje arkusza",
+        "Page" => "Strona",
+        "Working…" => "Pracuję…",
+        "Paste your API key" => "Wklej klucz API",
+        "Rows, columns and sheets" => "Wiersze, kolumny i arkusze",
+        "Page setup" => "Ustawienia strony",
+        "No usage yet" => "Brak użycia",
+        "Go to" => "Przejdź",
+        "Sheet {name}" => "Arkusz {name}",
+        "Saved" => "Zapisano",
+        "Protect" => "Chroń",
+        "Export menu" => "Menu eksportu",
+        "Try: \"Explain the formula in B4\", \"Find cells with errors\", \"Total each column and bold the totals\" or \"Make a chart of sales by region\"." => {
+            "Spróbuj: „Wyjaśnij formułę w B4”, „Znajdź komórki z błędami”, „Zsumuj każdą kolumnę i pogrub sumy” albo „Zrób wykres sprzedaży według regionów”."
+        }
+        "Except tables" => "Oprócz tabel",
+        "These formulas refer back to themselves, directly or through other cells." => {
+            "Te formuły odwołują się do siebie, bezpośrednio lub przez inne komórki."
+        }
+        "Save As…" => "Zapisz jako…",
+        "Stopped." => "Zatrzymano.",
+        "Menu: new, open, save, print, export and preferences" => "Menu: nowy, otwórz, zapisz, drukuj, eksportuj i preferencje",
+        "Your key is saved." => "Klucz został zapisany.",
+        "Split tabs" => "Podzielone karty",
+        "Close panel" => "Zamknij panel",
+        "Personal templates are available in the desktop app." => "Szablony osobiste są dostępne w aplikacji desktopowej.",
+        "Spreadsheets, charts and tables." => "Arkusze, wykresy i tabele.",
+        "Table name" => "Nazwa tabeli",
+        "Result" => "Wynik",
+        "Elements" => "Elementy",
+        "AI service" => "Usługa AI",
+        "Save key" => "Zapisz klucz",
+        "Forecast and analysis" => "Prognoza i analiza",
+        "Select a cell with a formula, then open Evaluate Formula again." => "Zaznacz komórkę z formułą i ponownie otwórz Szacuj formułę.",
+        "Match the desktop" => "Jak pulpit",
+        "API key" => "Klucz API",
+        "Right-click a cell and choose New Comment, or use Review › New comment." => {
+            "Kliknij komórkę prawym przyciskiem i wybierz Nowy komentarz albo użyj Recenzja › Nowy komentarz."
+        }
+        "Your questions and the cells the Assistant reads go to the service you set up here." => {
+            "Twoje pytania i komórki czytane przez Asystenta trafiają do usługi ustawionej tutaj."
+        }
+        "Pick how Plot looks and how new workbooks start. You can change all of this later with Change defaults…" => {
+            "Wybierz wygląd Plot i początkowe ustawienia nowych skoroszytów. Wszystko zmienisz później w Zmień domyślne…"
+        }
+        "Your questions and the cells the Assistant reads go to Anthropic under your API account. Claude is a trademark of Anthropic, PBC. Plot is an independent app, not made or endorsed by Anthropic." => {
+            "Twoje pytania i komórki czytane przez Asystenta trafiają do Anthropic w ramach Twojego konta API. Claude jest znakiem towarowym Anthropic, PBC. Plot to niezależna aplikacja, niestworzona ani niepopierana przez Anthropic."
+        }
+        "Appearance" => "Wygląd",
+        "Changes apply as you pick them." => "Zmiany obowiązują od razu po wybraniu.",
+        "Works with {name}" => "Działa z {name}",
+        "Page layout" => "Układ strony",
+        "Rejected." => "Odrzucono.",
+        "Style" => "Styl",
+        "Model name" => "Nazwa modelu",
+        "No accessibility issues found." => "Nie znaleziono problemów z dostępnością.",
+        "Search help" => "Szukaj w pomocy",
+        "{count} things to check, so the workbook reads well with a screen reader." => {
+            "Do sprawdzenia: {count}, aby skoroszyt dobrze odczytywał czytnik ekranu."
+        }
+        "Change defaults…" => "Zmień domyślne…",
+        "Your questions and the cells the Assistant reads go to the service at {address} under your account there." => {
+            "Twoje pytania i komórki czytane przez Asystenta trafiają do usługi pod adresem {address} w ramach Twojego konta."
+        }
+        "Tools" => "Narzędzia",
+        "Circular references" => "Odwołania cykliczne",
+        "Shown on your comments and notes, and saved as the author of new workbooks." => {
+            "Wyświetlane przy komentarzach i notatkach oraz zapisywane jako autor nowych skoroszytów."
+        }
+        "Light or dark" => "Jasny lub ciemny",
+        "Theme" => "Motyw",
         _ => return None,
     })
 }

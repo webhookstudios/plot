@@ -1130,6 +1130,171 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "\\@char has non-numeric argument {argument}" => "\\@char має нечисловий аргумент {argument}",
         "\\@char with invalid code point {code}" => "\\@char з неприпустимою кодовою точкою {code}",
         "Invalid environment name character: {character}" => "Неприпустимий символ у назві середовища: {character}",
+        // Sedge shell, header, Setup, Assistant, templates and report dialogs.
+        "Font size" => "Розмір шрифту",
+        "Address" => "Адреса",
+        "Model" => "Модель",
+        "Names" => "Імена",
+        "Undo {step}" => "Скасувати: {step}",
+        "Asking the service for its models…" => "Запит моделей у сервісу…",
+        "Automation" => "Автоматизація",
+        "Using {model}" => "Використовується {model}",
+        "Choose from the service's models" => "Вибрати з моделей сервісу",
+        "New workbook" => "Нова книга",
+        "New Workbook" => "Нова книга",
+        "Charts" => "Діаграми",
+        "Merged cells confuse reading order; Center Across Selection keeps the look without merging." => {
+            "Об’єднані клітинки порушують порядок читання; «По центру виділення» зберігає вигляд без об’єднання."
+        }
+        "Proposed changes" => "Запропоновані зміни",
+        "Apply" => "Застосувати",
+        "Reject" => "Відхилити",
+        "Nothing matches. Try other words, or the command search at the top right." => {
+            "Нічого не знайдено. Спробуйте інші слова або пошук команд угорі праворуч."
+        }
+        "Remove my API key" => "Видалити мій ключ API",
+        "Applied. Undo takes them back in one step." => "Застосовано. Скасування поверне все за один крок.",
+        "Send" => "Надіслати",
+        "Export as PDF…" => "Експорт у PDF…",
+        "Search commands…" => "Пошук команд…",
+        "Workbook view" => "Подання книги",
+        "on this computer" => "на цьому комп’ютері",
+        "Controls on the sheet" => "Елементи керування на аркуші",
+        "Nothing to undo" => "Нічого скасовувати",
+        "Help" => "Довідка",
+        "This sheet has no comments or notes." => "На цьому аркуші немає коментарів і приміток.",
+        "Other" => "Інше",
+        "Give the sheet a name that says what's on it: double-click its tab." => {
+            "Дайте аркушу назву, що описує його вміст: двічі клацніть його вкладку."
+        }
+        "Page breaks" => "Розриви сторінок",
+        "Another AI service" => "Інший сервіс ШІ",
+        "New workbooks" => "Нові книги",
+        "Styles" => "Стилі",
+        "panel" => "панель",
+        "Workbooks you add here open as new copies, ready to fill in." => "Додані сюди книги відкриваються як нові копії, готові до заповнення.",
+        "Window" => "Вікно",
+        "Your questions and the cells the Assistant reads go to the model on this computer; nothing leaves it." => {
+            "Ваші запитання й клітинки, які читає Помічник, ідуть до моделі на цьому комп’ютері; нічого не залишає його."
+        }
+        "Done" => "Готово",
+        "Another model…" => "Інша модель…",
+        "Tables" => "Таблиці",
+        "Edited" => "Змінено",
+        "Functions" => "Функції",
+        "Not saved" => "Не збережено",
+        "Proofing" => "Правопис",
+        "API key (if the service asks for one)" => "Ключ API (якщо сервіс його вимагає)",
+        "The service didn't list any models." => "Сервіс не повернув жодної моделі.",
+        "Ask the Assistant" => "Запитати Помічника",
+        "Ask the Assistant…" => "Запитати Помічника…",
+        "Welcome to Plot" => "Ласкаво просимо до Plot",
+        "Document theme" => "Тема документа",
+        "Print…" => "Друк…",
+        "Data tools" => "Робота з даними",
+        "Add a template…" => "Додати шаблон…",
+        "Pictures and shapes" => "Зображення та фігури",
+        "Right-click the picture and add a short description of what it shows." => {
+            "Клацніть зображення правою кнопкою й додайте короткий опис того, що на ньому."
+        }
+        "Your name" => "Ваше ім’я",
+        "New conversation" => "Нова розмова",
+        "Any service or local server (such as Ollama) with a chat-completions API." => {
+            "Будь-який сервіс чи локальний сервер (як-от Ollama) з API chat-completions."
+        }
+        "File details" => "Відомості про файл",
+        "File details…" => "Відомості про файл…",
+        "Pens" => "Пера",
+        "{count} merged ranges" => "Об’єднаних діапазонів: {count}",
+        "Couldn't add the template: {error}" => "Не вдалося додати шаблон: {error}",
+        "Click to copy" => "Клацніть, щоб скопіювати",
+        "Part" => "Частина",
+        "Sort and filter" => "Сортування й фільтр",
+        "Language" => "Мова",
+        "Editing" => "Редагування",
+        "No formula errors found." => "Помилок у формулах не знайдено.",
+        "Estimated spend" => "Орієнтовні витрати",
+        "Calculation" => "Обчислення",
+        "Checking formulas" => "Перевірка формул",
+        "Export as PDF, CSV or a web page, save a copy, or print" => "Експорт у PDF, CSV або вебсторінку, збереження копії чи друк",
+        "Ask about your workbook, find mistakes, explain formulas or have changes made, with your own AI key or a model on this computer." => {
+            "Запитуйте про книгу, шукайте помилки, просіть пояснити формули чи внести зміни — з власним ключем ШІ або моделлю на цьому комп’ютері."
+        }
+        "Use a model on this computer" => "Використати модель на цьому комп’ютері",
+        "Preferences" => "Параметри",
+        "Preferences…" => "Параметри…",
+        "Added {name} to your templates." => "{name} додано до ваших шаблонів.",
+        "Sheet options" => "Параметри аркуша",
+        "Page" => "Сторінка",
+        "Working…" => "Виконується…",
+        "Paste your API key" => "Вставте ключ API",
+        "Rows, columns and sheets" => "Рядки, стовпці й аркуші",
+        "Page setup" => "Параметри сторінки",
+        "No usage yet" => "Використання поки немає",
+        "Go to" => "Перейти",
+        "Sheet {name}" => "Аркуш {name}",
+        "Saved" => "Збережено",
+        "Protect" => "Захист",
+        "Export menu" => "Меню експорту",
+        "Try: \"Explain the formula in B4\", \"Find cells with errors\", \"Total each column and bold the totals\" or \"Make a chart of sales by region\"." => {
+            "Наприклад: «Поясни формулу в B4», «Знайди клітинки з помилками», «Підсумуй кожен стовпець і виділи підсумки жирним» або «Побудуй діаграму продажів за регіонами»."
+        }
+        "Except tables" => "Крім таблиць",
+        "These formulas refer back to themselves, directly or through other cells." => {
+            "Ці формули посилаються на себе безпосередньо або через інші клітинки."
+        }
+        "Save As…" => "Зберегти як…",
+        "Stopped." => "Зупинено.",
+        "Menu: new, open, save, print, export and preferences" => "Меню: створити, відкрити, зберегти, друк, експорт і параметри",
+        "Your key is saved." => "Ваш ключ збережено.",
+        "Split tabs" => "Розділені вкладки",
+        "Close panel" => "Закрити панель",
+        "Personal templates are available in the desktop app." => "Особисті шаблони доступні в настільному застосунку.",
+        "Spreadsheets, charts and tables." => "Електронні таблиці, діаграми й таблиці.",
+        "Table name" => "Ім’я таблиці",
+        "Result" => "Результат",
+        "Elements" => "Елементи",
+        "AI service" => "Сервіс ШІ",
+        "Save key" => "Зберегти ключ",
+        "Forecast and analysis" => "Прогноз і аналіз",
+        "Select a cell with a formula, then open Evaluate Formula again." => "Виберіть клітинку з формулою й знову відкрийте «Обчислити формулу».",
+        "Match the desktop" => "Як у системі",
+        "API key" => "Ключ API",
+        "Right-click a cell and choose New Comment, or use Review › New comment." => {
+            "Клацніть клітинку правою кнопкою й виберіть «Створити коментар» або скористайтеся Рецензування › Створити коментар."
+        }
+        "Your questions and the cells the Assistant reads go to the service you set up here." => {
+            "Ваші запитання й клітинки, які читає Помічник, надсилаються до сервісу, налаштованого тут."
+        }
+        "Pick how Plot looks and how new workbooks start. You can change all of this later with Change defaults…" => {
+            "Виберіть вигляд Plot і параметри нових книг. Усе це можна змінити пізніше: «Змінити типові параметри…»"
+        }
+        "Your questions and the cells the Assistant reads go to Anthropic under your API account. Claude is a trademark of Anthropic, PBC. Plot is an independent app, not made or endorsed by Anthropic." => {
+            "Ваші запитання й клітинки, які читає Помічник, надсилаються до Anthropic через ваш обліковий запис API. Claude — торговельна марка Anthropic, PBC. Plot — незалежний застосунок, не створений і не схвалений Anthropic."
+        }
+        "Appearance" => "Вигляд",
+        "Changes apply as you pick them." => "Зміни застосовуються одразу під час вибору.",
+        "Works with {name}" => "Працює з {name}",
+        "Page layout" => "Розмітка сторінки",
+        "Rejected." => "Відхилено.",
+        "Style" => "Стиль",
+        "Model name" => "Назва моделі",
+        "No accessibility issues found." => "Проблем доступності не знайдено.",
+        "Search help" => "Пошук у довідці",
+        "{count} things to check, so the workbook reads well with a screen reader." => {
+            "Пунктів для перевірки: {count}, щоб книга добре читалася програмою зчитування з екрана."
+        }
+        "Change defaults…" => "Змінити типові параметри…",
+        "Your questions and the cells the Assistant reads go to the service at {address} under your account there." => {
+            "Ваші запитання й клітинки, які читає Помічник, надсилаються до сервісу за адресою {address} через ваш обліковий запис."
+        }
+        "Tools" => "Інструменти",
+        "Circular references" => "Циклічні посилання",
+        "Shown on your comments and notes, and saved as the author of new workbooks." => {
+            "Показується у ваших коментарях і примітках та зберігається як автор нових книг."
+        }
+        "Light or dark" => "Світла чи темна",
+        "Theme" => "Тема",
         _ => return None,
     })
 }

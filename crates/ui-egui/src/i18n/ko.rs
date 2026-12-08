@@ -616,6 +616,165 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "\\@char has non-numeric argument {argument}" => "\\@char 의 인수 {argument} 이(가) 숫자가 아닙니다",
         "\\@char with invalid code point {code}" => "\\@char 의 코드 포인트 {code} 이(가) 잘못되었습니다",
         "Invalid environment name character: {character}" => "환경 이름에 잘못된 문자가 있습니다: {character}",
+        // Sedge shell, header, Setup, Assistant, templates and report dialogs.
+        "Font size" => "글꼴 크기",
+        "Address" => "주소",
+        "Model" => "모델",
+        "Names" => "이름",
+        "Undo {step}" => "실행 취소: {step}",
+        "Asking the service for its models…" => "서비스의 모델을 가져오는 중…",
+        "Automation" => "자동화",
+        "Using {model}" => "{model} 사용 중",
+        "Choose from the service's models" => "서비스 모델에서 선택",
+        "New workbook" => "새 통합 문서",
+        "New Workbook" => "새 통합 문서",
+        "Charts" => "차트",
+        "Merged cells confuse reading order; Center Across Selection keeps the look without merging." => {
+            "병합된 셀은 읽기 순서를 혼란스럽게 합니다. ‘선택 영역의 가운데로’를 쓰면 병합 없이 같은 모양을 유지합니다."
+        }
+        "Proposed changes" => "제안된 변경 사항",
+        "Apply" => "적용",
+        "Reject" => "거부",
+        "Nothing matches. Try other words, or the command search at the top right." => {
+            "일치하는 항목이 없습니다. 다른 단어나 오른쪽 위의 명령 검색을 사용해 보세요."
+        }
+        "Remove my API key" => "내 API 키 제거",
+        "Applied. Undo takes them back in one step." => "적용했습니다. 실행 취소하면 한 번에 되돌립니다.",
+        "Send" => "보내기",
+        "Export as PDF…" => "PDF로 내보내기…",
+        "Search commands…" => "명령 검색…",
+        "Workbook view" => "통합 문서 보기",
+        "on this computer" => "이 컴퓨터에서",
+        "Controls on the sheet" => "시트의 컨트롤",
+        "Nothing to undo" => "실행 취소할 항목 없음",
+        "Help" => "도움말",
+        "This sheet has no comments or notes." => "이 시트에는 메모나 노트가 없습니다.",
+        "Other" => "기타",
+        "Give the sheet a name that says what's on it: double-click its tab." => {
+            "내용을 알 수 있는 시트 이름을 지정하세요. 시트 탭을 두 번 클릭합니다."
+        }
+        "Page breaks" => "페이지 나누기",
+        "Another AI service" => "다른 AI 서비스",
+        "New workbooks" => "새 통합 문서",
+        "Styles" => "스타일",
+        "panel" => "패널",
+        "Workbooks you add here open as new copies, ready to fill in." => "여기에 추가한 통합 문서는 채워 넣을 새 사본으로 열립니다.",
+        "Window" => "창",
+        "Your questions and the cells the Assistant reads go to the model on this computer; nothing leaves it." => {
+            "질문과 도우미가 읽는 셀은 이 컴퓨터의 모델로만 전달되며 외부로 나가지 않습니다."
+        }
+        "Done" => "완료",
+        "Another model…" => "다른 모델…",
+        "Tables" => "표",
+        "Edited" => "편집됨",
+        "Functions" => "함수",
+        "Not saved" => "저장되지 않음",
+        "Proofing" => "언어 교정",
+        "API key (if the service asks for one)" => "API 키(서비스에서 요구하는 경우)",
+        "The service didn't list any models." => "서비스에서 모델 목록을 제공하지 않았습니다.",
+        "Ask the Assistant" => "도우미에게 묻기",
+        "Ask the Assistant…" => "도우미에게 묻기…",
+        "Welcome to Plot" => "Plot에 오신 것을 환영합니다",
+        "Document theme" => "문서 테마",
+        "Print…" => "인쇄…",
+        "Data tools" => "데이터 도구",
+        "Add a template…" => "서식 파일 추가…",
+        "Pictures and shapes" => "그림 및 도형",
+        "Right-click the picture and add a short description of what it shows." => "그림을 마우스 오른쪽 단추로 클릭하고 내용을 짧게 설명하세요.",
+        "Your name" => "이름",
+        "New conversation" => "새 대화",
+        "Any service or local server (such as Ollama) with a chat-completions API." => {
+            "chat-completions API가 있는 모든 서비스 또는 로컬 서버(예: Ollama)."
+        }
+        "File details" => "파일 세부 정보",
+        "File details…" => "파일 세부 정보…",
+        "Pens" => "펜",
+        "{count} merged ranges" => "병합된 범위 {count}개",
+        "Couldn't add the template: {error}" => "서식 파일을 추가할 수 없습니다: {error}",
+        "Click to copy" => "클릭하여 복사",
+        "Part" => "부분",
+        "Sort and filter" => "정렬 및 필터",
+        "Language" => "언어",
+        "Editing" => "편집",
+        "No formula errors found." => "수식 오류가 없습니다.",
+        "Estimated spend" => "예상 비용",
+        "Calculation" => "계산",
+        "Checking formulas" => "수식 검사",
+        "Export as PDF, CSV or a web page, save a copy, or print" => "PDF, CSV 또는 웹 페이지로 내보내기, 사본 저장 또는 인쇄",
+        "Ask about your workbook, find mistakes, explain formulas or have changes made, with your own AI key or a model on this computer." => {
+            "내 AI 키나 이 컴퓨터의 모델로 통합 문서에 대해 묻고, 실수를 찾고, 수식을 설명받거나 변경을 요청하세요."
+        }
+        "Use a model on this computer" => "이 컴퓨터의 모델 사용",
+        "Preferences" => "기본 설정",
+        "Preferences…" => "기본 설정…",
+        "Added {name} to your templates." => "{name}을(를) 서식 파일에 추가했습니다.",
+        "Sheet options" => "시트 옵션",
+        "Page" => "페이지",
+        "Working…" => "작업 중…",
+        "Paste your API key" => "API 키 붙여넣기",
+        "Rows, columns and sheets" => "행, 열 및 시트",
+        "Page setup" => "페이지 설정",
+        "No usage yet" => "아직 사용량 없음",
+        "Go to" => "이동",
+        "Sheet {name}" => "시트 {name}",
+        "Saved" => "저장됨",
+        "Protect" => "보호",
+        "Export menu" => "내보내기 메뉴",
+        "Try: \"Explain the formula in B4\", \"Find cells with errors\", \"Total each column and bold the totals\" or \"Make a chart of sales by region\"." => {
+            "예: \"B4의 수식을 설명해 줘\", \"오류가 있는 셀을 찾아 줘\", \"각 열의 합계를 구하고 굵게 표시해 줘\", \"지역별 매출 차트를 만들어 줘\""
+        }
+        "Except tables" => "표 제외",
+        "These formulas refer back to themselves, directly or through other cells." => "이 수식은 직접 또는 다른 셀을 통해 자기 자신을 참조합니다.",
+        "Save As…" => "다른 이름으로 저장…",
+        "Stopped." => "중지했습니다.",
+        "Menu: new, open, save, print, export and preferences" => "메뉴: 새로 만들기, 열기, 저장, 인쇄, 내보내기 및 기본 설정",
+        "Your key is saved." => "키가 저장되었습니다.",
+        "Split tabs" => "분할 탭",
+        "Close panel" => "패널 닫기",
+        "Personal templates are available in the desktop app." => "개인 서식 파일은 데스크톱 앱에서 사용할 수 있습니다.",
+        "Spreadsheets, charts and tables." => "스프레드시트, 차트 및 표.",
+        "Table name" => "표 이름",
+        "Result" => "결과",
+        "Elements" => "요소",
+        "AI service" => "AI 서비스",
+        "Save key" => "키 저장",
+        "Forecast and analysis" => "예측 및 분석",
+        "Select a cell with a formula, then open Evaluate Formula again." => "수식이 있는 셀을 선택한 다음 수식 계산을 다시 여세요.",
+        "Match the desktop" => "데스크톱과 같게",
+        "API key" => "API 키",
+        "Right-click a cell and choose New Comment, or use Review › New comment." => {
+            "셀을 마우스 오른쪽 단추로 클릭하고 새 메모를 선택하거나 검토 › 새 메모를 사용하세요."
+        }
+        "Your questions and the cells the Assistant reads go to the service you set up here." => {
+            "질문과 도우미가 읽는 셀은 여기에서 설정한 서비스로 전송됩니다."
+        }
+        "Pick how Plot looks and how new workbooks start. You can change all of this later with Change defaults…" => {
+            "Plot의 모양과 새 통합 문서의 시작 방식을 고르세요. 나중에 기본값 변경…에서 모두 바꿀 수 있습니다."
+        }
+        "Your questions and the cells the Assistant reads go to Anthropic under your API account. Claude is a trademark of Anthropic, PBC. Plot is an independent app, not made or endorsed by Anthropic." => {
+            "질문과 도우미가 읽는 셀은 사용자의 API 계정으로 Anthropic에 전송됩니다. Claude는 Anthropic, PBC의 상표입니다. Plot은 독립 앱이며 Anthropic이 만들거나 보증하지 않았습니다."
+        }
+        "Appearance" => "모양",
+        "Changes apply as you pick them." => "선택하는 즉시 적용됩니다.",
+        "Works with {name}" => "{name}와(과) 호환",
+        "Page layout" => "페이지 레이아웃",
+        "Rejected." => "거부했습니다.",
+        "Style" => "스타일",
+        "Model name" => "모델 이름",
+        "No accessibility issues found." => "접근성 문제가 없습니다.",
+        "Search help" => "도움말 검색",
+        "{count} things to check, so the workbook reads well with a screen reader." => {
+            "화면 읽기 프로그램이 통합 문서를 잘 읽을 수 있도록 확인할 항목 {count}개."
+        }
+        "Change defaults…" => "기본값 변경…",
+        "Your questions and the cells the Assistant reads go to the service at {address} under your account there." => {
+            "질문과 도우미가 읽는 셀은 해당 계정으로 {address}의 서비스에 전송됩니다."
+        }
+        "Tools" => "도구",
+        "Circular references" => "순환 참조",
+        "Shown on your comments and notes, and saved as the author of new workbooks." => "메모와 노트에 표시되며 새 통합 문서의 작성자로 저장됩니다.",
+        "Light or dark" => "밝게 또는 어둡게",
+        "Theme" => "테마",
         _ => return None,
     })
 }

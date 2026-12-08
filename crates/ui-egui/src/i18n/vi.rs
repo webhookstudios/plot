@@ -577,6 +577,167 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "\\@char has non-numeric argument {argument}" => "\\@char có đối số không phải số {argument}",
         "\\@char with invalid code point {code}" => "\\@char có điểm mã không hợp lệ {code}",
         "Invalid environment name character: {character}" => "Ký tự không hợp lệ trong tên môi trường: {character}",
+        // Sedge shell, header, Setup, Assistant, templates and report dialogs.
+        "Font size" => "Cỡ chữ",
+        "Address" => "Địa chỉ",
+        "Model" => "Mô hình",
+        "Names" => "Tên",
+        "Undo {step}" => "Hoàn tác {step}",
+        "Asking the service for its models…" => "Đang lấy danh sách mô hình…",
+        "Automation" => "Tự động hóa",
+        "Using {model}" => "Đang dùng {model}",
+        "Choose from the service's models" => "Chọn trong các mô hình của dịch vụ",
+        "New workbook" => "Sổ làm việc mới",
+        "New Workbook" => "Sổ làm việc mới",
+        "Charts" => "Biểu đồ",
+        "Merged cells confuse reading order; Center Across Selection keeps the look without merging." => {
+            "Ô đã gộp làm rối thứ tự đọc; “Căn giữa vùng chọn” giữ nguyên giao diện mà không cần gộp."
+        }
+        "Proposed changes" => "Thay đổi đề xuất",
+        "Apply" => "Áp dụng",
+        "Reject" => "Từ chối",
+        "Nothing matches. Try other words, or the command search at the top right." => {
+            "Không có kết quả. Hãy thử từ khác hoặc tìm lệnh ở góc trên bên phải."
+        }
+        "Remove my API key" => "Xóa khóa API của tôi",
+        "Applied. Undo takes them back in one step." => "Đã áp dụng. Hoàn tác sẽ gỡ tất cả trong một bước.",
+        "Send" => "Gửi",
+        "Export as PDF…" => "Xuất thành PDF…",
+        "Search commands…" => "Tìm lệnh…",
+        "Workbook view" => "Dạng xem sổ làm việc",
+        "on this computer" => "trên máy tính này",
+        "Controls on the sheet" => "Điều khiển trên trang tính",
+        "Nothing to undo" => "Không có gì để hoàn tác",
+        "Help" => "Trợ giúp",
+        "This sheet has no comments or notes." => "Trang tính này không có chú thích hay ghi chú.",
+        "Other" => "Khác",
+        "Give the sheet a name that says what's on it: double-click its tab." => "Đặt cho trang tính một tên mô tả nội dung: bấm đúp vào thẻ của nó.",
+        "Page breaks" => "Ngắt trang",
+        "Another AI service" => "Dịch vụ AI khác",
+        "New workbooks" => "Sổ làm việc mới",
+        "Styles" => "Kiểu",
+        "panel" => "bảng",
+        "Workbooks you add here open as new copies, ready to fill in." => "Sổ làm việc bạn thêm ở đây sẽ mở thành bản sao mới, sẵn sàng để điền.",
+        "Window" => "Cửa sổ",
+        "Your questions and the cells the Assistant reads go to the model on this computer; nothing leaves it." => {
+            "Câu hỏi của bạn và các ô Trợ lý đọc được gửi đến mô hình trên máy này; không gì rời khỏi máy."
+        }
+        "Done" => "Xong",
+        "Another model…" => "Mô hình khác…",
+        "Tables" => "Bảng",
+        "Edited" => "Đã sửa",
+        "Functions" => "Hàm",
+        "Not saved" => "Chưa lưu",
+        "Proofing" => "Soát lỗi",
+        "API key (if the service asks for one)" => "Khóa API (nếu dịch vụ yêu cầu)",
+        "The service didn't list any models." => "Dịch vụ không liệt kê mô hình nào.",
+        "Ask the Assistant" => "Hỏi Trợ lý",
+        "Ask the Assistant…" => "Hỏi Trợ lý…",
+        "Welcome to Plot" => "Chào mừng đến với Plot",
+        "Document theme" => "Chủ đề tài liệu",
+        "Print…" => "In…",
+        "Data tools" => "Công cụ dữ liệu",
+        "Add a template…" => "Thêm mẫu…",
+        "Pictures and shapes" => "Hình ảnh và hình dạng",
+        "Right-click the picture and add a short description of what it shows." => "Bấm chuột phải vào ảnh và thêm mô tả ngắn về nội dung của nó.",
+        "Your name" => "Tên của bạn",
+        "New conversation" => "Cuộc trò chuyện mới",
+        "Any service or local server (such as Ollama) with a chat-completions API." => {
+            "Bất kỳ dịch vụ hay máy chủ cục bộ nào (như Ollama) có API chat-completions."
+        }
+        "File details" => "Chi tiết tệp",
+        "File details…" => "Chi tiết tệp…",
+        "Pens" => "Bút",
+        "{count} merged ranges" => "{count} vùng đã gộp",
+        "Couldn't add the template: {error}" => "Không thể thêm mẫu: {error}",
+        "Click to copy" => "Bấm để sao chép",
+        "Part" => "Phần",
+        "Sort and filter" => "Sắp xếp và lọc",
+        "Language" => "Ngôn ngữ",
+        "Editing" => "Chỉnh sửa",
+        "No formula errors found." => "Không tìm thấy lỗi công thức.",
+        "Estimated spend" => "Chi phí ước tính",
+        "Calculation" => "Tính toán",
+        "Checking formulas" => "Kiểm tra công thức",
+        "Export as PDF, CSV or a web page, save a copy, or print" => "Xuất thành PDF, CSV hoặc trang web, lưu bản sao hoặc in",
+        "Ask about your workbook, find mistakes, explain formulas or have changes made, with your own AI key or a model on this computer." => {
+            "Hỏi về sổ làm việc, tìm lỗi, giải thích công thức hoặc nhờ chỉnh sửa, bằng khóa AI của riêng bạn hoặc mô hình trên máy này."
+        }
+        "Use a model on this computer" => "Dùng mô hình trên máy này",
+        "Preferences" => "Tùy chọn",
+        "Preferences…" => "Tùy chọn…",
+        "Added {name} to your templates." => "Đã thêm {name} vào mẫu của bạn.",
+        "Sheet options" => "Tùy chọn trang tính",
+        "Page" => "Trang",
+        "Working…" => "Đang xử lý…",
+        "Paste your API key" => "Dán khóa API của bạn",
+        "Rows, columns and sheets" => "Hàng, cột và trang tính",
+        "Page setup" => "Thiết lập trang",
+        "No usage yet" => "Chưa sử dụng",
+        "Go to" => "Đi tới",
+        "Sheet {name}" => "Trang tính {name}",
+        "Saved" => "Đã lưu",
+        "Protect" => "Bảo vệ",
+        "Export menu" => "Menu xuất",
+        "Try: \"Explain the formula in B4\", \"Find cells with errors\", \"Total each column and bold the totals\" or \"Make a chart of sales by region\"." => {
+            "Thử: “Giải thích công thức ở B4”, “Tìm ô bị lỗi”, “Tính tổng từng cột và in đậm tổng” hoặc “Tạo biểu đồ doanh số theo khu vực”."
+        }
+        "Except tables" => "Trừ bảng",
+        "These formulas refer back to themselves, directly or through other cells." => {
+            "Các công thức này tham chiếu lại chính nó, trực tiếp hoặc qua ô khác."
+        }
+        "Save As…" => "Lưu thành…",
+        "Stopped." => "Đã dừng.",
+        "Menu: new, open, save, print, export and preferences" => "Menu: mới, mở, lưu, in, xuất và tùy chọn",
+        "Your key is saved." => "Đã lưu khóa của bạn.",
+        "Split tabs" => "Tách thẻ",
+        "Close panel" => "Đóng bảng",
+        "Personal templates are available in the desktop app." => "Mẫu cá nhân có trong ứng dụng máy tính.",
+        "Spreadsheets, charts and tables." => "Bảng tính, biểu đồ và bảng.",
+        "Table name" => "Tên bảng",
+        "Result" => "Kết quả",
+        "Elements" => "Thành phần",
+        "AI service" => "Dịch vụ AI",
+        "Save key" => "Lưu khóa",
+        "Forecast and analysis" => "Dự báo và phân tích",
+        "Select a cell with a formula, then open Evaluate Formula again." => "Chọn một ô có công thức rồi mở lại Đánh giá công thức.",
+        "Match the desktop" => "Theo màn hình nền",
+        "API key" => "Khóa API",
+        "Right-click a cell and choose New Comment, or use Review › New comment." => {
+            "Bấm chuột phải vào một ô và chọn Chú thích mới, hoặc dùng Xem lại › Chú thích mới."
+        }
+        "Your questions and the cells the Assistant reads go to the service you set up here." => {
+            "Câu hỏi của bạn và các ô Trợ lý đọc được gửi đến dịch vụ bạn thiết lập ở đây."
+        }
+        "Pick how Plot looks and how new workbooks start. You can change all of this later with Change defaults…" => {
+            "Chọn giao diện của Plot và cách sổ làm việc mới bắt đầu. Bạn có thể đổi lại sau bằng Đổi mặc định…"
+        }
+        "Your questions and the cells the Assistant reads go to Anthropic under your API account. Claude is a trademark of Anthropic, PBC. Plot is an independent app, not made or endorsed by Anthropic." => {
+            "Câu hỏi của bạn và các ô Trợ lý đọc được gửi đến Anthropic qua tài khoản API của bạn. Claude là nhãn hiệu của Anthropic, PBC. Plot là ứng dụng độc lập, không do Anthropic tạo ra hay bảo trợ."
+        }
+        "Appearance" => "Giao diện",
+        "Changes apply as you pick them." => "Thay đổi được áp dụng ngay khi bạn chọn.",
+        "Works with {name}" => "Hoạt động với {name}",
+        "Page layout" => "Bố cục trang",
+        "Rejected." => "Đã từ chối.",
+        "Style" => "Kiểu",
+        "Model name" => "Tên mô hình",
+        "No accessibility issues found." => "Không tìm thấy vấn đề trợ năng.",
+        "Search help" => "Tìm trợ giúp",
+        "{count} things to check, so the workbook reads well with a screen reader." => {
+            "{count} điều cần kiểm tra để trình đọc màn hình đọc tốt sổ làm việc."
+        }
+        "Change defaults…" => "Đổi mặc định…",
+        "Your questions and the cells the Assistant reads go to the service at {address} under your account there." => {
+            "Câu hỏi của bạn và các ô Trợ lý đọc được gửi đến dịch vụ tại {address} bằng tài khoản của bạn ở đó."
+        }
+        "Tools" => "Công cụ",
+        "Circular references" => "Tham chiếu vòng",
+        "Shown on your comments and notes, and saved as the author of new workbooks." => {
+            "Hiển thị trên chú thích và ghi chú của bạn, và được lưu làm tác giả của sổ làm việc mới."
+        }
+        "Light or dark" => "Sáng hoặc tối",
+        "Theme" => "Chủ đề",
         _ => return None,
     })
 }

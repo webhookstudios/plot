@@ -1188,6 +1188,171 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "\\@char has non-numeric argument {argument}" => "\\@char are un argument nenumeric {argument}",
         "\\@char with invalid code point {code}" => "\\@char cu punct de cod nevalid {code}",
         "Invalid environment name character: {character}" => "Caracter nevalid în numele mediului: {character}",
+        // Sedge shell, header, Setup, Assistant, templates and report dialogs.
+        "Font size" => "Dimensiune font",
+        "Address" => "Adresă",
+        "Model" => "Model",
+        "Names" => "Nume",
+        "Undo {step}" => "Anulează {step}",
+        "Asking the service for its models…" => "Se cer modelele serviciului…",
+        "Automation" => "Automatizare",
+        "Using {model}" => "Folosește {model}",
+        "Choose from the service's models" => "Alege dintre modelele serviciului",
+        "New workbook" => "Registru nou",
+        "New Workbook" => "Registru nou",
+        "Charts" => "Diagrame",
+        "Merged cells confuse reading order; Center Across Selection keeps the look without merging." => {
+            "Celulele îmbinate încurcă ordinea de citire; „Centrare în selecție” păstrează aspectul fără îmbinare."
+        }
+        "Proposed changes" => "Modificări propuse",
+        "Apply" => "Aplică",
+        "Reject" => "Respinge",
+        "Nothing matches. Try other words, or the command search at the top right." => {
+            "Niciun rezultat. Încercați alte cuvinte sau căutarea de comenzi din dreapta sus."
+        }
+        "Remove my API key" => "Elimină cheia mea API",
+        "Applied. Undo takes them back in one step." => "Aplicat. Anulare le revocă într-un singur pas.",
+        "Send" => "Trimite",
+        "Export as PDF…" => "Exportă ca PDF…",
+        "Search commands…" => "Caută comenzi…",
+        "Workbook view" => "Vizualizare registru",
+        "on this computer" => "pe acest computer",
+        "Controls on the sheet" => "Controale pe foaie",
+        "Nothing to undo" => "Nimic de anulat",
+        "Help" => "Ajutor",
+        "This sheet has no comments or notes." => "Această foaie nu are comentarii sau note.",
+        "Other" => "Altele",
+        "Give the sheet a name that says what's on it: double-click its tab." => {
+            "Dați foii un nume care spune ce conține: faceți dublu clic pe fila ei."
+        }
+        "Page breaks" => "Întreruperi de pagină",
+        "Another AI service" => "Alt serviciu AI",
+        "New workbooks" => "Registre noi",
+        "Styles" => "Stiluri",
+        "panel" => "panou",
+        "Workbooks you add here open as new copies, ready to fill in." => "Registrele adăugate aici se deschid ca noi copii, gata de completat.",
+        "Window" => "Fereastră",
+        "Your questions and the cells the Assistant reads go to the model on this computer; nothing leaves it." => {
+            "Întrebările și celulele citite de Asistent merg la modelul de pe acest computer; nimic nu iese de aici."
+        }
+        "Done" => "Gata",
+        "Another model…" => "Alt model…",
+        "Tables" => "Tabele",
+        "Edited" => "Editat",
+        "Functions" => "Funcții",
+        "Not saved" => "Nesalvat",
+        "Proofing" => "Verificare",
+        "API key (if the service asks for one)" => "Cheie API (dacă serviciul o cere)",
+        "The service didn't list any models." => "Serviciul nu a listat niciun model.",
+        "Ask the Assistant" => "Întreabă Asistentul",
+        "Ask the Assistant…" => "Întreabă Asistentul…",
+        "Welcome to Plot" => "Bun venit în Plot",
+        "Document theme" => "Temă document",
+        "Print…" => "Imprimare…",
+        "Data tools" => "Instrumente de date",
+        "Add a template…" => "Adaugă un șablon…",
+        "Pictures and shapes" => "Imagini și forme",
+        "Right-click the picture and add a short description of what it shows." => {
+            "Faceți clic dreapta pe imagine și adăugați o scurtă descriere a ce arată."
+        }
+        "Your name" => "Numele dvs.",
+        "New conversation" => "Conversație nouă",
+        "Any service or local server (such as Ollama) with a chat-completions API." => {
+            "Orice serviciu sau server local (cum ar fi Ollama) cu un API chat-completions."
+        }
+        "File details" => "Detalii fișier",
+        "File details…" => "Detalii fișier…",
+        "Pens" => "Stilouri",
+        "{count} merged ranges" => "{count} zone îmbinate",
+        "Couldn't add the template: {error}" => "Șablonul nu a putut fi adăugat: {error}",
+        "Click to copy" => "Clic pentru a copia",
+        "Part" => "Parte",
+        "Sort and filter" => "Sortare și filtrare",
+        "Language" => "Limbă",
+        "Editing" => "Editare",
+        "No formula errors found." => "Nu s-au găsit erori de formulă.",
+        "Estimated spend" => "Cost estimat",
+        "Calculation" => "Calcul",
+        "Checking formulas" => "Verificare formule",
+        "Export as PDF, CSV or a web page, save a copy, or print" => "Exportă ca PDF, CSV sau pagină web, salvează o copie sau imprimă",
+        "Ask about your workbook, find mistakes, explain formulas or have changes made, with your own AI key or a model on this computer." => {
+            "Întrebați despre registru, găsiți greșeli, cereți explicarea formulelor sau modificări, cu propria cheie AI sau un model de pe acest computer."
+        }
+        "Use a model on this computer" => "Folosește un model de pe acest computer",
+        "Preferences" => "Preferințe",
+        "Preferences…" => "Preferințe…",
+        "Added {name} to your templates." => "{name} a fost adăugat la șabloanele dvs.",
+        "Sheet options" => "Opțiuni foaie",
+        "Page" => "Pagină",
+        "Working…" => "Se lucrează…",
+        "Paste your API key" => "Lipiți cheia API",
+        "Rows, columns and sheets" => "Rânduri, coloane și foi",
+        "Page setup" => "Inițializare pagină",
+        "No usage yet" => "Nicio utilizare încă",
+        "Go to" => "Salt la",
+        "Sheet {name}" => "Foaia {name}",
+        "Saved" => "Salvat",
+        "Protect" => "Protejare",
+        "Export menu" => "Meniu Export",
+        "Try: \"Explain the formula in B4\", \"Find cells with errors\", \"Total each column and bold the totals\" or \"Make a chart of sales by region\"." => {
+            "Încercați: „Explică formula din B4”, „Găsește celulele cu erori”, „Totalizează fiecare coloană și îngroașă totalurile” sau „Fă o diagramă a vânzărilor pe regiuni”."
+        }
+        "Except tables" => "Cu excepția tabelelor",
+        "These formulas refer back to themselves, directly or through other cells." => {
+            "Aceste formule se referă la ele însele, direct sau prin alte celule."
+        }
+        "Save As…" => "Salvare ca…",
+        "Stopped." => "Oprit.",
+        "Menu: new, open, save, print, export and preferences" => "Meniu: nou, deschidere, salvare, imprimare, export și preferințe",
+        "Your key is saved." => "Cheia dvs. este salvată.",
+        "Split tabs" => "File împărțite",
+        "Close panel" => "Închide panoul",
+        "Personal templates are available in the desktop app." => "Șabloanele personale sunt disponibile în aplicația desktop.",
+        "Spreadsheets, charts and tables." => "Foi de calcul, diagrame și tabele.",
+        "Table name" => "Nume tabel",
+        "Result" => "Rezultat",
+        "Elements" => "Elemente",
+        "AI service" => "Serviciu AI",
+        "Save key" => "Salvează cheia",
+        "Forecast and analysis" => "Prognoză și analiză",
+        "Select a cell with a formula, then open Evaluate Formula again." => "Selectați o celulă cu formulă, apoi redeschideți Evaluare formulă.",
+        "Match the desktop" => "Ca desktopul",
+        "API key" => "Cheie API",
+        "Right-click a cell and choose New Comment, or use Review › New comment." => {
+            "Faceți clic dreapta pe o celulă și alegeți Comentariu nou sau folosiți Revizuire › Comentariu nou."
+        }
+        "Your questions and the cells the Assistant reads go to the service you set up here." => {
+            "Întrebările și celulele citite de Asistent merg la serviciul configurat aici."
+        }
+        "Pick how Plot looks and how new workbooks start. You can change all of this later with Change defaults…" => {
+            "Alegeți aspectul Plot și cum încep registrele noi. Puteți schimba totul ulterior cu Modificare implicite…"
+        }
+        "Your questions and the cells the Assistant reads go to Anthropic under your API account. Claude is a trademark of Anthropic, PBC. Plot is an independent app, not made or endorsed by Anthropic." => {
+            "Întrebările și celulele citite de Asistent merg la Anthropic prin contul dvs. API. Claude este o marcă comercială a Anthropic, PBC. Plot este o aplicație independentă, nerealizată și neaprobată de Anthropic."
+        }
+        "Appearance" => "Aspect",
+        "Changes apply as you pick them." => "Modificările se aplică pe măsură ce le alegeți.",
+        "Works with {name}" => "Funcționează cu {name}",
+        "Page layout" => "Aspect pagină",
+        "Rejected." => "Respins.",
+        "Style" => "Stil",
+        "Model name" => "Nume model",
+        "No accessibility issues found." => "Nu s-au găsit probleme de accesibilitate.",
+        "Search help" => "Caută în ajutor",
+        "{count} things to check, so the workbook reads well with a screen reader." => {
+            "{count} lucruri de verificat, ca registrul să fie citit bine de un cititor de ecran."
+        }
+        "Change defaults…" => "Modificare implicite…",
+        "Your questions and the cells the Assistant reads go to the service at {address} under your account there." => {
+            "Întrebările și celulele citite de Asistent merg la serviciul de la {address}, prin contul dvs. de acolo."
+        }
+        "Tools" => "Instrumente",
+        "Circular references" => "Referințe circulare",
+        "Shown on your comments and notes, and saved as the author of new workbooks." => {
+            "Afișat pe comentariile și notele dvs. și salvat ca autor al registrelor noi."
+        }
+        "Light or dark" => "Luminos sau întunecat",
+        "Theme" => "Temă",
         _ => return None,
     })
 }

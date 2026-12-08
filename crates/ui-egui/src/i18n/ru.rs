@@ -1189,6 +1189,171 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "\\@char has non-numeric argument {argument}" => "У \\@char нечисловой аргумент {argument}",
         "\\@char with invalid code point {code}" => "\\@char с недопустимой кодовой точкой {code}",
         "Invalid environment name character: {character}" => "Недопустимый символ в имени окружения: {character}",
+        // Sedge shell, header, Setup, Assistant, templates and report dialogs.
+        "Font size" => "Размер шрифта",
+        "Address" => "Адрес",
+        "Model" => "Модель",
+        "Names" => "Имена",
+        "Undo {step}" => "Отменить: {step}",
+        "Asking the service for its models…" => "Запрос моделей у сервиса…",
+        "Automation" => "Автоматизация",
+        "Using {model}" => "Используется {model}",
+        "Choose from the service's models" => "Выбрать из моделей сервиса",
+        "New workbook" => "Новая книга",
+        "New Workbook" => "Новая книга",
+        "Charts" => "Диаграммы",
+        "Merged cells confuse reading order; Center Across Selection keeps the look without merging." => {
+            "Объединённые ячейки нарушают порядок чтения; «По центру выделения» сохраняет вид без объединения."
+        }
+        "Proposed changes" => "Предлагаемые изменения",
+        "Apply" => "Применить",
+        "Reject" => "Отклонить",
+        "Nothing matches. Try other words, or the command search at the top right." => {
+            "Ничего не найдено. Попробуйте другие слова или поиск команд справа вверху."
+        }
+        "Remove my API key" => "Удалить мой ключ API",
+        "Applied. Undo takes them back in one step." => "Применено. Отмена вернёт всё за один шаг.",
+        "Send" => "Отправить",
+        "Export as PDF…" => "Экспорт в PDF…",
+        "Search commands…" => "Поиск команд…",
+        "Workbook view" => "Режим книги",
+        "on this computer" => "на этом компьютере",
+        "Controls on the sheet" => "Элементы управления на листе",
+        "Nothing to undo" => "Нечего отменять",
+        "Help" => "Справка",
+        "This sheet has no comments or notes." => "На этом листе нет комментариев и примечаний.",
+        "Other" => "Другое",
+        "Give the sheet a name that says what's on it: double-click its tab." => {
+            "Дайте листу имя, описывающее его содержимое: дважды щёлкните его ярлычок."
+        }
+        "Page breaks" => "Разрывы страниц",
+        "Another AI service" => "Другой сервис ИИ",
+        "New workbooks" => "Новые книги",
+        "Styles" => "Стили",
+        "panel" => "панель",
+        "Workbooks you add here open as new copies, ready to fill in." => "Добавленные сюда книги открываются как новые копии, готовые к заполнению.",
+        "Window" => "Окно",
+        "Your questions and the cells the Assistant reads go to the model on this computer; nothing leaves it." => {
+            "Ваши вопросы и ячейки, которые читает Помощник, идут в модель на этом компьютере; ничего не покидает его."
+        }
+        "Done" => "Готово",
+        "Another model…" => "Другая модель…",
+        "Tables" => "Таблицы",
+        "Edited" => "Изменено",
+        "Functions" => "Функции",
+        "Not saved" => "Не сохранено",
+        "Proofing" => "Правописание",
+        "API key (if the service asks for one)" => "Ключ API (если сервис его требует)",
+        "The service didn't list any models." => "Сервис не вернул ни одной модели.",
+        "Ask the Assistant" => "Спросить Помощника",
+        "Ask the Assistant…" => "Спросить Помощника…",
+        "Welcome to Plot" => "Добро пожаловать в Plot",
+        "Document theme" => "Тема документа",
+        "Print…" => "Печать…",
+        "Data tools" => "Работа с данными",
+        "Add a template…" => "Добавить шаблон…",
+        "Pictures and shapes" => "Рисунки и фигуры",
+        "Right-click the picture and add a short description of what it shows." => {
+            "Щёлкните рисунок правой кнопкой и добавьте краткое описание того, что на нём."
+        }
+        "Your name" => "Ваше имя",
+        "New conversation" => "Новый разговор",
+        "Any service or local server (such as Ollama) with a chat-completions API." => {
+            "Любой сервис или локальный сервер (например, Ollama) с API chat-completions."
+        }
+        "File details" => "Сведения о файле",
+        "File details…" => "Сведения о файле…",
+        "Pens" => "Перья",
+        "{count} merged ranges" => "Объединённых диапазонов: {count}",
+        "Couldn't add the template: {error}" => "Не удалось добавить шаблон: {error}",
+        "Click to copy" => "Нажмите, чтобы скопировать",
+        "Part" => "Часть",
+        "Sort and filter" => "Сортировка и фильтр",
+        "Language" => "Язык",
+        "Editing" => "Редактирование",
+        "No formula errors found." => "Ошибок в формулах не найдено.",
+        "Estimated spend" => "Примерные расходы",
+        "Calculation" => "Вычисления",
+        "Checking formulas" => "Проверка формул",
+        "Export as PDF, CSV or a web page, save a copy, or print" => "Экспорт в PDF, CSV или веб-страницу, сохранение копии или печать",
+        "Ask about your workbook, find mistakes, explain formulas or have changes made, with your own AI key or a model on this computer." => {
+            "Задавайте вопросы о книге, ищите ошибки, просите объяснить формулы или внести изменения — со своим ключом ИИ или моделью на этом компьютере."
+        }
+        "Use a model on this computer" => "Использовать модель на этом компьютере",
+        "Preferences" => "Параметры",
+        "Preferences…" => "Параметры…",
+        "Added {name} to your templates." => "{name} добавлен в ваши шаблоны.",
+        "Sheet options" => "Параметры листа",
+        "Page" => "Страница",
+        "Working…" => "Выполняется…",
+        "Paste your API key" => "Вставьте ключ API",
+        "Rows, columns and sheets" => "Строки, столбцы и листы",
+        "Page setup" => "Параметры страницы",
+        "No usage yet" => "Использования пока нет",
+        "Go to" => "Перейти",
+        "Sheet {name}" => "Лист {name}",
+        "Saved" => "Сохранено",
+        "Protect" => "Защита",
+        "Export menu" => "Меню экспорта",
+        "Try: \"Explain the formula in B4\", \"Find cells with errors\", \"Total each column and bold the totals\" or \"Make a chart of sales by region\"." => {
+            "Например: «Объясни формулу в B4», «Найди ячейки с ошибками», «Подсчитай итоги по столбцам и выдели их жирным» или «Построй диаграмму продаж по регионам»."
+        }
+        "Except tables" => "Кроме таблиц",
+        "These formulas refer back to themselves, directly or through other cells." => {
+            "Эти формулы ссылаются на себя напрямую или через другие ячейки."
+        }
+        "Save As…" => "Сохранить как…",
+        "Stopped." => "Остановлено.",
+        "Menu: new, open, save, print, export and preferences" => "Меню: создать, открыть, сохранить, печать, экспорт и параметры",
+        "Your key is saved." => "Ваш ключ сохранён.",
+        "Split tabs" => "Разделённые вкладки",
+        "Close panel" => "Закрыть панель",
+        "Personal templates are available in the desktop app." => "Личные шаблоны доступны в настольном приложении.",
+        "Spreadsheets, charts and tables." => "Электронные таблицы, диаграммы и таблицы.",
+        "Table name" => "Имя таблицы",
+        "Result" => "Результат",
+        "Elements" => "Элементы",
+        "AI service" => "Сервис ИИ",
+        "Save key" => "Сохранить ключ",
+        "Forecast and analysis" => "Прогноз и анализ",
+        "Select a cell with a formula, then open Evaluate Formula again." => "Выберите ячейку с формулой и снова откройте «Вычислить формулу».",
+        "Match the desktop" => "Как в системе",
+        "API key" => "Ключ API",
+        "Right-click a cell and choose New Comment, or use Review › New comment." => {
+            "Щёлкните ячейку правой кнопкой и выберите «Создать комментарий» или используйте Рецензирование › Создать комментарий."
+        }
+        "Your questions and the cells the Assistant reads go to the service you set up here." => {
+            "Ваши вопросы и ячейки, которые читает Помощник, отправляются в сервис, настроенный здесь."
+        }
+        "Pick how Plot looks and how new workbooks start. You can change all of this later with Change defaults…" => {
+            "Выберите вид Plot и параметры новых книг. Всё это можно изменить позже: «Изменить параметры по умолчанию…»"
+        }
+        "Your questions and the cells the Assistant reads go to Anthropic under your API account. Claude is a trademark of Anthropic, PBC. Plot is an independent app, not made or endorsed by Anthropic." => {
+            "Ваши вопросы и ячейки, которые читает Помощник, отправляются в Anthropic через ваш аккаунт API. Claude — товарный знак Anthropic, PBC. Plot — независимое приложение, не созданное и не одобренное Anthropic."
+        }
+        "Appearance" => "Внешний вид",
+        "Changes apply as you pick them." => "Изменения применяются сразу при выборе.",
+        "Works with {name}" => "Работает с {name}",
+        "Page layout" => "Разметка страницы",
+        "Rejected." => "Отклонено.",
+        "Style" => "Стиль",
+        "Model name" => "Имя модели",
+        "No accessibility issues found." => "Проблем со специальными возможностями не найдено.",
+        "Search help" => "Поиск в справке",
+        "{count} things to check, so the workbook reads well with a screen reader." => {
+            "Пунктов для проверки: {count}, чтобы книга хорошо читалась программой чтения с экрана."
+        }
+        "Change defaults…" => "Изменить параметры по умолчанию…",
+        "Your questions and the cells the Assistant reads go to the service at {address} under your account there." => {
+            "Ваши вопросы и ячейки, которые читает Помощник, отправляются в сервис по адресу {address} через ваш аккаунт."
+        }
+        "Tools" => "Инструменты",
+        "Circular references" => "Циклические ссылки",
+        "Shown on your comments and notes, and saved as the author of new workbooks." => {
+            "Отображается в ваших комментариях и примечаниях и сохраняется как автор новых книг."
+        }
+        "Light or dark" => "Светлая или тёмная",
+        "Theme" => "Тема",
         _ => return None,
     })
 }

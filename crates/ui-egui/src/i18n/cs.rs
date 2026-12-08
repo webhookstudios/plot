@@ -728,6 +728,169 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "\\@char has non-numeric argument {argument}" => "\\@char má nečíselný argument {argument}",
         "\\@char with invalid code point {code}" => "\\@char s neplatným kódovým bodem {code}",
         "Invalid environment name character: {character}" => "Neplatný znak v názvu prostředí: {character}",
+        // Sedge shell, header, Setup, Assistant, templates and report dialogs.
+        "Font size" => "Velikost písma",
+        "Address" => "Adresa",
+        "Model" => "Model",
+        "Names" => "Názvy",
+        "Undo {step}" => "Zpět: {step}",
+        "Asking the service for its models…" => "Načítání modelů ze služby…",
+        "Automation" => "Automatizace",
+        "Using {model}" => "Používá {model}",
+        "Choose from the service's models" => "Vybrat z modelů služby",
+        "New workbook" => "Nový sešit",
+        "New Workbook" => "Nový sešit",
+        "Charts" => "Grafy",
+        "Merged cells confuse reading order; Center Across Selection keeps the look without merging." => {
+            "Sloučené buňky matou pořadí čtení; „Zarovnat na střed výběru“ zachová vzhled bez slučování."
+        }
+        "Proposed changes" => "Navrhované změny",
+        "Apply" => "Použít",
+        "Reject" => "Odmítnout",
+        "Nothing matches. Try other words, or the command search at the top right." => {
+            "Nic neodpovídá. Zkuste jiná slova nebo hledání příkazů vpravo nahoře."
+        }
+        "Remove my API key" => "Odebrat můj klíč API",
+        "Applied. Undo takes them back in one step." => "Použito. Zpět vše vrátí jedním krokem.",
+        "Send" => "Odeslat",
+        "Export as PDF…" => "Exportovat jako PDF…",
+        "Search commands…" => "Hledat příkazy…",
+        "Workbook view" => "Zobrazení sešitu",
+        "on this computer" => "na tomto počítači",
+        "Controls on the sheet" => "Ovládací prvky na listu",
+        "Nothing to undo" => "Není co vrátit",
+        "Help" => "Nápověda",
+        "This sheet has no comments or notes." => "Tento list nemá žádné komentáře ani poznámky.",
+        "Other" => "Jiné",
+        "Give the sheet a name that says what's on it: double-click its tab." => {
+            "Dejte listu název, který říká, co obsahuje: poklepejte na jeho kartu."
+        }
+        "Page breaks" => "Konce stránek",
+        "Another AI service" => "Jiná služba AI",
+        "New workbooks" => "Nové sešity",
+        "Styles" => "Styly",
+        "panel" => "panel",
+        "Workbooks you add here open as new copies, ready to fill in." => "Sešity přidané sem se otevřou jako nové kopie připravené k vyplnění.",
+        "Window" => "Okno",
+        "Your questions and the cells the Assistant reads go to the model on this computer; nothing leaves it." => {
+            "Vaše dotazy a buňky, které Asistent čte, jdou do modelu na tomto počítači; nic jej neopouští."
+        }
+        "Done" => "Hotovo",
+        "Another model…" => "Jiný model…",
+        "Tables" => "Tabulky",
+        "Edited" => "Upraveno",
+        "Functions" => "Funkce",
+        "Not saved" => "Neuloženo",
+        "Proofing" => "Kontrola pravopisu",
+        "API key (if the service asks for one)" => "Klíč API (pokud jej služba vyžaduje)",
+        "The service didn't list any models." => "Služba neuvedla žádné modely.",
+        "Ask the Assistant" => "Zeptat se Asistenta",
+        "Ask the Assistant…" => "Zeptat se Asistenta…",
+        "Welcome to Plot" => "Vítejte v Plot",
+        "Document theme" => "Motiv dokumentu",
+        "Print…" => "Tisk…",
+        "Data tools" => "Datové nástroje",
+        "Add a template…" => "Přidat šablonu…",
+        "Pictures and shapes" => "Obrázky a tvary",
+        "Right-click the picture and add a short description of what it shows." => {
+            "Klikněte pravým tlačítkem na obrázek a přidejte krátký popis toho, co ukazuje."
+        }
+        "Your name" => "Vaše jméno",
+        "New conversation" => "Nová konverzace",
+        "Any service or local server (such as Ollama) with a chat-completions API." => {
+            "Jakákoli služba nebo místní server (např. Ollama) s API chat-completions."
+        }
+        "File details" => "Podrobnosti souboru",
+        "File details…" => "Podrobnosti souboru…",
+        "Pens" => "Pera",
+        "{count} merged ranges" => "Sloučené oblasti: {count}",
+        "Couldn't add the template: {error}" => "Šablonu nelze přidat: {error}",
+        "Click to copy" => "Klepnutím zkopírujete",
+        "Part" => "Část",
+        "Sort and filter" => "Seřadit a filtrovat",
+        "Language" => "Jazyk",
+        "Editing" => "Úpravy",
+        "No formula errors found." => "Nebyly nalezeny žádné chyby vzorců.",
+        "Estimated spend" => "Odhadované náklady",
+        "Calculation" => "Výpočty",
+        "Checking formulas" => "Kontrola vzorců",
+        "Export as PDF, CSV or a web page, save a copy, or print" => "Exportovat jako PDF, CSV nebo webovou stránku, uložit kopii nebo tisknout",
+        "Ask about your workbook, find mistakes, explain formulas or have changes made, with your own AI key or a model on this computer." => {
+            "Ptejte se na sešit, hledejte chyby, nechte si vysvětlit vzorce nebo provést změny – s vlastním klíčem AI nebo modelem na tomto počítači."
+        }
+        "Use a model on this computer" => "Použít model na tomto počítači",
+        "Preferences" => "Předvolby",
+        "Preferences…" => "Předvolby…",
+        "Added {name} to your templates." => "Šablona {name} byla přidána.",
+        "Sheet options" => "Možnosti listu",
+        "Page" => "Stránka",
+        "Working…" => "Pracuji…",
+        "Paste your API key" => "Vložte klíč API",
+        "Rows, columns and sheets" => "Řádky, sloupce a listy",
+        "Page setup" => "Vzhled stránky",
+        "No usage yet" => "Zatím bez využití",
+        "Go to" => "Přejít",
+        "Sheet {name}" => "List {name}",
+        "Saved" => "Uloženo",
+        "Protect" => "Zamknout",
+        "Export menu" => "Nabídka exportu",
+        "Try: \"Explain the formula in B4\", \"Find cells with errors\", \"Total each column and bold the totals\" or \"Make a chart of sales by region\"." => {
+            "Zkuste: „Vysvětli vzorec v B4“, „Najdi buňky s chybami“, „Sečti každý sloupec a součty dej tučně“ nebo „Vytvoř graf prodejů podle oblastí“."
+        }
+        "Except tables" => "Kromě tabulek",
+        "These formulas refer back to themselves, directly or through other cells." => {
+            "Tyto vzorce odkazují samy na sebe, přímo nebo přes jiné buňky."
+        }
+        "Save As…" => "Uložit jako…",
+        "Stopped." => "Zastaveno.",
+        "Menu: new, open, save, print, export and preferences" => "Nabídka: nový, otevřít, uložit, tisk, export a předvolby",
+        "Your key is saved." => "Váš klíč je uložen.",
+        "Split tabs" => "Rozdělené karty",
+        "Close panel" => "Zavřít panel",
+        "Personal templates are available in the desktop app." => "Osobní šablony jsou k dispozici v desktopové aplikaci.",
+        "Spreadsheets, charts and tables." => "Tabulkové sešity, grafy a tabulky.",
+        "Table name" => "Název tabulky",
+        "Result" => "Výsledek",
+        "Elements" => "Prvky",
+        "AI service" => "Služba AI",
+        "Save key" => "Uložit klíč",
+        "Forecast and analysis" => "Prognóza a analýza",
+        "Select a cell with a formula, then open Evaluate Formula again." => "Vyberte buňku se vzorcem a znovu otevřete Vyhodnotit vzorec.",
+        "Match the desktop" => "Podle plochy",
+        "API key" => "Klíč API",
+        "Right-click a cell and choose New Comment, or use Review › New comment." => {
+            "Klikněte pravým tlačítkem na buňku a zvolte Nový komentář, nebo použijte Revize › Nový komentář."
+        }
+        "Your questions and the cells the Assistant reads go to the service you set up here." => {
+            "Vaše dotazy a buňky, které Asistent čte, jdou do služby nastavené zde."
+        }
+        "Pick how Plot looks and how new workbooks start. You can change all of this later with Change defaults…" => {
+            "Zvolte vzhled Plot a výchozí podobu nových sešitů. Vše můžete později změnit v Změnit výchozí…"
+        }
+        "Your questions and the cells the Assistant reads go to Anthropic under your API account. Claude is a trademark of Anthropic, PBC. Plot is an independent app, not made or endorsed by Anthropic." => {
+            "Vaše dotazy a buňky, které Asistent čte, jdou společnosti Anthropic pod vaším účtem API. Claude je ochranná známka společnosti Anthropic, PBC. Plot je nezávislá aplikace, kterou Anthropic nevytvořil ani neschválil."
+        }
+        "Appearance" => "Vzhled",
+        "Changes apply as you pick them." => "Změny se použijí hned po výběru.",
+        "Works with {name}" => "Funguje s {name}",
+        "Page layout" => "Rozložení stránky",
+        "Rejected." => "Odmítnuto.",
+        "Style" => "Styl",
+        "Model name" => "Název modelu",
+        "No accessibility issues found." => "Nebyly nalezeny problémy s přístupností.",
+        "Search help" => "Hledat v nápovědě",
+        "{count} things to check, so the workbook reads well with a screen reader." => "K ověření: {count}, aby sešit dobře četla čtečka obrazovky.",
+        "Change defaults…" => "Změnit výchozí…",
+        "Your questions and the cells the Assistant reads go to the service at {address} under your account there." => {
+            "Vaše dotazy a buňky, které Asistent čte, jdou do služby na {address} pod vaším účtem."
+        }
+        "Tools" => "Nástroje",
+        "Circular references" => "Cyklické odkazy",
+        "Shown on your comments and notes, and saved as the author of new workbooks." => {
+            "Zobrazuje se u vašich komentářů a poznámek a ukládá se jako autor nových sešitů."
+        }
+        "Light or dark" => "Světlý nebo tmavý",
+        "Theme" => "Motiv",
         _ => return None,
     })
 }

@@ -691,6 +691,173 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
         "\\@char has non-numeric argument {argument}" => "\\@char heeft een niet-numeriek argument {argument}",
         "\\@char with invalid code point {code}" => "\\@char met ongeldig codepunt {code}",
         "Invalid environment name character: {character}" => "Ongeldig teken in de omgevingsnaam: {character}",
+        // Sedge shell, header, Setup, Assistant, templates and report dialogs.
+        "Font size" => "Tekengrootte",
+        "Address" => "Adres",
+        "Model" => "Model",
+        "Names" => "Namen",
+        "Undo {step}" => "{step} ongedaan maken",
+        "Asking the service for its models…" => "Modellen van de dienst opvragen…",
+        "Automation" => "Automatisering",
+        "Using {model}" => "Gebruikt {model}",
+        "Choose from the service's models" => "Kies uit de modellen van de dienst",
+        "New workbook" => "Nieuwe werkmap",
+        "New Workbook" => "Nieuwe werkmap",
+        "Charts" => "Grafieken",
+        "Merged cells confuse reading order; Center Across Selection keeps the look without merging." => {
+            "Samengevoegde cellen verstoren de leesvolgorde; ‘Centreren over selectie’ houdt het uiterlijk zonder samenvoegen."
+        }
+        "Proposed changes" => "Voorgestelde wijzigingen",
+        "Apply" => "Toepassen",
+        "Reject" => "Afwijzen",
+        "Nothing matches. Try other words, or the command search at the top right." => {
+            "Niets gevonden. Probeer andere woorden of de opdrachtzoeker rechtsboven."
+        }
+        "Remove my API key" => "Mijn API-sleutel verwijderen",
+        "Applied. Undo takes them back in one step." => "Toegepast. Ongedaan maken draait alles in één stap terug.",
+        "Send" => "Verzenden",
+        "Export as PDF…" => "Exporteren als pdf…",
+        "Search commands…" => "Opdrachten zoeken…",
+        "Workbook view" => "Werkmapweergave",
+        "on this computer" => "op deze computer",
+        "Controls on the sheet" => "Besturingselementen op het blad",
+        "Nothing to undo" => "Niets ongedaan te maken",
+        "Help" => "Help",
+        "This sheet has no comments or notes." => "Dit blad heeft geen opmerkingen of notities.",
+        "Other" => "Overig",
+        "Give the sheet a name that says what's on it: double-click its tab." => {
+            "Geef het blad een naam die zegt wat erop staat: dubbelklik op het tabblad."
+        }
+        "Page breaks" => "Pagina-einden",
+        "Another AI service" => "Een andere AI-dienst",
+        "New workbooks" => "Nieuwe werkmappen",
+        "Styles" => "Stijlen",
+        "panel" => "paneel",
+        "Workbooks you add here open as new copies, ready to fill in." => {
+            "Werkmappen die u hier toevoegt, openen als nieuwe kopieën, klaar om in te vullen."
+        }
+        "Window" => "Venster",
+        "Your questions and the cells the Assistant reads go to the model on this computer; nothing leaves it." => {
+            "Uw vragen en de cellen die de Assistent leest gaan naar het model op deze computer; niets verlaat hem."
+        }
+        "Done" => "Klaar",
+        "Another model…" => "Ander model…",
+        "Tables" => "Tabellen",
+        "Edited" => "Bewerkt",
+        "Functions" => "Functies",
+        "Not saved" => "Niet opgeslagen",
+        "Proofing" => "Controle",
+        "API key (if the service asks for one)" => "API-sleutel (als de dienst erom vraagt)",
+        "The service didn't list any models." => "De dienst gaf geen modellen.",
+        "Ask the Assistant" => "Vraag de Assistent",
+        "Ask the Assistant…" => "Vraag de Assistent…",
+        "Welcome to Plot" => "Welkom bij Plot",
+        "Document theme" => "Documentthema",
+        "Print…" => "Afdrukken…",
+        "Data tools" => "Hulpmiddelen voor gegevens",
+        "Add a template…" => "Sjabloon toevoegen…",
+        "Pictures and shapes" => "Afbeeldingen en vormen",
+        "Right-click the picture and add a short description of what it shows." => {
+            "Klik met rechts op de afbeelding en voeg een korte beschrijving toe van wat ze toont."
+        }
+        "Your name" => "Uw naam",
+        "New conversation" => "Nieuw gesprek",
+        "Any service or local server (such as Ollama) with a chat-completions API." => {
+            "Elke dienst of lokale server (zoals Ollama) met een chat-completions-API."
+        }
+        "File details" => "Bestandsgegevens",
+        "File details…" => "Bestandsgegevens…",
+        "Pens" => "Pennen",
+        "{count} merged ranges" => "{count} samengevoegde bereiken",
+        "Couldn't add the template: {error}" => "Kan sjabloon niet toevoegen: {error}",
+        "Click to copy" => "Klik om te kopiëren",
+        "Part" => "Deel",
+        "Sort and filter" => "Sorteren en filteren",
+        "Language" => "Taal",
+        "Editing" => "Bewerken",
+        "No formula errors found." => "Geen formulefouten gevonden.",
+        "Estimated spend" => "Geschatte kosten",
+        "Calculation" => "Berekening",
+        "Checking formulas" => "Formules controleren",
+        "Export as PDF, CSV or a web page, save a copy, or print" => "Exporteren als pdf, csv of webpagina, een kopie opslaan of afdrukken",
+        "Ask about your workbook, find mistakes, explain formulas or have changes made, with your own AI key or a model on this computer." => {
+            "Stel vragen over de werkmap, vind fouten, laat formules uitleggen of wijzigingen aanbrengen, met uw eigen AI-sleutel of een model op deze computer."
+        }
+        "Use a model on this computer" => "Een model op deze computer gebruiken",
+        "Preferences" => "Voorkeuren",
+        "Preferences…" => "Voorkeuren…",
+        "Added {name} to your templates." => "{name} is toegevoegd aan uw sjablonen.",
+        "Sheet options" => "Bladopties",
+        "Page" => "Pagina",
+        "Working…" => "Bezig…",
+        "Paste your API key" => "Plak uw API-sleutel",
+        "Rows, columns and sheets" => "Rijen, kolommen en bladen",
+        "Page setup" => "Pagina-instelling",
+        "No usage yet" => "Nog geen gebruik",
+        "Go to" => "Ga naar",
+        "Sheet {name}" => "Blad {name}",
+        "Saved" => "Opgeslagen",
+        "Protect" => "Beveiligen",
+        "Export menu" => "Exportmenu",
+        "Try: \"Explain the formula in B4\", \"Find cells with errors\", \"Total each column and bold the totals\" or \"Make a chart of sales by region\"." => {
+            "Probeer: ‘Leg de formule in B4 uit’, ‘Zoek cellen met fouten’, ‘Tel elke kolom op en maak de totalen vet’ of ‘Maak een grafiek van de verkoop per regio’."
+        }
+        "Except tables" => "Behalve tabellen",
+        "These formulas refer back to themselves, directly or through other cells." => {
+            "Deze formules verwijzen naar zichzelf, direct of via andere cellen."
+        }
+        "Save As…" => "Opslaan als…",
+        "Stopped." => "Gestopt.",
+        "Menu: new, open, save, print, export and preferences" => "Menu: nieuw, openen, opslaan, afdrukken, exporteren en voorkeuren",
+        "Your key is saved." => "Uw sleutel is opgeslagen.",
+        "Split tabs" => "Gesplitste tabbladen",
+        "Close panel" => "Paneel sluiten",
+        "Personal templates are available in the desktop app." => "Persoonlijke sjablonen zijn beschikbaar in de desktop-app.",
+        "Spreadsheets, charts and tables." => "Spreadsheets, grafieken en tabellen.",
+        "Table name" => "Tabelnaam",
+        "Result" => "Resultaat",
+        "Elements" => "Elementen",
+        "AI service" => "AI-dienst",
+        "Save key" => "Sleutel opslaan",
+        "Forecast and analysis" => "Prognose en analyse",
+        "Select a cell with a formula, then open Evaluate Formula again." => "Selecteer een cel met een formule en open Formule evalueren opnieuw.",
+        "Match the desktop" => "Zoals het bureaublad",
+        "API key" => "API-sleutel",
+        "Right-click a cell and choose New Comment, or use Review › New comment." => {
+            "Klik met rechts op een cel en kies Nieuwe opmerking, of gebruik Controleren › Nieuwe opmerking."
+        }
+        "Your questions and the cells the Assistant reads go to the service you set up here." => {
+            "Uw vragen en de cellen die de Assistent leest gaan naar de dienst die u hier instelt."
+        }
+        "Pick how Plot looks and how new workbooks start. You can change all of this later with Change defaults…" => {
+            "Kies hoe Plot eruitziet en hoe nieuwe werkmappen beginnen. U kunt dit later wijzigen met Standaarden wijzigen…"
+        }
+        "Your questions and the cells the Assistant reads go to Anthropic under your API account. Claude is a trademark of Anthropic, PBC. Plot is an independent app, not made or endorsed by Anthropic." => {
+            "Uw vragen en de cellen die de Assistent leest gaan naar Anthropic onder uw API-account. Claude is een handelsmerk van Anthropic, PBC. Plot is een onafhankelijke app, niet gemaakt of onderschreven door Anthropic."
+        }
+        "Appearance" => "Weergave",
+        "Changes apply as you pick them." => "Wijzigingen gelden zodra u ze kiest.",
+        "Works with {name}" => "Werkt met {name}",
+        "Page layout" => "Pagina-indeling",
+        "Rejected." => "Afgewezen.",
+        "Style" => "Stijl",
+        "Model name" => "Modelnaam",
+        "No accessibility issues found." => "Geen toegankelijkheidsproblemen gevonden.",
+        "Search help" => "Help doorzoeken",
+        "{count} things to check, so the workbook reads well with a screen reader." => {
+            "{count} punten om te controleren, zodat de werkmap goed leest met een schermlezer."
+        }
+        "Change defaults…" => "Standaarden wijzigen…",
+        "Your questions and the cells the Assistant reads go to the service at {address} under your account there." => {
+            "Uw vragen en de cellen die de Assistent leest gaan naar de dienst op {address} onder uw account daar."
+        }
+        "Tools" => "Hulpmiddelen",
+        "Circular references" => "Kringverwijzingen",
+        "Shown on your comments and notes, and saved as the author of new workbooks." => {
+            "Getoond bij uw opmerkingen en notities, en opgeslagen als auteur van nieuwe werkmappen."
+        }
+        "Light or dark" => "Licht of donker",
+        "Theme" => "Thema",
         _ => return None,
     })
 }
