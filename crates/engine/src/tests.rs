@@ -3286,6 +3286,26 @@ fn samples_build() {
     }
 }
 
+#[test]
+fn a_template_opens_as_a_new_unsaved_workbook_and_stays_as_it_was() {
+    let dir = std::env::temp_dir().join(format!("plot-template-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("Monthly Invoice.xlsx");
+    let mut s = Session::new();
+    s.execute("file.new", json!({"sample": "invoice"})).unwrap();
+    s.execute("file.saveAs", json!({"path": path.to_string_lossy()})).unwrap();
+    let before = std::fs::read(&path).unwrap();
+    let r = s.execute("file.newFromTemplate", json!({"path": path.to_string_lossy()})).unwrap();
+    assert_eq!(r["title"], "Monthly Invoice", "named after the template");
+    let d = s.doc().unwrap();
+    assert!(d.path.is_none(), "Save asks where to put it");
+    assert_eq!(v(&s, "B2"), Value::Text("Invoice".into()), "the template's contents");
+    s.execute("cell.set", json!({"cell": "B2", "input": "Changed"})).unwrap();
+    assert_eq!(std::fs::read(&path).unwrap(), before, "the template file is untouched");
+    assert!(s.execute("file.newFromTemplate", json!({})).is_err(), "a path is required");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// Original minimal BIFF12 records, built in source rather than a vendor workbook fixture.
 fn xlsb_fixture() -> Vec<u8> {
     use std::io::{Cursor, Write};

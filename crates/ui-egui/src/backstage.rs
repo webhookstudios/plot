@@ -346,6 +346,81 @@ fn tile(ui: &mut Ui, label: &str, sample: Option<usize>) -> egui::Response {
 }
 
 /// Blank workbook and the built-in samples.
+/// The personal templates folder: `templates` in the settings folder (desktop only).
+fn templates_folder(app: &SheetApp) -> Option<std::path::PathBuf> {
+    app.settings_dir.as_ref().map(|d| d.join("templates"))
+}
+
+/// Workbooks in the personal templates folder, by name.
+fn personal_templates(app: &SheetApp) -> Vec<(String, std::path::PathBuf)> {
+    const KINDS: [&str; 6] = ["xlsx", "xltx", "xlsm", "xltm", "ods", "csv"];
+    let Some(dir) = templates_folder(app) else { return Vec::new() };
+    let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
+    let mut found: Vec<(String, std::path::PathBuf)> = entries
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().and_then(|e| e.to_str()).is_some_and(|e| KINDS.contains(&e.to_ascii_lowercase().as_str())))
+        .filter_map(|p| Some((p.file_stem()?.to_str()?.to_string(), p.clone())))
+        .collect();
+    found.sort_by_key(|(n, _)| n.to_lowercase());
+    found
+}
+
+/// Add a template…: copies a workbook the user picks into the templates folder, numbering the
+/// copy when one of that name is already there.
+fn add_template(app: &mut SheetApp) {
+    let lang = app.ui.language;
+    let (Some(dir), Some(pick)) = (templates_folder(app), app.services.pick_open.as_ref()) else {
+        app.toast = Some((lang.tr("Personal templates are available in the desktop app.").to_string(), crate::now_ms()));
+        return;
+    };
+    let Some(src) = pick() else { return };
+    let src = std::path::PathBuf::from(src);
+    let stem = src.file_stem().and_then(|n| n.to_str()).unwrap_or("Template").to_string();
+    let ext = src.extension().and_then(|e| e.to_str()).unwrap_or("xlsx").to_string();
+    let message = std::fs::create_dir_all(&dir).and_then(|()| {
+        let mut target = dir.join(format!("{stem}.{ext}"));
+        let mut n = 2;
+        while target.exists() {
+            target = dir.join(format!("{stem} ({n}).{ext}"));
+            n += 1;
+        }
+        std::fs::copy(&src, &target).map(|_| target)
+    });
+    let text = match message {
+        Ok(t) => lang.tr_fill("Added {name} to your templates.", &[("name", t.file_stem().and_then(|n| n.to_str()).unwrap_or(&stem))]),
+        Err(e) => lang.tr_fill("Couldn't add the template: {error}", &[("error", &e.to_string())]),
+    };
+    app.toast = Some((text, crate::now_ms()));
+}
+
+/// Your templates: the personal templates as tiles, then Add a template….
+fn your_templates(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
+    let lang = app.ui.language;
+    if templates_folder(app).is_none() {
+        return;
+    }
+    ui.add_space(22.0);
+    section(ui, lang, "Your templates");
+    let mine = personal_templates(app);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = vec2(18.0, 14.0);
+        for (name, path) in &mine {
+            if tile(ui, name, None).clicked() {
+                app.run_or_alert("file.newFromTemplate", json!({"path": path.to_string_lossy()}));
+                out.close = true;
+            }
+        }
+    });
+    if mine.is_empty() {
+        dim(ui, lang.tr("Workbooks you add here open as new copies, ready to fill in."));
+        ui.add_space(6.0);
+    }
+    if square_button(ui, Icon::Plus, lang.tr("Add a template…")).clicked() {
+        add_template(app);
+    }
+}
+
 fn new_tiles(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
     let lang = app.ui.language;
     ui.horizontal_wrapped(|ui| {
@@ -561,6 +636,7 @@ fn home(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) 
     ui.add_space(26.0);
     section(ui, lang, "New");
     new_tiles(app, ui, out);
+    your_templates(app, ui, out);
     ui.add_space(22.0);
     section(ui, lang, "Recent");
     recent_list(app, ui, bs, out, 8);
@@ -603,6 +679,7 @@ fn start_hero(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
 
 fn new_page(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
     new_tiles(app, ui, out);
+    your_templates(app, ui, out);
 }
 
 fn open_page(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) {

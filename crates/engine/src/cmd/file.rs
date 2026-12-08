@@ -7,7 +7,16 @@ use crate::DocState;
 
 pub fn specs() -> Vec<CommandSpec> {
     vec![
-        cmd!(noundo "file.new", "New Workbook", ["File"], Some("Cmd+N"), "{sample?: \"budget\"|\"sales\"|\"grades\"}", always, new_workbook),
+        cmd!(noundo "file.new", "New Workbook", ["File"], Some("Cmd+N"), "{sample?: \"budget\"|\"invoice\"|\"project\"|\"schedule\"|\"inventory\"|\"expenses\"|\"sales\"|\"grades\"}", always, new_workbook),
+        cmd!(
+            noundo "file.newFromTemplate",
+            "New from Template",
+            ["File"],
+            None,
+            "{path} → a new, unsaved workbook with the template's contents, named after it (the template file is not changed)",
+            always,
+            new_from_template
+        ),
         cmd!(noundo "file.open", "Open…", ["File"], Some("Cmd+O"), "{path} | {name, base64}, plus {password} for a password-protected workbook and {csvAsText?: bool} to keep every csv/tsv/txt field as text, with no number or date conversion (xlsx, xlsm, xls import, xlsb and ods data import, csv, tsv, txt, json)", always, open),
         cmd!(noundo "file.save", "Save", ["File"], Some("Cmd+S"), "{path?} (xlsx by default; .csv/.tsv/.json/.html/.pdf by extension)", has_doc, save),
         cmd!(noundo "file.saveAs", "Save As…", ["File"], Some("Cmd+Shift+S"), "{path} (.xlsx, .csv, .tsv, .json, .html, or .pdf: a PDF of the active sheet)", has_doc, save_as),
@@ -41,6 +50,21 @@ fn new_workbook(s: &mut Session, p: &Json) -> Result<Json> {
         None => s.new_workbook(),
     };
     Ok(json!({"index": i, "title": s.doc()?.display_title()}))
+}
+
+/// Starts a new workbook from a template file: its sheets, formats and formulas, with no path, so
+/// Save asks where to put it and the template stays as it was.
+fn new_from_template(s: &mut Session, p: &Json) -> Result<Json> {
+    const CMD: &str = "file.newFromTemplate";
+    let path = str_param(p, "path").ok_or_else(|| bad(CMD, "missing `path`"))?;
+    let bytes = crate::io::read_file(path)?;
+    let (mut wb, _) = crate::io::open_bytes_with(path, &bytes, None, false)?;
+    wb.source_dir = None;
+    wb.source_path = None;
+    wb.props.author = s.prefs.user_name.clone();
+    let title = std::path::Path::new(path).file_stem().and_then(|n| n.to_str()).unwrap_or("Book").to_string();
+    let i = s.add_document(crate::DocState::new(wb, None, title.clone(), crate::Trust::Local));
+    Ok(json!({"index": i, "title": title}))
 }
 
 fn open(s: &mut Session, p: &Json) -> Result<Json> {
