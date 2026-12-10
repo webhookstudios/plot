@@ -9,6 +9,8 @@ description = "Plot egui frontend (Excel-style UI); swappable — nothing below 
 workspace = true
 
 [dependencies]
+# Draws the SVG icons shared with Quill (`src/svg_icons.rs`).
+tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd"] }
 # The shared capture slot (`craft_ui::capture`) comes from the one craft-libs revision every
 # craft-libs dependency uses (see the root Cargo.toml).
 craft-ui = { git = "https://github.com/storytold/craft-libs", rev = "aa84415bae3b765fef6b7ef42404f66ad1cff9d9" }

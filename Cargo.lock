@@ -4063,6 +4063,7 @@ dependencies = [
  "serde_json",
  "skrifa",
  "sys-locale",
+ "tiny-skia",
  "toml",
  "unicode-bidi",
  "ureq",

@@ -347,6 +347,26 @@ fn paint_sedge(g: &G<'_>, icon: Icon, c: Color32) {
 }
 
 fn paint_with(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
+    if !paint_shared(p, rect, icon, c, pal) {
+        paint_drawn(p, rect, icon, c, pal);
+    }
+}
+
+/// Buttons Plot shares with Quill draw Quill's icon (a caller's accent recolours all of it);
+/// false for icons that keep Plot's own drawing.
+fn paint_shared(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) -> bool {
+    let Some(name) = crate::svg_icons::name_for(icon) else { return false };
+    let t = Tokens::get(p.ctx());
+    let (ink, accent) = match pal.accent {
+        Some(a) => (a, a),
+        None if c == t.text_disabled => (c, c),
+        None => (c, t.accent),
+    };
+    crate::svg_icons::paint(p, rect, name, ink, accent)
+}
+
+/// Draws Plot's own drawing of `icon`.
+fn paint_drawn(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
     let side = rect.width().min(rect.height());
     let r = Rect::from_center_size(rect.center(), vec2(side, side));
     let g = G { p, r, s: side / 16.0 };

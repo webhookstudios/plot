@@ -18,11 +18,12 @@ fn harness() -> egui_kittest::Harness<'static, SheetApp> {
 }
 
 fn picture_textures(h: &egui_kittest::Harness<'static, SheetApp>) -> Vec<TextureId> {
+    let icons = plot_ui_egui::svg_icons::textures(&h.ctx);
     h.output()
         .shapes
         .iter()
         .filter_map(|shape| match &shape.shape {
-            Shape::Mesh(mesh) if mesh.texture_id != TextureId::default() => Some(mesh.texture_id),
+            Shape::Mesh(mesh) if mesh.texture_id != TextureId::default() && !icons.contains(&mesh.texture_id) => Some(mesh.texture_id),
             _ => None,
         })
         .collect()

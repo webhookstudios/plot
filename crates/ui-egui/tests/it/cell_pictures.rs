@@ -45,11 +45,12 @@ fn confirm(h: &mut egui_kittest::Harness<'static, SheetApp>) {
 }
 
 fn image_meshes(h: &egui_kittest::Harness<'static, SheetApp>) -> Vec<(Rect, Rect)> {
+    let icons = plot_ui_egui::svg_icons::textures(&h.ctx);
     h.output()
         .shapes
         .iter()
         .filter_map(|shape| match &shape.shape {
-            Shape::Mesh(mesh) if mesh.texture_id != TextureId::default() => {
+            Shape::Mesh(mesh) if mesh.texture_id != TextureId::default() && !icons.contains(&mesh.texture_id) => {
                 let mut bounds = Rect::NOTHING;
                 for vertex in &mesh.vertices {
                     bounds.extend_with(vertex.pos);
