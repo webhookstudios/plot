@@ -388,7 +388,7 @@ Most important: when the user asks you to fill in, add, make, build, fix or chan
 
 Set one cell with cell.set {\"cell\": \"A1\", \"input\": \"Budget\"} (input as typed; formulas start with =), or a block with range.setValues {\"range\": \"A1:B2\", \"values\": [[\"Item\", \"Cost\"], [\"Paper\", \"12\"]]}. Example of one change that adds two headers: steps [{\"command\": \"cell.set\", \"params\": {\"cell\": \"A1\", \"input\": \"Item\"}}, {\"command\": \"cell.set\", \"params\": {\"cell\": \"B1\", \"input\": \"Cost\"}}].
 
-Call tools through the tool interface; never write a tool call out as text. Keep replies short, read the workbook once, and propose at most five changes at a time.";
+Call tools through the tool interface; never write a tool call out as text. Keep replies short, read the workbook once, and work in small parts: propose one part at a time with a few steps, and after it is applied carry straight on with the next part without asking. When the whole request is done, sum up what you did in one or two sentences.";
 
 /// The request body for the next turn of the conversation in `st`.
 fn request_body(st: &State) -> Value {
