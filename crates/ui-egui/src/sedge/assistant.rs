@@ -34,6 +34,11 @@ fn tl(s: &'static str) -> &'static str {
     LANG.read().map_or(s, |l| l.tr(s))
 }
 
+/// Text in the interface's language, for the local models module.
+pub(crate) fn local_tr(s: &'static str) -> String {
+    tl(s).to_owned()
+}
+
 /// The Claude models offered, with list prices in USD per million tokens: input, output, cache
 /// read and 5-minute cache write.
 const CLAUDE_MODELS: [(&str, &str, [f64; 4]); 4] = [
@@ -53,7 +58,7 @@ struct Preset {
     models: &'static [(&'static str, &'static str)],
 }
 
-const PRESETS: [Preset; 4] = [
+const PRESETS: [Preset; 5] = [
     Preset {
         id: "openai",
         name: "ChatGPT",
@@ -82,6 +87,8 @@ const PRESETS: [Preset; 4] = [
         models: &[("kimi-k3", "Kimi K3"), ("kimi-k2.7-code", "Kimi K2.7 Code")],
     },
     Preset { id: "other", name: "Other", address: "", model: "", key_file: "assistant-key-other", company: "", models: &[] },
+    // A model on this computer, run by Ollama (see `super::local_models`).
+    Preset { id: "local", name: "Local model", address: LOCAL_ADDRESS, model: "", key_file: "assistant-key-local", company: "", models: &[] },
 ];
 
 fn preset(id: &str) -> Option<&'static Preset> {
@@ -127,12 +134,18 @@ impl Service {
         match self {
             Self::Claude => "Claude".to_owned(),
             Self::Other { provider: "other", .. } => tl("the AI service").to_owned(),
+            Self::Other { provider: "local", .. } => tl("the model on this computer").to_owned(),
             Self::Other { provider, .. } => preset(provider).map_or("", |p| p.name).to_owned(),
         }
     }
 
     fn custom(&self) -> bool {
         matches!(self, Self::Other { provider: "other", .. })
+    }
+
+    /// The Local model choice: a model on this computer, picked from Ollama's own list.
+    fn local_model(&self) -> bool {
+        matches!(self, Self::Other { provider: "local", .. })
     }
 
     fn local(&self) -> bool {
@@ -367,6 +380,16 @@ fn ready(app: &SheetApp) -> bool {
     }
 }
 
+/// What a model on this computer is told as well: it has far less room than a hosted one, and small models tend to
+/// answer in the chat instead of changing the workbook.
+const LOCAL_NOTE: &str = "You run on the user's own computer with limited room for each reply.
+
+Most important: when the user asks you to fill in, add, make, build, fix or change anything, do it IN THE WORKBOOK with propose_changes. Never write the new values or tables in your reply instead. Your reply only says in one sentence what you proposed.
+
+Set one cell with cell.set {\"cell\": \"A1\", \"input\": \"Budget\"} (input as typed; formulas start with =), or a block with range.setValues {\"range\": \"A1:B2\", \"values\": [[\"Item\", \"Cost\"], [\"Paper\", \"12\"]]}. Example of one change that adds two headers: steps [{\"command\": \"cell.set\", \"params\": {\"cell\": \"A1\", \"input\": \"Item\"}}, {\"command\": \"cell.set\", \"params\": {\"cell\": \"B1\", \"input\": \"Cost\"}}].
+
+Call tools through the tool interface; never write a tool call out as text. Keep replies short, read the workbook once, and propose at most five changes at a time.";
+
 /// The request body for the next turn of the conversation in `st`.
 fn request_body(st: &State) -> Value {
     let tools = assistant_tools::tools_schema();
@@ -396,7 +419,8 @@ fn request_body(st: &State) -> Value {
                 .flatten()
                 .map(|t| json!({"type": "function", "function": {"name": t["name"], "description": t["description"], "parameters": t["input_schema"]}}))
                 .collect();
-            let mut messages = vec![json!({"role": "system", "content": SYSTEM})];
+            let system = if st.service.local_model() { format!("{SYSTEM}\n\n{LOCAL_NOTE}") } else { SYSTEM.to_owned() };
+            let mut messages = vec![json!({"role": "system", "content": system})];
             messages.extend(st.messages.iter().cloned());
             json!({"model": model, "messages": messages, "tools": functions})
         }
@@ -439,6 +463,10 @@ fn agent(service: &Service, timeout: u64) -> ureq::Agent {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn request(service: &Service, api_key: Option<&str>, body: &Value) -> Result<Value, String> {
+    // A model on this computer goes through Ollama's own chat, which takes the room to use.
+    if service.local_model() {
+        return super::local_models::chat(body);
+    }
     let agent = agent(service, 600);
     let name = service.name();
     let sent = match service {
@@ -615,7 +643,14 @@ pub fn tick(app: &mut SheetApp, ctx: &egui::Context) {
     }
     match turn.stop {
         Stop::Refusal => st.log.push(Entry::Note(tl("The model declined this request.").to_owned())),
-        Stop::TooLong => st.log.push(Entry::Note(tl("The answer was too long and was cut off.").to_owned())),
+        Stop::TooLong => {
+            let note = if st.service.local_model() {
+                tl("The answer was too long for this model and was cut off. Ask for less at a time, or choose a bigger model.")
+            } else {
+                tl("The answer was too long and was cut off.")
+            };
+            st.log.push(Entry::Note(note.to_owned()));
+        }
         Stop::Pause => send(&mut st),
         Stop::Done => {}
         Stop::Tools => dispatch_turn_tools(app, &mut st, turn.calls),
@@ -760,7 +795,14 @@ fn button(ui: &mut Ui, label: &str, primary: bool) -> egui::Response {
 pub fn panel(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     let service = Service::of(app);
-    ui.label(small(&service_byline(app, &service), &t));
+    let ink = local_ink(&t);
+    if service.local_model() && !app.ui.assistant_model.trim().is_empty() {
+        let name = super::local_models::display_name(&app.ui.assistant_model);
+        let line = app.ui.language.tr_fill("Using {model} on this computer", &[("model", &name)]);
+        super::local_models::marked_label(ui, ink, &line, 12.0, t.text_dim);
+    } else {
+        ui.label(small(&service_byline(app, &service), &t));
+    }
     ui.add_space(4.0);
     let footer_h = 46.0;
     let body_h = (ui.available_height() - footer_h).max(120.0);
@@ -775,6 +817,12 @@ pub fn panel(app: &mut SheetApp, ui: &mut Ui) {
             body(app, ui, &t, &service);
         });
     spending(app, ui, &t, &service);
+    super::local_models::show(ui.ctx(), ink, &mut app.ui.assistant_model);
+}
+
+/// The theme's colours for the local models list and window.
+fn local_ink(t: &Tokens) -> super::local_models::Ink {
+    super::local_models::Ink { text: t.text, muted: t.text_dim, accent: t.accent, on_accent: t.on_accent, soft: t.accent_soft, hover: t.hover }
 }
 
 fn service_byline(app: &SheetApp, service: &Service) -> String {
@@ -832,6 +880,7 @@ fn body(app: &mut SheetApp, ui: &mut Ui, t: &Tokens, service: &Service) {
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             ui.add(egui::Spinner::new().size(14.0).color(t.accent));
+            ui.add_space(6.0);
             ui.label(small(lang.tr("Working…"), t));
         });
     }
@@ -893,6 +942,7 @@ fn log(ui: &mut Ui, t: &Tokens, lang: Language, entries: &[Entry]) -> Option<boo
                                     if button(ui, lang.tr("Apply"), true).clicked() {
                                         decision = Some(true);
                                     }
+                                    ui.add_space(8.0);
                                     if button(ui, lang.tr("Reject"), false).clicked() {
                                         decision = Some(false);
                                     }
@@ -923,14 +973,21 @@ fn composer(ui: &mut Ui, t: &Tokens, lang: Language, st: &mut State, busy: bool)
             .corner_radius(10.0)
             .inner_margin(egui::Margin::symmetric(8, 6))
             .show(ui, |ui| {
-                let r = ui.add(
-                    egui::TextEdit::multiline(&mut st.draft)
-                        .id(egui::Id::unique("plot.assistant.prompt"))
-                        .hint_text(lang.tr("Ask the Assistant…"))
-                        .desired_rows(2)
-                        .desired_width(ui.available_width())
-                        .frame(egui::Frame::NONE),
-                );
+                // Grows with the text to about 12 lines, then scrolls.
+                let r = egui::ScrollArea::vertical()
+                    .id_salt("plot.assistant.promptScroll")
+                    .max_height(230.0)
+                    .show(ui, |ui| {
+                        ui.add(
+                            egui::TextEdit::multiline(&mut st.draft)
+                                .id(egui::Id::unique("plot.assistant.prompt"))
+                                .hint_text(lang.tr("Ask the Assistant…"))
+                                .desired_rows(3)
+                                .desired_width(ui.available_width())
+                                .frame(egui::Frame::NONE),
+                        )
+                    })
+                    .inner;
                 ui.ctx().accesskit_node_builder(r.id, |node| node.set_label(lang.tr("Ask the Assistant")));
             });
     });
@@ -958,7 +1015,14 @@ fn composer(ui: &mut Ui, t: &Tokens, lang: Language, st: &mut State, busy: bool)
 fn settings(app: &mut SheetApp, ui: &mut Ui, t: &Tokens, st: &mut State) {
     let lang = app.ui.language;
     let names: Vec<(&str, String)> = std::iter::once(("claude", "Claude".to_owned()))
-        .chain(PRESETS.iter().map(|p| (p.id, if p.id == "other" { lang.tr("Other").to_owned() } else { p.name.to_owned() })))
+        .chain(PRESETS.iter().map(|p| {
+            let name = match p.id {
+                "other" => lang.tr("Other").to_owned(),
+                "local" => lang.tr("Local model").to_owned(),
+                _ => p.name.to_owned(),
+            };
+            (p.id, name)
+        }))
         .collect();
     let current = if preset(&app.ui.assistant_provider).is_some() { app.ui.assistant_provider.as_str() } else { "claude" };
     let shown = names.iter().find(|(id, _)| *id == current).map(|(_, n)| n.clone()).unwrap_or_default();
@@ -983,6 +1047,13 @@ fn settings(app: &mut SheetApp, ui: &mut Ui, t: &Tokens, st: &mut State) {
         app.ui.assistant_provider = if id == "claude" { String::new() } else { id.to_owned() };
     }
     let service = Service::of(app);
+    if service.local_model() {
+        // No address, key or price: the models on this computer, and a way to download more.
+        super::local_models::picker(ui, local_ink(t), &mut app.ui.assistant_model);
+        ui.add_space(8.0);
+        privacy(ui, t, lang, &service);
+        return;
+    }
     if service.custom() {
         ui.add(egui::Label::new(small(lang.tr("Any service or local server (such as Ollama) with a chat-completions API."), t)).wrap());
         let label = ui.label(small(lang.tr("Address"), t));

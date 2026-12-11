@@ -8,6 +8,7 @@ pub mod format_bar;
 pub mod header;
 pub mod help;
 pub mod kit;
+pub mod local_models;
 pub mod panels;
 pub mod reports;
 pub mod setup;
