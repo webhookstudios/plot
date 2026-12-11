@@ -272,7 +272,11 @@ pub(crate) fn chat(body: &serde_json::Value) -> Result<serde_json::Value, String
         .iter()
         .enumerate()
         .map(|(i, c)| {
-            let args = &unstring(c["function"]["arguments"].clone());
+            let mut fixed = unstring(c["function"]["arguments"].clone());
+            if c["function"]["name"] == "propose_changes" {
+                fixed = tidy_changes(fixed);
+            }
+            let args = &fixed;
             json!({
                 "id": format!("call_{i}"),
                 "type": "function",
@@ -297,6 +301,34 @@ pub(crate) fn chat(body: &serde_json::Value) -> Result<serde_json::Value, String
     }))
 }
 
+/// `text` read as a JSON list or object, also when a small model wrote it the Python way (single quotes,
+/// `True`/`False`/`None`); `None` when it is neither.
+fn loose_json(text: &str) -> Option<serde_json::Value> {
+    let t = text.trim();
+    let strict = serde_json::from_str::<serde_json::Value>(t).ok();
+    let found = strict.or_else(|| {
+        let swapped = t.replace('\'', "\"").replace("True", "true").replace("False", "false").replace("None", "null");
+        serde_json::from_str::<serde_json::Value>(&swapped).ok()
+    })?;
+    (found.is_array() || found.is_object()).then_some(found)
+}
+
+/// propose_changes' arguments in the shape the Assistant reads: a change that is a bare step (an action or command
+/// with no steps of its own, as small models sometimes send) is gathered with the other bare steps into one change.
+fn tidy_changes(mut args: serde_json::Value) -> serde_json::Value {
+    use serde_json::{Value, json};
+    let Some(items) = args.get("changes").and_then(Value::as_array).cloned() else { return args };
+    let is_step = |c: &Value| c.get("steps").is_none() && (c.get("action").is_some() || c.get("command").is_some());
+    if !items.iter().any(is_step) {
+        return args;
+    }
+    let (steps, mut changes): (Vec<Value>, Vec<Value>) = items.into_iter().partition(is_step);
+    let explanation = args.get("summary").and_then(Value::as_str).unwrap_or_default().to_string();
+    changes.insert(0, json!({"explanation": explanation, "steps": steps}));
+    args["changes"] = Value::Array(changes);
+    args
+}
+
 /// A tool call's arguments with the parts that should be lists or objects (`changes`, `steps`, `params`) read from
 /// text when a small model wrote them as text, as Llama 3.2 does. Other text, such as the words to insert, is kept.
 fn unstring(v: serde_json::Value) -> serde_json::Value {
@@ -307,7 +339,7 @@ fn unstring(v: serde_json::Value) -> serde_json::Value {
                 .map(|(k, val)| {
                     let val = match val {
                         Value::String(text) if matches!(k.as_str(), "changes" | "steps" | "params") => {
-                            serde_json::from_str::<Value>(text.trim()).ok().filter(|p| p.is_array() || p.is_object()).unwrap_or(Value::String(text))
+                            loose_json(&text).unwrap_or(Value::String(text))
                         }
                         other => other,
                     };
@@ -808,6 +840,15 @@ mod tests {
         let fixed = unstring(args);
         assert!(fixed["changes"].is_array());
         // The words to insert stay text, even when they look like a list.
+        assert!(fixed["changes"][0]["steps"][0]["params"]["text"].is_string());
+    }
+
+    #[test]
+    fn python_style_bare_steps_become_one_change() {
+        let args = serde_json::json!({"summary": "Add a note", "changes": "[{'action': 'add_note', 'params': {'page': 1, 'text': 'Check'}}]"});
+        let fixed = tidy_changes(unstring(args));
+        // One change holding the step, explained by the summary.
+        assert_eq!(fixed["changes"].as_array().map(Vec::len), Some(1));
         assert!(fixed["changes"][0]["steps"][0]["params"]["text"].is_string());
     }
 
