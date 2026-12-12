@@ -3864,7 +3864,7 @@ dependencies = [
 
 [[package]]
 name = "plot"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "arboard",
  "chrono",
@@ -3892,7 +3892,7 @@ dependencies = [
 
 [[package]]
 name = "plot-calc"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "log",
  "plot-core",
@@ -3904,7 +3904,7 @@ dependencies = [
 
 [[package]]
 name = "plot-chart"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "plot-calc",
  "plot-core",
@@ -3915,7 +3915,7 @@ dependencies = [
 
 [[package]]
 name = "plot-cli"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "log",
  "plot-engine",
@@ -3928,7 +3928,7 @@ dependencies = [
 
 [[package]]
 name = "plot-core"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "chrono",
  "js-sys",
@@ -3939,7 +3939,7 @@ dependencies = [
 
 [[package]]
 name = "plot-engine"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "craft-csv",
  "craft-gridcraft-format",
@@ -3965,7 +3965,7 @@ dependencies = [
 
 [[package]]
 name = "plot-formula"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "plot-core",
  "serde",
@@ -3974,7 +3974,7 @@ dependencies = [
 
 [[package]]
 name = "plot-functions"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "plot-core",
  "regex",
@@ -3982,7 +3982,7 @@ dependencies = [
 
 [[package]]
 name = "plot-math"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "ratex-font",
  "ratex-layout",
@@ -3992,7 +3992,7 @@ dependencies = [
 
 [[package]]
 name = "plot-mcp"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "craft-mcp-server",
  "log",
@@ -4002,7 +4002,7 @@ dependencies = [
 
 [[package]]
 name = "plot-model"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "plot-core",
  "plot-formula",
@@ -4015,14 +4015,14 @@ dependencies = [
 
 [[package]]
 name = "plot-numfmt"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "plot-core",
 ]
 
 [[package]]
 name = "plot-pdf"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "craft-pdf",
  "craft-stream-codecs",
@@ -4034,7 +4034,7 @@ dependencies = [
 
 [[package]]
 name = "plot-sandbox"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "landlock",
  "libc",
@@ -4045,7 +4045,7 @@ dependencies = [
 
 [[package]]
 name = "plot-ui-egui"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "craft-ui",
  "craft-update",
@@ -4074,7 +4074,7 @@ dependencies = [
 
 [[package]]
 name = "plot-web"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "craft-web-api",
  "craft-web-host",
@@ -4093,7 +4093,7 @@ dependencies = [
 
 [[package]]
 name = "plot-xlsx"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "craft-cfb 0.1.0 (git+https://github.com/storytold/craft-libs?rev=e98299546f5c5c3c22388d16507f8b5e61a5f280)",
  "craft-csv",
@@ -7009,7 +7009,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "plot-engine",
  "serde_json",
