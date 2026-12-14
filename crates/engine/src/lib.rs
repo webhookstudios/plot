@@ -415,6 +415,9 @@ pub struct Prefs {
     /// After pressing Enter, move the selection: "down", "right", "up", "left", "none".
     pub enter_direction: String,
     pub autocomplete: bool,
+    /// The name put on comments and as the author of new workbooks. The old app's default name,
+    /// carried over with its settings, reads as Plot's own default.
+    #[serde(deserialize_with = "user_name_from_settings")]
     pub user_name: String,
     pub default_font: String,
     pub default_font_size: f32,
@@ -449,6 +452,15 @@ impl Default for StatusBarStats {
     fn default() -> Self {
         StatusBarStats { average: true, count: true, numerical_count: false, minimum: false, maximum: false, sum: true }
     }
+}
+
+/// The default name GridCraft saved for every user. Settings copied over from it on first run
+/// still have it, and it shows on comments and as the author of new workbooks.
+const OLD_DEFAULT_USER_NAME: &str = "GridCraft User";
+
+fn user_name_from_settings<'de, D: serde::Deserializer<'de>>(d: D) -> std::result::Result<String, D::Error> {
+    let name = <String as serde::Deserialize>::deserialize(d)?;
+    Ok(if name == OLD_DEFAULT_USER_NAME { Prefs::default().user_name } else { name })
 }
 
 impl Default for Prefs {

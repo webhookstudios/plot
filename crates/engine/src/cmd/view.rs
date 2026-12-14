@@ -605,6 +605,15 @@ mod tests {
     }
 
     #[test]
+    fn the_old_apps_default_name_becomes_plots_own() {
+        let copied: crate::Prefs = serde_json::from_str(r#"{"userName": "GridCraft User"}"#).unwrap();
+        assert_eq!(copied.user_name, crate::Prefs::default().user_name);
+        assert!(!copied.user_name.contains("GridCraft"));
+        let chosen: crate::Prefs = serde_json::from_str(r#"{"userName": "Ann"}"#).unwrap();
+        assert_eq!(chosen.user_name, "Ann", "a name the user chose is kept");
+    }
+
+    #[test]
     fn formula_bar_toggles_without_a_workbook_and_defaults_to_shown() {
         let mut s = Session::new();
         assert!(s.prefs.formula_bar);
