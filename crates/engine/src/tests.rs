@@ -4094,7 +4094,7 @@ fn xls_import_keeps_formulas_and_never_saves_back_to_xls() {
     assert_eq!(plot_xlsx::sniff(&bytes), plot_xlsx::Format::Xls);
     let mut s = s();
     let r = s.execute("file.open", json!({"name": "legacy.xls", "base64": crate::io::base64_encode(&bytes)})).unwrap();
-    assert!(r["warnings"][0].as_str().unwrap().contains("97-2003"));
+    assert!(r["warnings"][0].as_str().unwrap().contains("older .xls workbook"));
     assert_eq!(r["sheets"], json!(["Old"]));
     let d = s.doc().unwrap();
     assert!(d.path.is_none());

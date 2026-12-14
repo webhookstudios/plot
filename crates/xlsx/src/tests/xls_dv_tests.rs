@@ -102,7 +102,7 @@ fn hex(s: &str) -> Vec<u8> {
 }
 
 const SKIPPED: &str = "Some data validation rules in .xls files could not be read and were skipped.";
-const IGNORED: &str = "Some data validation records in .xls files were ignored, as Excel ignores them: they have no DVal record before them, or come after the number of rules it gives.";
+const IGNORED: &str = "Some data validation records in .xls files were ignored, as other spreadsheet apps ignore them: they have no DVal record before them, or come after the number of rules it gives.";
 
 /// Each kind of rule, as Excel writes it, gives what the `.xlsx` reader gives for the same rule.
 #[test]

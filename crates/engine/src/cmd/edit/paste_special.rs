@@ -723,7 +723,7 @@ pub(crate) fn check_python_fits(py: &plot_model::PyCode, sheet: &str, at: CellRe
         return Ok(());
     }
     Err(EngineError::Other(format!(
-        "The edit would make the Python code in {}!{} longer than Excel's {}-character formula limit, so nothing was changed. Shorten the code first.",
+        "The edit would make the Python code in {}!{} longer than the {}-character formula limit, so nothing was changed. Shorten the code first.",
         plot_formula::quote_sheet(sheet),
         at.a1(),
         plot_model::python::MAX_FORMULA_CHARS

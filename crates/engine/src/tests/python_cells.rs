@@ -450,7 +450,7 @@ fn an_edit_that_would_make_python_code_too_long_is_refused() {
     let other = s.doc().unwrap().wb.sheet(1).unwrap().name.clone();
     let refused = |e: crate::EngineError, cell: &str| {
         let e = e.to_string();
-        assert!(e.contains(&format!("!{cell} longer than Excel's 8192-character")) && e.contains("nothing was changed"), "{e}");
+        assert!(e.contains(&format!("!{cell} longer than the 8192-character")) && e.contains("nothing was changed"), "{e}");
     };
     // A sheet rename that lengthens a reference.
     let a1 = at_the_limit(&format!("a = xl(\"{other}!B2\")"));

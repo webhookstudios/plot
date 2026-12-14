@@ -17,7 +17,7 @@ vendor: Webhook Studios
 homepage: https://github.com/webhookstudios/plot
 license: MIT OR Apache-2.0
 description: |-
-  Open-source, native spreadsheet that works the way Excel users expect.
+  Open-source, native spreadsheet from Webhook Studios, part of the Sedge office apps.
   Opens and saves .xlsx workbooks and CSV/TSV files; hundreds of worksheet
   functions; formatting, sorting, filtering and charts.
   Includes plot-cli, a headless evaluator, converter and command runner.

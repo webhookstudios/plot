@@ -3,7 +3,7 @@ name = "plot-ui-egui"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Plot egui frontend (Excel-style UI); swappable — nothing below depends on it"
+description = "Plot egui frontend (the Sedge spreadsheet interface); swappable — nothing below depends on it"
 
 [lints]
 workspace = true

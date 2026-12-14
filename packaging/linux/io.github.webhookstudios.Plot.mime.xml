@@ -14,7 +14,7 @@
     <glob pattern="*.xlsm"/>
   </mime-type>
   <mime-type type="application/vnd.ms-excel.sheet.binary.macroEnabled.12">
-    <comment>Excel binary workbook</comment>
+    <comment>Binary workbook</comment>
     <glob pattern="*.xlsb"/>
   </mime-type>
   <mime-type type="application/vnd.oasis.opendocument.spreadsheet">

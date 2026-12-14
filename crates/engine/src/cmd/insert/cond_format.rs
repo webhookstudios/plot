@@ -104,7 +104,10 @@ fn check_cf_formula(cmd: &str, what: &str, formula: &str) -> Result<()> {
     // Strip exactly one leading '=', the way the XLSX writer does: a value like '===A1'
     // only parses after several strips and would still be saved unparseable. (#1999 review)
     if plot_formula::parse(formula.strip_prefix('=').unwrap_or(formula)).is_err() {
-        return Err(bad(cmd, format!("invalid {what} formula `{formula}` — it does not parse; Excel would reject the saved file")));
+        return Err(bad(
+            cmd,
+            format!("invalid {what} formula `{formula}` — it does not parse; the saved file would not open in other spreadsheet apps"),
+        ));
     }
     Ok(())
 }

@@ -26,8 +26,7 @@ pub(crate) fn invalid(msg: impl Into<String>) -> IoError {
 }
 
 /// The message for an encrypted workbook (a FilePass record).
-const ENCRYPTED: &str =
-    "this .xls workbook is password-protected (encrypted). Plot can't open encrypted .xls files; remove the password in Excel and try again.";
+const ENCRYPTED: &str = "this .xls workbook is password-protected (encrypted). Plot can't open encrypted .xls files; remove the password in the app that set it and try again.";
 
 /// Whether the bytes are a compound file holding an Excel workbook stream (BIFF8 `Workbook`
 /// or BIFF5 `Book`).
@@ -50,7 +49,7 @@ pub fn read_xls_with(bytes: &[u8], functions: FunctionInfo) -> Result<(Workbook,
 fn error(e: x::Error) -> IoError {
     match e {
         x::Error::Encrypted => invalid(ENCRYPTED),
-        x::Error::Biff5 => invalid("Excel 5.0/95 workbooks (BIFF5) are not supported; save the file as .xlsx in Excel and try again."),
+        x::Error::Biff5 => invalid("Workbooks from 1995 and earlier (BIFF5) are not supported; save the file as .xlsx in another app and try again."),
         x::Error::TooLarge(why) => IoError::TooLarge(format!("XLS: {why}")),
         x::Error::Invalid(why) => invalid(why),
         e => invalid(e.to_string()),
@@ -64,7 +63,7 @@ fn warning(w: &x::Warning) -> String {
         W::ShortFormatting => "Some cell formatting records were shorter than expected; the formatting present was kept.".into(),
         W::ShortNumberFormat => "Some number formats were shorter than their declared length; the characters present were kept.".into(),
         W::ChartSheet => "Chart sheets in .xls files are not imported yet and were skipped.".into(),
-        W::MacroSheet => "Excel 4.0 macro sheets were skipped.".into(),
+        W::MacroSheet => "Old-style macro sheets (from 1992-era workbooks) were skipped.".into(),
         W::OtherSheet => "VBA modules and other non-worksheet sheets were skipped.".into(),
         W::DialogSheet => "Dialog sheets and unreadable sheets were skipped.".into(),
         W::MissingSharedString => "Some cells refer to missing shared strings and were left empty.".into(),
@@ -74,7 +73,7 @@ fn warning(w: &x::Warning) -> String {
         W::PicturesSkipped => "Some pictures in .xls files were skipped.".into(),
         W::ConditionalFormattingSkipped | W::ConditionalFormatting12 => "Some conditional formatting in .xls files was not imported.".into(),
         W::DataValidationSkipped => "Some data validation rules in .xls files could not be read and were skipped.".into(),
-        W::DataValidationIgnored => "Some data validation records in .xls files were ignored, as Excel ignores them: they have no DVal record before them, or come after the number of rules it gives.".into(),
+        W::DataValidationIgnored => "Some data validation records in .xls files were ignored, as other spreadsheet apps ignore them: they have no DVal record before them, or come after the number of rules it gives.".into(),
         W::Hyperlinks => "Hyperlinks in .xls files are not imported yet.".into(),
         W::PivotTables => "PivotTables in .xls files are not imported yet; their values were kept.".into(),
         W::CellsOutsideGrid(n) => format!("{n} cells outside the grid were skipped."),
@@ -146,7 +145,7 @@ pub(crate) fn read_xls_budgeted(bytes: &[u8], limits: x::Limits, functions: Func
     // The overview comes first.
     report.warnings.insert(
         0,
-        "Imported from an Excel 97-2003 (.xls) workbook: values, formulas, cell formatting, merged cells, column widths, row heights, defined names and data validation were read. Charts, pictures, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.".into(),
+        "Imported from an older .xls workbook: values, formulas, cell formatting, merged cells, column widths, row heights, defined names and data validation were read. Charts, pictures, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.".into(),
     );
     Ok((wb, report))
 }

@@ -129,7 +129,7 @@ fn decrypt_message(name: &str, e: plot_xlsx::DecryptError) -> String {
     match e {
         plot_xlsx::DecryptError::WrongPassword => format!("{WRONG_PASSWORD} Check that Caps Lock is off and try again."),
         plot_xlsx::DecryptError::Unsupported(scheme) => {
-            format!("'{name}' uses {scheme} encryption, which Plot can't open yet. Remove the password in Excel and try again.")
+            format!("'{name}' uses {scheme} encryption, which Plot can't open yet. Remove the password in the app that set it and try again.")
         }
         plot_xlsx::DecryptError::Malformed(detail) => format!("We can't open '{name}': the encrypted file is damaged ({detail})."),
     }
@@ -253,7 +253,7 @@ pub fn enforce_python_limits(wb: &mut Workbook) -> Vec<String> {
     let Some(first) = long.first() else { return vec![] };
     let more = if long.len() > 1 { format!(" (and {} more)", long.len() - 1) } else { String::new() };
     vec![format!(
-        "A Python cell's code is longer than Excel's {}-character formula limit, so {first}{more} kept only its last calculated value.",
+        "A Python cell's code is longer than the {}-character formula limit, so {first}{more} kept only its last calculated value.",
         plot_model::python::MAX_FORMULA_CHARS
     )]
 }
@@ -278,9 +278,7 @@ fn read_plain(name: &str, bytes: &[u8], csv_as_text: bool) -> Result<(Workbook, 
         return Ok((wb, report.warnings));
     }
     if sniffed == plot_xlsx::Format::LegacyBinary {
-        return Err(EngineError::Other(format!(
-            "'{name}' is a legacy binary file but not an Excel workbook (no workbook stream). Plot can't open it."
-        )));
+        return Err(EngineError::Other(format!("'{name}' is a legacy binary file but not a workbook (no workbook stream). Plot can't open it.")));
     }
     // Content wins over the extension: an ODS or XLSB package is imported as what it is,
     // whatever it is called; the extension only decides when the bytes don't say.
@@ -517,7 +515,7 @@ pub fn save_bytes_as(wb: &Workbook, path: &str, kind: FileKind) -> Result<Vec<u8
                 .map_err(|e| EngineError::Other(e.to_string()))
         }
         FileKind::Xls => {
-            Err(EngineError::Other("Excel 97-2003 (.xls) is supported for import only. Save as .xlsx or another supported export format.".into()))
+            Err(EngineError::Other("Older .xls workbooks can be opened but not saved. Save as .xlsx or another supported export format.".into()))
         }
         FileKind::Xlsb => Err(EngineError::Other("XLSB is supported for data import only. Save as .xlsx or another supported export format.".into())),
         FileKind::Ods => Err(EngineError::Other("ODS is supported for data import only. Save as .xlsx or another supported export format.".into())),

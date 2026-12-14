@@ -557,7 +557,7 @@ fn encryption_no_password_opens_is_reported_without_asking_for_one() {
 fn other_compound_files_are_not_called_encrypted() {
     let err = open_bytes("old.doc", &cfb(&["WordDocument", "\u{5}SummaryInformation"])).unwrap_err();
     let msg = err.to_string();
-    assert!(msg.contains("not an Excel workbook"), "got: {msg}");
+    assert!(msg.contains("not a workbook"), "got: {msg}");
     assert!(!msg.contains("password"), "got: {msg}");
 }
 

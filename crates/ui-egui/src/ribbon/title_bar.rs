@@ -140,7 +140,7 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
                         app.run_or_alert("file.exportPdf", json!({}));
                     }
                     for (label, fmt) in
-                        [("Save a Copy as Excel Workbook (.xlsx)…", "xlsx"), ("Export as CSV…", "csv"), ("Export as Web Page (.html)…", "html")]
+                        [("Save a Copy as .xlsx Workbook…", "xlsx"), ("Export as CSV…", "csv"), ("Export as Web Page (.html)…", "html")]
                     {
                         if ui.button(label).clicked() {
                             app.open_dialog("saveCopy", json!({"format": fmt}));

@@ -379,9 +379,9 @@ fn download(name: &str, bytes: &[u8]) -> Result<(), String> {
         let _ = js_sys::Reflect::set(&accept_obj, &JsValue::from_str(mime), &exts_arr);
 
         let type_desc = match ext.as_str() {
-            "xlsx" => "Excel Workbook (*.xlsx)",
-            "xlsm" => "Excel Macro-Enabled Workbook (*.xlsm)",
-            "xlsb" => "Excel Binary Workbook (*.xlsb)",
+            "xlsx" => "Workbook (*.xlsx)",
+            "xlsm" => "Macro-Enabled Workbook (*.xlsm)",
+            "xlsb" => "Binary Workbook (*.xlsb)",
             "ods" => "OpenDocument Spreadsheet (*.ods)",
             "csv" => "CSV (Comma delimited) (*.csv)",
             "tsv" => "Tab Delimited Text (*.tsv)",
