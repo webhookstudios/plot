@@ -26,10 +26,14 @@ mod print;
 use options::{options, platform};
 use print::print;
 
-/// Width of the navigation column.
-const NAV_W: f32 = 196.0;
+/// Width of the side bar.
+const NAV_W: f32 = 236.0;
+/// Space between the side bar's edge and its rows.
+const NAV_PAD: f32 = 12.0;
 /// Width of the content column (pages are left-aligned like a document, not stretched).
-const CONTENT_W: f32 = 760.0;
+const CONTENT_W: f32 = 1120.0;
+/// Gap between cards in a row.
+const CARD_GAP: f32 = 20.0;
 
 /// A Backstage page.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -167,58 +171,66 @@ pub fn show(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(&ctx);
     let lang = app.ui.language;
     let mut out = Outcome::default();
-    let (nav_bg, nav_text, nav_sel) =
-        if t.dark { (t.accent_soft, t.text, Color32::from_white_alpha(30)) } else { (t.accent, Color32::WHITE, Color32::from_black_alpha(46)) };
+    // The side bar sits a step off the page, as in the other Sedge apps (Fireside, Fleece).
+    let nav_bg = t.window;
+    let page_bg = t.ribbon;
     egui::Panel::left("backstage_nav")
         .exact_size(NAV_W)
         .resizable(false)
         .frame(egui::Frame::NONE.fill(nav_bg).inner_margin(egui::Margin { left: 0, right: 0, top: 10, bottom: 10 }))
         .show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
-            if nav_item(ui, Icon::Back, lang.tr("Back"), false, nav_text, nav_sel).clicked() {
+            let edge = ui.max_rect();
+            ui.painter().line_segment([edge.right_top() - vec2(0.0, 10.0), edge.right_bottom() + vec2(0.0, 10.0)], Stroke::new(1.0, t.separator));
+            if nav_item(ui, Icon::Back, lang.tr("Back"), false, &t).clicked() {
                 out.close = true;
             }
-            ui.add_space(10.0);
+            brand(ui, &t);
+            if new_button(ui, lang.tr("New workbook"), &t).clicked() {
+                app.run_or_alert("file.new", json!({}));
+                out.close = true;
+            }
+            ui.add_space(14.0);
             for page in [Page::Home, Page::New, Page::Open] {
-                if nav_item(ui, page.icon(), lang.tr(page.label()), bs.page == page, nav_text, nav_sel).clicked() {
+                if nav_item(ui, page.icon(), lang.tr(page.label()), bs.page == page, &t).clicked() {
                     out.page = Some(page);
                 }
             }
-            nav_separator(ui, nav_text);
-            if nav_item(ui, Page::Info.icon(), lang.tr("Info"), bs.page == Page::Info, nav_text, nav_sel).clicked() {
+            nav_section(ui, lang.tr("This workbook"), &t);
+            if nav_item(ui, Page::Info.icon(), lang.tr("Info"), bs.page == Page::Info, &t).clicked() {
                 out.page = Some(Page::Info);
             }
-            if nav_item(ui, Icon::Save, lang.tr("Save"), false, nav_text, nav_sel).clicked() {
+            if nav_item(ui, Icon::Save, lang.tr("Save"), false, &t).clicked() {
                 save(app, &mut out);
             }
             for page in [Page::SaveAs, Page::Print, Page::Export] {
-                if nav_item(ui, page.icon(), lang.tr(page.label()), bs.page == page, nav_text, nav_sel).clicked() {
+                if nav_item(ui, page.icon(), lang.tr(page.label()), bs.page == page, &t).clicked() {
                     out.page = Some(page);
                 }
             }
-            if nav_item(ui, Icon::Close, lang.tr("Close"), false, nav_text, nav_sel).clicked() {
+            if nav_item(ui, Icon::Close, lang.tr("Close"), false, &t).clicked() {
                 // A cell still being edited is part of the workbook; Close keeps the unsaved prompt.
                 if app.commit_edit(0, 0, false, false) {
                     app.run_or_alert("file.close", json!({}));
                     out.close = true;
                 }
             }
-            // Bottom up: Account sits just above Options, as in Excel.
+            // Bottom up: Account sits just above Options.
             ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
                 for page in [Page::Options, Page::Account] {
-                    if nav_item(ui, page.icon(), lang.tr(page.label()), bs.page == page, nav_text, nav_sel).clicked() {
+                    if nav_item(ui, page.icon(), lang.tr(page.label()), bs.page == page, &t).clicked() {
                         out.page = Some(page);
                     }
                 }
             });
         });
-    egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.ribbon)).show(ui, |ui| {
+    egui::CentralPanel::default().frame(egui::Frame::NONE.fill(page_bg)).show(ui, |ui| {
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            egui::Frame::NONE.inner_margin(egui::Margin { left: 44, right: 32, top: 26, bottom: 32 }).show(ui, |ui| {
-                ui.set_max_width(CONTENT_W);
+            egui::Frame::NONE.inner_margin(egui::Margin { left: 48, right: 40, top: 34, bottom: 40 }).show(ui, |ui| {
+                ui.set_max_width(ui.available_width().min(CONTENT_W));
                 // Home opens with the start screen's own heading instead of the page name.
                 if bs.page != Page::Home {
-                    ui.label(RichText::new(lang.tr(bs.page.label())).font(theme::ui_font(28.0)).color(t.text));
+                    ui.label(RichText::new(lang.tr(page_title(bs.page))).font(theme::display(30.0)).color(t.text));
                     ui.add_space(18.0);
                 }
                 match bs.page {
@@ -271,26 +283,100 @@ fn save(app: &mut SheetApp, out: &mut Outcome) {
 
 // ---------------------------------------------------------------- navigation
 
-/// Allocates and paints one Backstage navigation row: selected or hover fill, icon, label and button semantics. Returns the row's click response.
-fn nav_item(ui: &mut Ui, icon: Icon, label: &str, selected: bool, text: Color32, sel: Color32) -> egui::Response {
+/// Allocates and paints one side-bar row: a rounded pill, tinted with the accent for the current
+/// page. Returns the row's click response.
+fn nav_item(ui: &mut Ui, icon: Icon, label: &str, selected: bool, t: &Tokens) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(NAV_W, 38.0), Sense::click());
     resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, label));
     let p = ui.painter();
+    let row = rect.shrink2(vec2(NAV_PAD, 2.0));
     if selected {
-        p.rect_filled(rect, 0.0, sel);
-        p.rect_filled(Rect::from_min_size(rect.min, vec2(4.0, rect.height())), 0.0, text);
+        p.rect_filled(row, 10.0, accent_tint(t));
     } else if resp.hovered() {
-        p.rect_filled(rect, 0.0, sel.gamma_multiply(0.55));
+        p.rect_filled(row, 10.0, t.hover);
     }
-    icons::paint(p, Rect::from_center_size(pos2(rect.left() + 30.0, rect.center().y), vec2(17.0, 17.0)), icon, text);
-    p.text(pos2(rect.left() + 50.0, rect.center().y), Align2::LEFT_CENTER, label, theme::ui_font(14.0), text);
+    if resp.has_focus() {
+        p.rect_stroke(row, 10.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+    }
+    icons::paint(
+        p,
+        Rect::from_center_size(pos2(row.left() + 20.0, row.center().y), vec2(17.0, 17.0)),
+        icon,
+        if selected { t.accent } else { t.text },
+    );
+    let font = if selected { theme::ui_bold(13.5) } else { theme::ui_font(13.5) };
+    p.text(pos2(row.left() + 42.0, row.center().y), Align2::LEFT_CENTER, label, font, t.text);
     resp
 }
 
-fn nav_separator(ui: &mut Ui, text: Color32) {
-    let (rect, _) = ui.allocate_exact_size(vec2(NAV_W, 17.0), Sense::hover());
-    let y = rect.center().y;
-    ui.painter().line_segment([pos2(rect.left() + 20.0, y), pos2(rect.right() - 20.0, y)], Stroke::new(1.0, text.gamma_multiply(0.35)));
+/// The accent at a low strength over the side bar: the current page's pill and quiet highlights.
+fn accent_tint(t: &Tokens) -> Color32 {
+    let a = t.accent;
+    let k = if t.dark { 0.24 } else { 0.14 };
+    let base = t.window;
+    let mix = |c: u8, b: u8| (f32::from(b) + (f32::from(c) - f32::from(b)) * k).round() as u8;
+    Color32::from_rgb(mix(a.r(), base.r()), mix(a.g(), base.g()), mix(a.b(), base.b()))
+}
+
+/// The app's mark and name at the top of the side bar.
+fn brand(ui: &mut Ui, t: &Tokens) {
+    let (r, _) = ui.allocate_exact_size(vec2(NAV_W, 56.0), Sense::hover());
+    let logo = Rect::from_center_size(pos2(r.left() + NAV_PAD + 18.0, r.center().y), vec2(30.0, 30.0));
+    if let Some(tex) = app_mark(ui.ctx()) {
+        ui.painter().image(tex.id(), logo, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
+    }
+    ui.painter().text(pos2(logo.right() + 10.0, r.center().y + 1.0), Align2::LEFT_CENTER, "Plot", theme::display(22.0), t.text);
+}
+
+/// Plot's app icon as a texture, decoded once.
+fn app_mark(ctx: &egui::Context) -> Option<egui::TextureHandle> {
+    let id = egui::Id::unique("plot.backstage.mark");
+    if let Some(tex) = ctx.data(|d| d.get_temp::<egui::TextureHandle>(id)) {
+        return Some(tex);
+    }
+    let png = include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/io.github.webhookstudios.Plot.png");
+    let rgba = image::load_from_memory(png).ok()?.to_rgba8();
+    let size = [rgba.width() as usize, rgba.height() as usize];
+    let tex = ctx.load_texture("plot.backstage.mark", egui::ColorImage::from_rgba_unmultiplied(size, rgba.as_raw()), egui::TextureOptions::LINEAR);
+    ctx.data_mut(|d| d.insert_temp(id, tex.clone()));
+    Some(tex)
+}
+
+/// The side bar's New workbook button: the accent, full width.
+fn new_button(ui: &mut Ui, label: &str, t: &Tokens) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(NAV_W, 42.0), Sense::click());
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+    let b = rect.shrink2(vec2(NAV_PAD, 1.0));
+    let fill = if resp.is_pointer_button_down_on() {
+        t.accent_dark
+    } else if resp.hovered() {
+        t.accent.gamma_multiply(0.92)
+    } else {
+        t.accent
+    };
+    let p = ui.painter();
+    p.rect_filled(b, 10.0, fill);
+    if resp.has_focus() {
+        p.rect_stroke(b.expand(2.0), 12.0, Stroke::new(1.5, t.accent), StrokeKind::Outside);
+    }
+    icons::paint(p, Rect::from_center_size(pos2(b.left() + 20.0, b.center().y), vec2(15.0, 15.0)), Icon::Plus, t.on_accent);
+    p.text(pos2(b.left() + 38.0, b.center().y), Align2::LEFT_CENTER, label, theme::ui_bold(13.5), t.on_accent);
+    resp
+}
+
+/// A small dim caption over a group of side-bar rows.
+fn nav_section(ui: &mut Ui, text: &str, t: &Tokens) {
+    let (rect, _) = ui.allocate_exact_size(vec2(NAV_W, 34.0), Sense::hover());
+    ui.painter().text(pos2(rect.left() + NAV_PAD + 10.0, rect.bottom() - 8.0), Align2::LEFT_BOTTOM, text, theme::ui_bold(11.5), t.text_dim);
+}
+
+/// A page's heading: the side bar's short names read as titles here (English; translated when drawn).
+fn page_title(page: Page) -> &'static str {
+    match page {
+        Page::New => "Start something new",
+        Page::Open => "Open a workbook",
+        p => p.label(),
+    }
 }
 
 // ---------------------------------------------------------------- shared pieces
@@ -298,8 +384,8 @@ fn nav_separator(ui: &mut Ui, text: Color32) {
 fn section(ui: &mut Ui, lang: Language, title: &str) {
     let t = Tokens::get(ui.ctx());
     ui.add_space(6.0);
-    ui.label(RichText::new(lang.tr(title)).font(theme::ui_bold(15.0)).color(t.text));
-    ui.add_space(8.0);
+    ui.label(RichText::new(lang.tr(title)).font(theme::display(19.0)).color(t.text));
+    ui.add_space(12.0);
 }
 
 fn dim(ui: &mut Ui, text: &str) {
@@ -307,28 +393,44 @@ fn dim(ui: &mut Ui, text: &str) {
     ui.label(RichText::new(text).font(theme::ui_font(12.5)).color(t.text_dim));
 }
 
-/// A new-workbook tile: a small sheet drawn in code over its name.
-fn tile(ui: &mut Ui, label: &str, sample: Option<usize>) -> egui::Response {
+/// How many cards fit across `width` and how wide each is (at least `min_w`, at most `max_w`).
+fn card_fit(width: f32, min_w: f32, max_w: f32) -> (usize, f32) {
+    // A little slack: egui rounds each card to whole pixels, and a row that is exactly full wraps.
+    let width = width - 4.0;
+    let cols = (((width + CARD_GAP) / (min_w + CARD_GAP)).floor() as usize).max(1);
+    (cols, ((width - CARD_GAP * (cols as f32 - 1.0)) / cols as f32).min(max_w).max(1.0))
+}
+
+/// A new-workbook card: a small sheet drawn in code, rounded, over its name and `caption`.
+fn tile(ui: &mut Ui, label: &str, caption: &str, sample: Option<usize>, width: f32) -> egui::Response {
     let t = Tokens::get(ui.ctx());
-    let (rect, resp) = ui.allocate_exact_size(vec2(150.0, 140.0), Sense::click());
+    let thumb_h = (width * 0.62).round();
+    let (rect, resp) = ui.allocate_exact_size(vec2(width, thumb_h + 50.0), Sense::click());
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+    let lit = resp.hovered() || resp.has_focus();
     let p = ui.painter();
-    let thumb = Rect::from_min_size(rect.min, vec2(rect.width(), 104.0));
-    p.rect_filled(thumb, 4.0, t.grid_bg);
-    let edge = if resp.hovered() { Stroke::new(2.0, t.accent) } else { Stroke::new(1.0, t.ribbon_border) };
-    let inner = thumb.shrink(10.0);
+    let thumb = Rect::from_min_size(rect.min, vec2(rect.width(), thumb_h));
+    let shadow = egui::epaint::Shadow {
+        offset: [0, if lit { 6 } else { 2 }],
+        blur: if lit { 18 } else { 8 },
+        spread: 0,
+        color: if lit { t.shadow } else { t.shadow.gamma_multiply(0.6) },
+    };
+    p.add(shadow.as_shape(thumb, 10.0));
+    p.rect_filled(thumb, 10.0, t.grid_bg);
+    let inner = thumb.shrink2(vec2(14.0, 12.0));
     let (rows, cols) = (7, 4);
     let (rh, cw) = (inner.height() / rows as f32, inner.width() / cols as f32);
     if let Some(i) = sample {
         // A header band and a few "values" so each sample reads differently from a blank book.
-        p.rect_filled(Rect::from_min_size(inner.min, vec2(inner.width(), rh)), 0.0, t.accent_soft);
+        p.rect_filled(Rect::from_min_size(inner.min, vec2(inner.width(), rh)), 2.0, t.accent_soft);
         for r in 1..rows {
             let len = ((r * (i + 2) * 7 + i * 3) % 10) as f32 / 10.0;
             let bar = Rect::from_min_size(
                 pos2(inner.left() + cw + 3.0, inner.top() + r as f32 * rh + 3.0),
                 vec2((cw * 3.0 - 6.0) * (0.25 + 0.75 * len), rh - 6.0),
             );
-            p.rect_filled(bar, 1.0, t.accent.gamma_multiply(0.75));
+            p.rect_filled(bar, 2.0, t.accent.gamma_multiply(0.75));
         }
     }
     for r in 0..=rows {
@@ -339,9 +441,14 @@ fn tile(ui: &mut Ui, label: &str, sample: Option<usize>) -> egui::Response {
         let x = inner.left() + c as f32 * cw;
         p.line_segment([pos2(x, inner.top()), pos2(x, inner.bottom())], Stroke::new(1.0, t.gridline));
     }
-    p.rect_stroke(thumb, 4.0, edge, StrokeKind::Inside);
-    let galley = p.layout(label.to_string(), theme::ui_font(12.5), t.text, rect.width());
-    p.galley(pos2(rect.left(), thumb.bottom() + 6.0), galley, t.text);
+    let ring = if lit { Stroke::new(2.0, t.accent) } else { Stroke::new(1.0, t.ribbon_border) };
+    p.rect_stroke(thumb, 10.0, ring, StrokeKind::Outside);
+    let galley = p.layout(label.to_string(), theme::ui_bold(13.0), t.text, rect.width());
+    let name_h = galley.size().y.min(18.0);
+    p.galley(pos2(rect.left() + 2.0, thumb.bottom() + 10.0), galley, t.text);
+    if !caption.is_empty() {
+        p.text(pos2(rect.left() + 2.0, thumb.bottom() + 14.0 + name_h), Align2::LEFT_TOP, caption, theme::ui_font(11.5), t.text_dim);
+    }
     resp
 }
 
@@ -403,10 +510,11 @@ fn your_templates(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
     ui.add_space(22.0);
     section(ui, lang, "Your templates");
     let mine = personal_templates(app);
+    let (_, w) = card_fit(ui.available_width(), 160.0, 220.0);
     ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = vec2(18.0, 14.0);
+        ui.spacing_mut().item_spacing = vec2(CARD_GAP, 18.0);
         for (name, path) in &mine {
-            if tile(ui, name, None).clicked() {
+            if tile(ui, name, lang.tr("Your template"), None, w).clicked() {
                 app.run_or_alert("file.newFromTemplate", json!({"path": path.to_string_lossy()}));
                 out.close = true;
             }
@@ -416,21 +524,24 @@ fn your_templates(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
         dim(ui, lang.tr("Workbooks you add here open as new copies, ready to fill in."));
         ui.add_space(6.0);
     }
-    if square_button(ui, Icon::Plus, lang.tr("Add a template…")).clicked() {
+    ui.add_space(4.0);
+    if pill(ui, Icon::Plus, lang.tr("Add a template…")).clicked() {
         add_template(app);
     }
 }
 
-fn new_tiles(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
+fn new_tiles(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome, one_row: bool) {
     let lang = app.ui.language;
+    let (cols, w) = card_fit(ui.available_width(), 160.0, 220.0);
+    let samples = if one_row { cols.saturating_sub(1) } else { usize::MAX };
     ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = vec2(18.0, 14.0);
-        if tile(ui, lang.tr("Blank workbook"), None).clicked() {
+        ui.spacing_mut().item_spacing = vec2(CARD_GAP, 18.0);
+        if tile(ui, lang.tr("Blank workbook"), lang.tr("Start from nothing"), None, w).clicked() {
             app.run_or_alert("file.new", json!({}));
             out.close = true;
         }
-        for (i, (name, title)) in plot_engine::sample::SAMPLES.iter().enumerate() {
-            if tile(ui, title, Some(i)).clicked() {
+        for (i, (name, title)) in plot_engine::sample::SAMPLES.iter().enumerate().take(samples) {
+            if tile(ui, title, lang.tr("Sample"), Some(i), w).clicked() {
                 app.run_or_alert("file.new", json!({"sample": name}));
                 out.close = true;
             }
@@ -455,10 +566,21 @@ fn recent_list(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Ou
     let t = Tokens::get(ui.ctx());
     let lang = app.ui.language;
     if app.ui.recent.is_empty() {
-        dim(ui, lang.tr("No recent workbooks yet."));
+        empty_card(ui, lang.tr("No recent workbooks yet."), lang.tr("Workbooks you open show up here. Use Open to browse for one."));
         return;
     }
-    let width = ui.available_width().min(CONTENT_W);
+    egui::Frame::NONE.fill(t.window).corner_radius(14.0).inner_margin(egui::Margin::same(6)).show(ui, |ui| {
+        ui.set_width(ui.available_width().min(CONTENT_W) - 12.0);
+        recent_rows(app, ui, bs, out, limit);
+    });
+}
+
+/// The rows of [`recent_list`], inside its card.
+fn recent_rows(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome, limit: usize) {
+    let t = Tokens::get(ui.ctx());
+    let lang = app.ui.language;
+    ui.spacing_mut().item_spacing.y = 2.0;
+    let width = ui.available_width();
     // What the file system has said so far; the rest arrives in later frames (see `RecentFiles`).
     let known = bs.recent.known(ui.ctx(), &app.ui.recent);
     // The web build has no files to ask about, and a narrow window leaves the names their room.
@@ -476,18 +598,20 @@ fn recent_list(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Ou
     let now = crate::now_ms() / 1000.0;
     for path in app.ui.recent.iter().take(limit).cloned().collect::<Vec<_>>() {
         let (name, folder) = split_path(&path);
-        let (rect, resp) = ui.allocate_exact_size(vec2(width, 44.0), Sense::click());
+        let (rect, resp) = ui.allocate_exact_size(vec2(width, 52.0), Sense::click());
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &name));
         let p = ui.painter();
-        if resp.hovered() {
-            p.rect_filled(rect, 4.0, t.hover);
+        if resp.hovered() || resp.has_focus() {
+            p.rect_filled(rect, 10.0, t.hover);
         }
-        icons::paint(p, Rect::from_center_size(pos2(rect.left() + 20.0, rect.center().y), vec2(20.0, 20.0)), Icon::Book, t.text);
+        let mark = Rect::from_center_size(pos2(rect.left() + 28.0, rect.center().y), vec2(34.0, 34.0));
+        p.rect_filled(mark, 8.0, accent_tint(&t));
+        icons::paint(p, mark.shrink(8.0), Icon::Book, t.accent);
         // A long name or folder stops short of the column instead of running under it.
         let room = if modified_w > 0.0 { rect.right() - modified_w - 14.0 } else { rect.right() };
         let text = p.with_clip_rect(Rect::from_min_max(rect.min, pos2(room, rect.bottom())).intersect(p.clip_rect()));
-        text.text(pos2(rect.left() + 42.0, rect.center().y - 8.0), Align2::LEFT_CENTER, &name, theme::ui_font(13.5), t.text);
-        text.text(pos2(rect.left() + 42.0, rect.center().y + 9.0), Align2::LEFT_CENTER, &folder, theme::ui_font(11.5), t.text_dim);
+        text.text(pos2(rect.left() + 56.0, rect.center().y - 8.0), Align2::LEFT_CENTER, &name, theme::ui_bold(13.5), t.text);
+        text.text(pos2(rect.left() + 56.0, rect.center().y + 10.0), Align2::LEFT_CENTER, &folder, theme::ui_font(11.5), t.text_dim);
         if modified_w > 0.0 {
             let (words, color) = match known.get(&path) {
                 Some(Modified::At(seconds)) => (age(lang, now - seconds), t.text_dim),
@@ -633,11 +757,10 @@ fn square_button(ui: &mut Ui, icon: Icon, label: &str) -> egui::Response {
 fn home(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) {
     let lang = app.ui.language;
     start_hero(app, ui, out);
-    ui.add_space(26.0);
-    section(ui, lang, "New");
-    new_tiles(app, ui, out);
-    your_templates(app, ui, out);
-    ui.add_space(22.0);
+    ui.add_space(34.0);
+    section_with_link(ui, lang, "Start with a sheet", "All templates", out, Page::New);
+    new_tiles(app, ui, out, true);
+    ui.add_space(30.0);
     section(ui, lang, "Recent");
     recent_list(app, ui, bs, out, 8);
     if app.ui.recent.len() > 8 {
@@ -646,45 +769,118 @@ fn home(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) 
             out.page = Some(Page::Open);
         }
     }
+    your_templates(app, ui, out);
 }
 
-/// The Sedge start screen heading: "Plot" in the display face, a line of what it is for, and the
-/// main actions as buttons (the primary one filled with the accent).
+/// A section heading with a link to `page` on the right.
+fn section_with_link(ui: &mut Ui, lang: Language, title: &str, link: &str, out: &mut Outcome, page: Page) {
+    let t = Tokens::get(ui.ctx());
+    ui.add_space(6.0);
+    ui.horizontal(|ui| {
+        ui.label(RichText::new(lang.tr(title)).font(theme::display(19.0)).color(t.text));
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let text = RichText::new(format!("{}  →", lang.tr(link))).font(theme::ui_font(12.5)).color(t.accent);
+            if ui.add(egui::Label::new(text).sense(Sense::click())).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                out.page = Some(page);
+            }
+        });
+    });
+    ui.add_space(12.0);
+}
+
+/// The greeting at the top of Home, by the hour of the day (English; translated when drawn).
+fn greeting() -> &'static str {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        use chrono::Timelike;
+        match chrono::Local::now().hour() {
+            5..=11 => "Good morning",
+            12..=17 => "Good afternoon",
+            _ => "Good evening",
+        }
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        "Welcome back"
+    }
+}
+
+/// A secondary pill button on the page: an accent icon and a label on a quiet fill.
+fn pill(ui: &mut Ui, icon: Icon, label: &str) -> egui::Response {
+    let t = Tokens::get(ui.ctx());
+    let font = theme::ui_bold(13.0);
+    let text_w = ui.painter().layout_no_wrap(label.to_string(), font.clone(), t.text).size().x;
+    let (rect, resp) = ui.allocate_exact_size(vec2(text_w + 54.0, 36.0), Sense::click());
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+    let p = ui.painter();
+    let fill = if resp.is_pointer_button_down_on() {
+        t.pressed
+    } else if resp.hovered() {
+        t.hover
+    } else {
+        t.window
+    };
+    p.rect_filled(rect, 18.0, fill);
+    if resp.has_focus() {
+        p.rect_stroke(rect, 18.0, Stroke::new(1.5, t.accent), StrokeKind::Inside);
+    }
+    icons::paint(p, Rect::from_center_size(pos2(rect.left() + 22.0, rect.center().y), vec2(15.0, 15.0)), icon, t.accent);
+    p.text(pos2(rect.left() + 38.0, rect.center().y), Align2::LEFT_CENTER, label, font, t.text);
+    resp
+}
+
+/// A quiet rounded card for an empty list: a mark, a title and a line of help.
+fn empty_card(ui: &mut Ui, title: &str, detail: &str) {
+    let t = Tokens::get(ui.ctx());
+    let width = ui.available_width().min(CONTENT_W);
+    let (rect, _) = ui.allocate_exact_size(vec2(width, 84.0), Sense::hover());
+    let p = ui.painter();
+    p.rect_filled(rect, 14.0, t.window);
+    let mark = Rect::from_center_size(pos2(rect.left() + 42.0, rect.center().y), vec2(42.0, 42.0));
+    p.rect_filled(mark, 21.0, accent_tint(&t));
+    icons::paint(p, mark.shrink(11.0), Icon::Book, t.accent);
+    p.text(pos2(rect.left() + 78.0, rect.center().y - 9.0), Align2::LEFT_CENTER, title, theme::ui_bold(14.0), t.text);
+    p.text(pos2(rect.left() + 78.0, rect.center().y + 11.0), Align2::LEFT_CENTER, detail, theme::ui_font(12.5), t.text_dim);
+}
+
+/// The start screen's heading: a greeting in the display face, a line of what Plot is for, and
+/// quick actions as pills (the side bar holds New workbook).
 fn start_hero(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
     let t = Tokens::get(ui.ctx());
     let lang = app.ui.language;
+    ui.label(RichText::new(lang.tr(greeting())).font(theme::display(36.0)).color(t.text));
     ui.add_space(4.0);
-    ui.label(RichText::new("Plot").font(theme::display(40.0)).color(t.text));
-    ui.label(RichText::new(lang.tr("Spreadsheets, charts and tables.")).font(theme::ui_font(14.0)).color(t.text_dim));
-    ui.add_space(14.0);
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 10.0;
-        let primary = egui::Button::new(RichText::new(lang.tr("New workbook")).font(theme::ui_bold(13.5)).color(t.on_accent))
-            .fill(t.accent)
-            .corner_radius(8.0)
-            .min_size(vec2(132.0, 34.0));
-        if ui.add(primary).clicked() {
-            app.run_or_alert("file.new", json!({}));
-            out.close = true;
-        }
-        let plain = |label: &str| egui::Button::new(RichText::new(label).font(theme::ui_font(13.5))).corner_radius(8.0).min_size(vec2(110.0, 34.0));
-        if ui.add(plain(lang.tr("Open…"))).clicked() {
+    ui.label(RichText::new(lang.tr("Spreadsheets, charts and tables.")).font(theme::ui_font(14.5)).color(t.text_dim));
+    ui.add_space(18.0);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = vec2(10.0, 10.0);
+        if pill(ui, Icon::OpenFolder, lang.tr("Open…")).clicked() {
             out.page = Some(Page::Open);
         }
-        if ui.add(plain(lang.tr("Preferences"))).clicked() {
+        if pill(ui, Icon::Plus, lang.tr("Add a template…")).clicked() {
+            add_template(app);
+        }
+        if pill(ui, Icon::Settings, lang.tr("Preferences")).clicked() {
             out.page = Some(Page::Options);
         }
     });
 }
 
 fn new_page(app: &mut SheetApp, ui: &mut Ui, out: &mut Outcome) {
-    new_tiles(app, ui, out);
+    let t = Tokens::get(ui.ctx());
+    let lang = app.ui.language;
+    ui.label(RichText::new(lang.tr("Pick a sample to begin, or start from a blank sheet.")).font(theme::ui_font(14.5)).color(t.text_dim));
+    ui.add_space(22.0);
+    new_tiles(app, ui, out, false);
     your_templates(app, ui, out);
 }
 
 fn open_page(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outcome) {
+    let t = Tokens::get(ui.ctx());
     let lang = app.ui.language;
-    if square_button(ui, Icon::OpenFolder, lang.tr("Browse…")).clicked() {
+    ui.label(RichText::new(lang.tr("Pick up where you left off, or find a file on this computer.")).font(theme::ui_font(14.5)).color(t.text_dim));
+    ui.add_space(18.0);
+    if pill(ui, Icon::OpenFolder, lang.tr("Browse…")).clicked() {
         let before = app.session.active().map(|d| d.uid);
         app.open_dialog("open", json!({}));
         // Desktop pickers return at once; the web picker delivers later (see `SheetApp::logic`).
@@ -692,7 +888,7 @@ fn open_page(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Outc
             out.close = true;
         }
     }
-    ui.add_space(22.0);
+    ui.add_space(30.0);
     section(ui, lang, "Recent");
     recent_list(app, ui, bs, out, usize::MAX);
 }
