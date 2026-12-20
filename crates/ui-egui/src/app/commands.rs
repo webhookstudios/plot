@@ -248,6 +248,24 @@ impl SheetApp {
                 self.ui.palette = id.to_string();
                 Ok(json!({"id": id}))
             }
+            "view.followShared" => {
+                // "Apply to all apps": `on` true makes Plot follow the theme shared by the Sedge apps (and makes
+                // Plot's look the shared one), false keeps Plot's look its own; without `on`, reads it.
+                if let Some(on) = p.get("on").and_then(Json::as_bool) {
+                    self.set_follow_shared(on);
+                }
+                match self.follow_state() {
+                    Some((on, following, _)) => Ok(json!({"on": on, "following": following})),
+                    None => Err("the shared theme starts with the saved settings; this run has none".into()),
+                }
+            }
+            "view.openGrove" => {
+                if crate::sedge::shared::open_grove() {
+                    Ok(json!({"opened": true}))
+                } else {
+                    Err("Grove isn't installed".into())
+                }
+            }
             "view.animations" => {
                 self.ui.animations = p.get("on").and_then(Json::as_bool).unwrap_or(!self.ui.animations);
                 Ok(json!({"on": self.ui.animations}))

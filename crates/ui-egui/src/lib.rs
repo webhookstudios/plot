@@ -286,6 +286,8 @@ pub struct SheetApp {
     pub backstage: Option<backstage::Backstage>,
     pub message: Option<(String, String)>,
     pub toast: Option<(String, f64)>,
+    /// The shared theme across the Sedge apps (`sedge::theme_follow`).
+    pub theme_follow: crate::sedge::theme_follow::ThemeFollow,
     /// Dismissible info bar under the ribbon (open-time notices).
     pub notice: Option<Notice>,
     pub services: Services,

@@ -276,6 +276,8 @@ pub fn handle(app: &mut SheetApp, ctx: &egui::Context, method: &str, p: &Json) -
                     "Theme",
                     "{id?: sedge|birch|blossom|driftwood|dusk|ember|lantern|meadow|midnight|moss|sky|slate} → {id}; without id → {id, themes}",
                 ),
+                ("view.followShared", "Apply to all apps", "{on?: bool} → {on, following}; without on, reads it"),
+                ("view.openGrove", "Manage in Grove", "opens Grove's Appearance page → {opened}"),
                 ("view.animations", "Animations", "{on?: bool} (toggles without it) → {on}"),
                 ("options.autoComplete", "Enable AutoComplete for cell values", "{on?: bool} (toggles without it) → {on}"),
                 ("options.highlightActiveRow", "Highlight the active cell's row", "{on?: bool} (toggles without it) → {on}"),

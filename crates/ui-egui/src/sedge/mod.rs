@@ -12,7 +12,10 @@ pub mod local_models;
 pub mod panels;
 pub mod reports;
 pub mod setup;
+/// The shared theme (copied from sedge-design/rust/shared.rs).
+pub(crate) mod shared;
 pub mod shell;
+pub mod theme_follow;
 pub mod theme_menu;
 
 /// Whether `PLOT_CLASSIC_UI=1` asks for Plot's ribbon (the default for [`crate::Chrome::ribbon`]).

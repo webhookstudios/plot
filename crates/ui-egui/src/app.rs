@@ -40,6 +40,7 @@ impl SheetApp {
             backstage: None,
             message: None,
             toast: None,
+            theme_follow: Default::default(),
             notice: None,
             services,
             printing: Default::default(),
@@ -123,6 +124,7 @@ impl SheetApp {
         if let Some(answer) = self.desktop_theme.take_change() {
             self.desktop_dark = Some(answer);
         }
+        self.shared_theme_step(ctx);
         self.sync_theme_preference(ctx);
         self.sync_input_options(ctx);
         // The geometry captures are bound to. Native frames recorded it from their fresh

@@ -213,7 +213,12 @@ fn main_menu(app: &mut SheetApp, ui: &mut Ui) {
     let opener = icon(ui, Icon::More, "Main menu", true);
     egui::Popup::menu(&opener).show(|ui| {
         ui.set_min_width(220.0);
-        ui.menu_button(lang.tr("Theme"), |ui| super::theme_menu::palette_rows(app, ui));
+        ui.menu_button(lang.tr("Theme"), |ui| {
+            // The rows fill the menu's width, so without a cap the submenu grows to the window's.
+            ui.set_max_width(240.0);
+            super::theme_menu::palette_rows(app, ui);
+            super::theme_menu::follow_rows(app, ui);
+        });
         ui.menu_button(lang.tr("Light or dark"), |ui| super::theme_menu::mode_rows(app, ui));
         if ui.button(lang.tr("Change defaults…")).clicked() {
             app.ui.setup_open = true;

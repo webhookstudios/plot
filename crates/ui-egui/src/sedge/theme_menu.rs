@@ -64,6 +64,32 @@ pub fn menu(app: &mut SheetApp, ui: &mut Ui) {
     ui.separator();
     ui.label(egui::RichText::new(lang.tr("Appearance")).font(theme::ui_bold(12.0)).color(t.text_dim));
     mode_rows(app, ui);
+    follow_rows(app, ui);
+}
+
+/// "Apply to all apps" (`view.followShared`) with how many apps follow the shared look, and a way
+/// to Grove's Appearance page when Grove is installed. Nothing before the follower has started.
+pub fn follow_rows(app: &mut SheetApp, ui: &mut Ui) {
+    let Some((on, following, grove)) = app.follow_state() else { return };
+    let t = Tokens::get(ui.ctx());
+    let lang = app.ui.language;
+    ui.separator();
+    let mut value = on;
+    if ui.checkbox(&mut value, lang.tr("Apply to all apps")).changed() {
+        app.run_or_alert("view.followShared", json!({"on": value}));
+    }
+    let note = if !on {
+        lang.tr("Plot keeps its own look").to_string()
+    } else if following > 1 {
+        lang.tr("{count} apps follow it").replace("{count}", &following.to_string())
+    } else {
+        lang.tr("Only Plot so far").to_string()
+    };
+    ui.add(egui::Label::new(egui::RichText::new(note).font(theme::ui_font(11.5)).color(t.text_dim)).extend());
+    if grove && ui.link(lang.tr("Manage in Grove…")).clicked() {
+        app.run_or_alert("view.openGrove", json!({}));
+        ui.close();
+    }
 }
 
 /// A miniature of Plot in palette `id` beside `row`: title bar, ribbon tabs, a sheet, sheet tabs.
