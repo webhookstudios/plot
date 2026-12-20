@@ -22,7 +22,7 @@
 ## The Sedge interface
 
 Plot is part of the Sedge family of apps from Webhook Studios, with Quill (documents), Dais
-(slides) and Folio (PDFs). It shares their look:
+(slides) and Weave (PDFs). It shares their look:
 
 - **Format bar.** One row for the selection's font, size, style, colors, borders, alignment and
   number format.
@@ -41,6 +41,18 @@ Plot is part of the Sedge family of apps from Webhook Studios, with Quill (docum
 <td width="50%" valign="top"><img src="docs/images/plot-dark.png" alt="Plot in a dark theme with the Data panel open" width="100%"></td>
 </tr>
 </table>
+
+## What Plot adds
+
+Plot started from GridCraft's spreadsheet engine (its formulas, file formats and commands) and is its own app on top. What you see and touch is new:
+
+- **A new interface.** The Sedge header, format bar and side panels replace the ribbon; every old ribbon tab lives on as a panel.
+- **Assistant.** Ask about the open workbook, find mistakes, explain formulas or have changes made, with your own key or a model on your own computer. Every change is shown first and undoes in one step.
+- **Readable reports.** Comments, workbook statistics, accessibility checks, error checking and formula evaluation laid out as rows, each with a button to go to the cell it names.
+- **Start screen.** Recent workbooks, samples and quick actions, in the same look as the other Webhook Studios apps.
+- **Setup and Help.** A short welcome on first run, and searchable guides on the rail.
+- **Shared themes.** Twelve themes, light and dark; pick one in Plot and every Webhook Studios app that follows it changes too.
+- **Its own icons, app icon and installers** for Windows, Mac and Linux.
 
 ## What it does
 
