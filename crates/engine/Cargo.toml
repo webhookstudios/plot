@@ -27,7 +27,7 @@ plot-chart = { workspace = true }
 plot-pdf = { workspace = true }
 plot-math = { workspace = true }
 image = { workspace = true }
-unicode-segmentation = "=1.13.3"
+unicode-segmentation = "=1.14.0"
 
 [dev-dependencies]
 plot-xlsx = { workspace = true, features = ["test-support"] }
